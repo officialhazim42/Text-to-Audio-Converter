@@ -1,5 +1,5 @@
 /* ==========================================================================
-   VoiceCraft Studio — Application Logic (Vanilla ES6+)
+   VoiceCraftX — Application Logic (Vanilla ES6+)
    Runs 100% locally in the browser using Web Speech API, Web Audio API,
    MediaRecorder API, and optional client-side CDN codecs (meSpeak + lamejs).
    ========================================================================== */
@@ -17,6 +17,8 @@
     recentVoices: 'voicecraft_recent_voices_v1',
     history: 'voicecraft_history_v1',
     presets: 'voicecraft_presets_v1',
+    documents: 'voicecraft_documents_v1',
+    activeDocId: 'voicecraft_active_doc_v1',
   };
 
   const RECOMMENDED_CHAR_LIMIT = 50000;
@@ -76,15 +78,15 @@
 
   const SAMPLE_TEXTS = {
     editorial:
-      'Welcome to VoiceCraft Studio. Good narration relies on clear pacing, natural pauses, and clean punctuation. Try adjusting the speech speed to 1.1x or switching voices in the library below to compare tone and clarity across your browser voices.',
+      'Welcome to VoiceCraftX. Good narration relies on clear pacing, natural pauses, and clean punctuation. Try adjusting the speech speed to 1.1x or switching voices in the library below to compare tone and clarity across your browser voices.',
     walkthrough:
       'Step one: paste or import your plain-text script into the editor. Step two: refine whitespace and line breaks using the cleanup toolbar. Step three: audition voices with live word highlighting, or generate a downloadable WAV, MP3, or WebM audio file directly in your browser.',
     numbers:
       'Order #4821 shipped on December 2, 2026 at 09:45 AM. Total balance: $1,249.50 (including 8.25% tax). Temperature readings averaged 21.4 degrees Celsius—well within the 18.0 to 24.5 target band! Questions? Contact support@example.org.',
     longform:
-      'Modern web browsers ship with surprisingly capable speech synthesis engines built directly into the operating system.\n\nWhen working with long articles, browser speech APIs can occasionally stall on multi-minute paragraphs. VoiceCraft Studio prevents interruptions by dividing your document into clean sentence-level segments without splitting words.\n\nYou can also enable Reading Mode to inspect each paragraph or sentence individually. Clicking any section starts playback immediately from that exact point, making script proofing and study review fast and effortless.',
+      'Modern web browsers ship with surprisingly capable speech synthesis engines built directly into the operating system.\n\nWhen working with long articles, browser speech APIs can occasionally stall on multi-minute paragraphs. VoiceCraftX prevents interruptions by dividing your document into clean sentence-level segments without splitting words.\n\nYou can also enable Reading Mode to inspect each paragraph or sentence individually. Clicking any section starts playback immediately from that exact point, making script proofing and study review fast and effortless.',
     multilingual:
-      'Hello! Welcome to VoiceCraft Studio. Bonjour et bienvenue. Hola, bienvenidos. Hallo und willkommen. Ciao e benvenuti.',
+      'Hello! Welcome to VoiceCraftX. Bonjour et bienvenue. Hola, bienvenidos. Hallo und willkommen. Ciao e benvenuti.',
   };
 
   const FEMALE_NAME_HINTS = [
@@ -133,6 +135,10 @@
     recentVoices: [],
     history: [],
     presets: [],
+    documents: [],
+    activeDocId: '',
+    docDirty: false,
+    docAutoSaveTimer: null,
 
     voiceTab: 'all',
     voiceSearch: '',
@@ -141,6 +147,15 @@
 
     readingMode: false,
     readingGrouping: 'sentence',
+    focusMode: false,
+
+    findReplace: {
+      open: false,
+      replaceVisible: false,
+      matchCase: false,
+      matches: [],
+      activeIndex: -1,
+    },
 
     undoStack: [''],
     redoStack: [],
@@ -183,15 +198,20 @@
   function cacheElements() {
     const ids = [
       'pwaInstallBtn', 'themeToggleBtn', 'themeToggleLabel', 'mobileMenuBtn', 'mobileNavDrawer',
-      'heroStartBtn', 'heroSampleBtn', 'heroWaveform',
+      'heroStartBtn', 'heroSampleBtn', 'heroWaveform', 'shareWebsiteBtn',
       'kpiVoiceCount', 'kpiSpeechStatus', 'kpiExportSupport', 'kpiStorageStatus',
       'globalAlertBanner', 'globalAlertTitle', 'globalAlertMessage',
-      'readingModeToggleBtn', 'addToBatchFromEditorBtn',
+      'workbenchGrid', 'focusModeBtn', 'readingModeToggleBtn', 'addToBatchFromEditorBtn',
+      'docSelect', 'docSaveStatus', 'newDocBtn', 'renameDocBtn', 'saveDocBtn', 'deleteDocBtn',
+      'docRenameBar', 'docTitleInput', 'confirmRenameDocBtn', 'cancelRenameDocBtn',
       'editorDropZone', 'dropOverlay', 'sampleTextSelect', 'txtFileInput',
-      'undoBtn', 'redoBtn', 'pasteBtn', 'copyBtn', 'clearTextBtn', 'ttsTextInput',
+      'undoBtn', 'redoBtn', 'selectAllBtn', 'pasteBtn', 'copyBtn',
+      'toggleFindBtn', 'toggleReplaceBtn', 'clearTextBtn', 'ttsTextInput',
+      'findReplaceBar', 'findInput', 'findMatchCaseBtn', 'findMatchCount', 'findPrevBtn', 'findNextBtn',
+      'replaceInputGroup', 'replaceInput', 'replaceOneBtn', 'replaceAllBtn', 'closeFindBtn',
       'charLimitFill', 'charLimitText', 'editorValidationMsg',
-      'statChars', 'statCharsNoSpaces', 'statWords', 'statSentences', 'statParagraphs', 'statDuration',
-      'caseConvertSelect',
+      'statChars', 'statCharsNoSpaces', 'statWords', 'statSentences', 'statParagraphs', 'statReadTime', 'statDuration',
+      'caseConvertSelect', 'editorPreviewBtn', 'editorSaveBtn', 'editorClearQuickBtn',
       'readingPanel', 'sectionSizeSelect', 'closeReadingModeBtn', 'readingContent',
       'playerStatusIndicator', 'playerStatusText', 'playerVoiceMeta', 'playerVisualizer',
       'liveTranscriptBox', 'transcriptPlaceholder', 'transcriptActive',
@@ -214,6 +234,8 @@
       'batchTxtImport', 'clearBatchBtn', 'batchAddForm', 'batchTitleInput', 'batchTextInput',
       'batchVoiceSelect', 'batchQueueStatus', 'batchPlayAllBtn', 'batchStopBtn', 'batchExportAllBtn',
       'batchTableBody', 'batchEmptyState',
+      'shareModal', 'closeShareModalBtn', 'shareUrlInput', 'shareCopyLinkBtn', 'shareNativeBtn',
+      'shareWhatsappLink', 'shareTelegramLink', 'shareFacebookLink', 'shareXLink',
       'devFloatingWidget', 'devFabBtn', 'devAttributionBar',
       'devOpenProfileBtn', 'devCollapseBtn', 'backToTopBtn',
       'devProfileModal', 'closeDevProfileBtn', 'devCopyDiscordBtn',
@@ -382,7 +404,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Text Analysis, Undo/Redo, Cleanup & Reading Mode
+     Text Analysis, Document Workspace, Find & Replace, Cleanup & Reading Mode
      ------------------------------------------------------------------------ */
   function analyzeText(text) {
     const chars = text.length;
@@ -394,10 +416,12 @@
     const paragraphs = trimmed
       ? trimmed.split(/\n\s*\n/).filter((p) => p.trim().length > 0).length
       : 0;
+    const readWpm = 225;
+    const readSeconds = words > 0 ? Math.max(1, Math.round((words / readWpm) * 60)) : 0;
     const baseWpm = 155;
     const estSeconds = words > 0 ? Math.max(1, Math.round((words / (baseWpm * state.settings.rate)) * 60)) : 0;
 
-    return { chars, charsNoSpaces, words, sentences, paragraphs, estSeconds };
+    return { chars, charsNoSpaces, words, sentences, paragraphs, readSeconds, estSeconds };
   }
 
   function updateEditorStats() {
@@ -409,6 +433,9 @@
     el.statWords.textContent = stats.words.toLocaleString();
     el.statSentences.textContent = stats.sentences.toLocaleString();
     el.statParagraphs.textContent = stats.paragraphs.toLocaleString();
+    if (el.statReadTime) {
+      el.statReadTime.textContent = formatTime(stats.readSeconds);
+    }
     el.statDuration.textContent = formatTime(stats.estSeconds);
 
     const ratio = Math.min(100, (stats.chars / RECOMMENDED_CHAR_LIMIT) * 100);
@@ -422,6 +449,10 @@
         'Extremely long text detected. Playback uses sentence chunking; audio export may take extra time.';
     } else {
       el.editorValidationMsg.textContent = '';
+    }
+
+    if (state.findReplace.open) {
+      recomputeFindMatches({ selectMatch: false });
     }
 
     if (state.readingMode) {
@@ -445,10 +476,229 @@
     el.redoBtn.disabled = state.redoStack.length === 0;
   }
 
-  function setEditorText(newText, { recordUndo = true } = {}) {
+  function updateDocSaveStatus(status) {
+    if (!el.docSaveStatus) return;
+    el.docSaveStatus.classList.remove('is-unsaved', 'is-saved');
+    if (status === 'unsaved') {
+      el.docSaveStatus.textContent = 'Unsaved changes';
+      el.docSaveStatus.classList.add('is-unsaved');
+    } else if (status === 'saving') {
+      el.docSaveStatus.textContent = 'Saving locally...';
+    } else {
+      el.docSaveStatus.textContent = 'Saved locally';
+      el.docSaveStatus.classList.add('is-saved');
+    }
+  }
+
+  function getActiveDocument() {
+    return state.documents.find((d) => d.id === state.activeDocId) || state.documents[0] || null;
+  }
+
+  function persistDocuments() {
+    safeWriteJSON(STORAGE_KEYS.documents, state.documents);
+    try {
+      localStorage.setItem(STORAGE_KEYS.activeDocId, state.activeDocId);
+    } catch (err) {
+      // Ignore storage errors
+    }
+  }
+
+  function renderDocumentSelect() {
+    if (!el.docSelect) return;
+    el.docSelect.innerHTML = '';
+    state.documents.forEach((doc) => {
+      const opt = document.createElement('option');
+      opt.value = doc.id;
+      opt.textContent = doc.title;
+      el.docSelect.appendChild(opt);
+    });
+    if (state.activeDocId) {
+      el.docSelect.value = state.activeDocId;
+    }
+  }
+
+  function saveCurrentDocument({ explicit = false } = {}) {
+    const doc = getActiveDocument();
+    if (!doc) return;
+    doc.text = el.ttsTextInput.value;
+    doc.updatedAt = Date.now();
+    state.docDirty = false;
+    persistDocuments();
+    updateDocSaveStatus('saved');
+    if (explicit) {
+      showToast(`Saved "${doc.title}" locally.`, 'success');
+    }
+  }
+
+  function scheduleDocumentAutoSave() {
+    state.docDirty = true;
+    updateDocSaveStatus('unsaved');
+    clearTimeout(state.docAutoSaveTimer);
+    state.docAutoSaveTimer = setTimeout(() => {
+      updateDocSaveStatus('saving');
+      saveCurrentDocument({ explicit: false });
+    }, 550);
+  }
+
+  function initDocuments() {
+    const stored = safeReadJSON(STORAGE_KEYS.documents, []);
+    if (Array.isArray(stored) && stored.length > 0) {
+      state.documents = stored.map((d, idx) => ({
+        id: typeof d.id === 'string' && d.id ? d.id : `doc_${Date.now()}_${idx}`,
+        title: typeof d.title === 'string' && d.title.trim() ? d.title.trim() : `Document ${idx + 1}`,
+        text: typeof d.text === 'string' ? d.text : '',
+        updatedAt: d.updatedAt || Date.now(),
+      }));
+    } else {
+      state.documents = [
+        {
+          id: 'doc_default_1',
+          title: 'Untitled Script',
+          text: '',
+          updatedAt: Date.now(),
+        },
+      ];
+    }
+
+    let storedActive = '';
+    try {
+      storedActive = localStorage.getItem(STORAGE_KEYS.activeDocId) || '';
+    } catch (err) {
+      storedActive = '';
+    }
+
+    const foundActive = state.documents.find((d) => d.id === storedActive) || state.documents[0];
+    state.activeDocId = foundActive.id;
+    persistDocuments();
+    renderDocumentSelect();
+
+    el.ttsTextInput.value = foundActive.text || '';
+    state.undoStack = [el.ttsTextInput.value];
+    state.redoStack = [];
+    updateUndoRedoButtons();
+    updateDocSaveStatus('saved');
+    updateEditorStats();
+  }
+
+  function switchDocument(docId) {
+    if (!docId || docId === state.activeDocId) return;
+    clearTimeout(state.docAutoSaveTimer);
+    saveCurrentDocument({ explicit: false });
+    const target = state.documents.find((d) => d.id === docId);
+    if (!target) return;
+
+    state.activeDocId = target.id;
+    persistDocuments();
+    if (el.docRenameBar) el.docRenameBar.hidden = true;
+    el.ttsTextInput.value = target.text || '';
+    state.undoStack = [el.ttsTextInput.value];
+    state.redoStack = [];
+    updateUndoRedoButtons();
+    updateDocSaveStatus('saved');
+    updateEditorStats();
+    showToast(`Switched to "${target.title}".`, 'info');
+  }
+
+  function createNewDocument() {
+    clearTimeout(state.docAutoSaveTimer);
+    saveCurrentDocument({ explicit: false });
+
+    const baseNum = state.documents.length + 1;
+    let candidateTitle = `Untitled Script ${baseNum}`;
+    while (state.documents.some((d) => d.title.toLowerCase() === candidateTitle.toLowerCase())) {
+      candidateTitle = `Untitled Script ${Math.floor(Math.random() * 900 + 100)}`;
+    }
+
+    const newDoc = {
+      id: `doc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      title: candidateTitle,
+      text: '',
+      updatedAt: Date.now(),
+    };
+    state.documents.unshift(newDoc);
+    state.activeDocId = newDoc.id;
+    persistDocuments();
+    renderDocumentSelect();
+
+    if (el.docRenameBar) el.docRenameBar.hidden = true;
+    el.ttsTextInput.value = '';
+    state.undoStack = [''];
+    state.redoStack = [];
+    updateUndoRedoButtons();
+    updateDocSaveStatus('saved');
+    updateEditorStats();
+    el.ttsTextInput.focus();
+    showToast(`Created "${newDoc.title}".`, 'success');
+  }
+
+  function openRenameDocumentBar() {
+    const doc = getActiveDocument();
+    if (!doc || !el.docRenameBar || !el.docTitleInput) return;
+    el.docTitleInput.value = doc.title;
+    el.docRenameBar.hidden = false;
+    el.docTitleInput.focus();
+    el.docTitleInput.select();
+  }
+
+  function confirmRenameDocument() {
+    const doc = getActiveDocument();
+    if (!doc || !el.docTitleInput) return;
+    const nextTitle = el.docTitleInput.value.trim();
+    if (!nextTitle) {
+      showToast('Document name cannot be empty.', 'warning');
+      el.docTitleInput.focus();
+      return;
+    }
+    doc.title = nextTitle.slice(0, 80);
+    doc.updatedAt = Date.now();
+    persistDocuments();
+    renderDocumentSelect();
+    el.docRenameBar.hidden = true;
+    showToast(`Renamed document to "${doc.title}".`, 'success');
+  }
+
+  function deleteCurrentDocument() {
+    const doc = getActiveDocument();
+    if (!doc) return;
+    const isLast = state.documents.length <= 1;
+    openConfirmModal({
+      title: isLast ? 'Reset Current Document?' : `Delete "${doc.title}"?`,
+      message: isLast
+        ? 'This is your only saved document. Deleting it will clear its content and reset it to Untitled Script.'
+        : 'This document will be permanently removed from local browser storage.',
+      confirmLabel: isLast ? 'Reset Document' : 'Delete Document',
+      onConfirm: () => {
+        clearTimeout(state.docAutoSaveTimer);
+        stopSpeechPlayback({ silent: true });
+        if (isLast) {
+          doc.title = 'Untitled Script';
+          doc.text = '';
+          doc.updatedAt = Date.now();
+        } else {
+          state.documents = state.documents.filter((d) => d.id !== doc.id);
+          state.activeDocId = state.documents[0].id;
+        }
+        const active = getActiveDocument();
+        persistDocuments();
+        renderDocumentSelect();
+        el.ttsTextInput.value = active ? active.text : '';
+        state.undoStack = [el.ttsTextInput.value];
+        state.redoStack = [];
+        updateUndoRedoButtons();
+        updateDocSaveStatus('saved');
+        updateEditorStats();
+        showToast(isLast ? 'Document reset.' : `Deleted "${doc.title}".`, 'info');
+      },
+    });
+  }
+
+  function setEditorText(newText, { recordUndo = true, autoSave = true } = {}) {
     el.ttsTextInput.value = newText;
     if (recordUndo) {
       pushUndoSnapshot(newText);
+    }
+    if (autoSave) {
+      scheduleDocumentAutoSave();
     }
     updateEditorStats();
   }
@@ -470,6 +720,198 @@
     updateUndoRedoButtons();
   }
 
+  /* ------------------------------------------------------------------------
+     Find & Replace Engine
+     ------------------------------------------------------------------------ */
+  function openFindReplace(showReplace = false) {
+    if (!el.findReplaceBar || !el.findInput) return;
+    state.findReplace.open = true;
+    state.findReplace.replaceVisible = Boolean(showReplace);
+    el.findReplaceBar.hidden = false;
+
+    if (el.replaceInputGroup) {
+      el.replaceInputGroup.hidden = !state.findReplace.replaceVisible;
+    }
+    if (el.toggleFindBtn) {
+      el.toggleFindBtn.setAttribute('aria-expanded', 'true');
+      el.toggleFindBtn.classList.toggle('btn-active-state', !state.findReplace.replaceVisible);
+    }
+    if (el.toggleReplaceBtn) {
+      el.toggleReplaceBtn.setAttribute('aria-expanded', 'true');
+      el.toggleReplaceBtn.classList.toggle('btn-active-state', state.findReplace.replaceVisible);
+    }
+
+    const selStart = el.ttsTextInput.selectionStart;
+    const selEnd = el.ttsTextInput.selectionEnd;
+    if (selEnd > selStart && selEnd - selStart <= 80) {
+      const selected = el.ttsTextInput.value.slice(selStart, selEnd);
+      if (selected && !selected.includes('\n')) {
+        el.findInput.value = selected;
+      }
+    }
+
+    recomputeFindMatches({ selectMatch: false });
+    el.findInput.focus();
+    el.findInput.select();
+  }
+
+  function closeFindReplace() {
+    if (!el.findReplaceBar) return;
+    state.findReplace.open = false;
+    state.findReplace.matches = [];
+    state.findReplace.activeIndex = -1;
+    el.findReplaceBar.hidden = true;
+    if (el.toggleFindBtn) {
+      el.toggleFindBtn.setAttribute('aria-expanded', 'false');
+      el.toggleFindBtn.classList.remove('btn-active-state');
+    }
+    if (el.toggleReplaceBtn) {
+      el.toggleReplaceBtn.setAttribute('aria-expanded', 'false');
+      el.toggleReplaceBtn.classList.remove('btn-active-state');
+    }
+    el.ttsTextInput.focus();
+  }
+
+  function recomputeFindMatches({ selectMatch = true, focusTextarea = false } = {}) {
+    if (!el.findInput || !el.findMatchCount) return;
+    const query = el.findInput.value;
+    const text = el.ttsTextInput.value;
+
+    if (!query) {
+      state.findReplace.matches = [];
+      state.findReplace.activeIndex = -1;
+      el.findMatchCount.textContent = '0 matches';
+      return;
+    }
+
+    const haystack = state.findReplace.matchCase ? text : text.toLowerCase();
+    const needle = state.findReplace.matchCase ? query : query.toLowerCase();
+    const matches = [];
+    let pos = 0;
+
+    while (pos <= haystack.length) {
+      const found = haystack.indexOf(needle, pos);
+      if (found === -1) break;
+      matches.push({ start: found, end: found + needle.length });
+      pos = found + Math.max(1, needle.length);
+    }
+
+    state.findReplace.matches = matches;
+    if (matches.length === 0) {
+      state.findReplace.activeIndex = -1;
+      el.findMatchCount.textContent = '0 matches';
+      return;
+    }
+
+    if (state.findReplace.activeIndex < 0 || state.findReplace.activeIndex >= matches.length) {
+      state.findReplace.activeIndex = 0;
+    }
+
+    updateFindMatchLabel();
+    if (selectMatch) {
+      selectActiveFindMatch({ focusTextarea });
+    }
+  }
+
+  function updateFindMatchLabel() {
+    if (!el.findMatchCount) return;
+    const total = state.findReplace.matches.length;
+    if (total === 0) {
+      el.findMatchCount.textContent = '0 matches';
+      return;
+    }
+    const current = state.findReplace.activeIndex >= 0 ? state.findReplace.activeIndex + 1 : 0;
+    el.findMatchCount.textContent = current > 0 ? `${current} of ${total}` : `${total} matches`;
+  }
+
+  function selectActiveFindMatch({ focusTextarea = true } = {}) {
+    const idx = state.findReplace.activeIndex;
+    const match = state.findReplace.matches[idx];
+    if (!match) return;
+    if (focusTextarea) {
+      el.ttsTextInput.focus();
+    }
+    el.ttsTextInput.setSelectionRange(match.start, match.end);
+    updateFindMatchLabel();
+  }
+
+  function navigateFindMatch(delta) {
+    if (state.findReplace.matches.length === 0) {
+      recomputeFindMatches({ selectMatch: true, focusTextarea: true });
+      return;
+    }
+    const len = state.findReplace.matches.length;
+    state.findReplace.activeIndex = (state.findReplace.activeIndex + delta + len) % len;
+    selectActiveFindMatch({ focusTextarea: true });
+  }
+
+  function replaceCurrentMatch() {
+    if (!el.findInput || !el.replaceInput) return;
+    if (state.findReplace.matches.length === 0) {
+      recomputeFindMatches({ selectMatch: false });
+    }
+    const matches = state.findReplace.matches;
+    if (matches.length === 0) {
+      showToast('No matching text found to replace.', 'warning');
+      return;
+    }
+    const idx = Math.max(0, state.findReplace.activeIndex);
+    const target = matches[idx];
+    const replacement = el.replaceInput.value;
+    const raw = el.ttsTextInput.value;
+    const updated = raw.slice(0, target.start) + replacement + raw.slice(target.end);
+
+    setEditorText(updated, { recordUndo: true });
+    recomputeFindMatches({ selectMatch: true, focusTextarea: true });
+    showToast('Replaced match.', 'success');
+  }
+
+  function replaceAllMatches() {
+    if (!el.findInput || !el.replaceInput) return;
+    const query = el.findInput.value;
+    if (!query) {
+      showToast('Enter text to find first.', 'warning');
+      el.findInput.focus();
+      return;
+    }
+
+    recomputeFindMatches({ selectMatch: false });
+    const matches = state.findReplace.matches;
+    if (matches.length === 0) {
+      showToast('No matches found.', 'info');
+      return;
+    }
+
+    const replacement = el.replaceInput.value;
+    const raw = el.ttsTextInput.value;
+    let result = '';
+    let cursor = 0;
+
+    matches.forEach((m) => {
+      result += raw.slice(cursor, m.start) + replacement;
+      cursor = m.end;
+    });
+    result += raw.slice(cursor);
+
+    const count = matches.length;
+    setEditorText(result, { recordUndo: true });
+    state.findReplace.activeIndex = 0;
+    recomputeFindMatches({ selectMatch: false });
+    showToast(`Replaced ${count} ${count === 1 ? 'occurrence' : 'occurrences'}.`, 'success');
+  }
+
+  function toggleFocusMode(forceVal) {
+    if (!el.workbenchGrid || !el.focusModeBtn) return;
+    state.focusMode = typeof forceVal === 'boolean' ? forceVal : !state.focusMode;
+    el.workbenchGrid.classList.toggle('is-focus-mode', state.focusMode);
+    el.focusModeBtn.setAttribute('aria-pressed', String(state.focusMode));
+    el.focusModeBtn.classList.toggle('btn-active-state', state.focusMode);
+    const labelSpan = el.focusModeBtn.querySelector('span');
+    if (labelSpan) {
+      labelSpan.textContent = state.focusMode ? 'Exit Focus' : 'Focus Mode';
+    }
+  }
+
   function applyTextTransformation(toolName) {
     const raw = el.ttsTextInput.value;
     if (!raw.trim()) {
@@ -481,6 +923,12 @@
     switch (toolName) {
       case 'spaces':
         result = raw.replace(/[^\S\r\n]+/g, ' ').replace(/^ +| +$/gm, '');
+        break;
+      case 'empty-lines':
+        result = raw
+          .split(/\r?\n/)
+          .filter((line) => line.trim().length > 0)
+          .join('\n');
         break;
       case 'breaks':
         result = raw.replace(/\r?\n+/g, ' ').replace(/\s{2,}/g, ' ').trim();
@@ -1013,22 +1461,22 @@
   function getPreviewSentenceForLang(langCode) {
     const base = (langCode || 'en').toLowerCase().split('-')[0];
     const samples = {
-      fr: 'Bonjour, ceci est un aperçu de votre voix sélectionnée dans VoiceCraft Studio.',
-      de: 'Hallo, dies ist eine Vorschau Ihrer ausgewählten Stimme in VoiceCraft Studio.',
-      es: 'Hola, esta es una vista previa de tu voz seleccionada en VoiceCraft Studio.',
-      it: 'Ciao, questa è un’anteprima della voce selezionata in VoiceCraft Studio.',
-      pt: 'Olá, esta é uma prévia da voz selecionada no VoiceCraft Studio.',
-      hi: 'नमस्ते, यह वॉइसक्राफ्ट स्टूडियो में आपकी चुनी हुई आवाज़ का पूर्वावलोकन है।',
-      ar: 'مرحباً، هذه معاينة للصوت المختار في فويس كرافت ستوديو.',
-      ja: 'こんにちは。これはVoiceCraft Studioの音声プレビューです。',
-      zh: '你好，这是 VoiceCraft Studio 所选语音的试听示例。',
-      ko: '안녕하세요. VoiceCraft Studio에서 선택한 음성 미리 듣기입니다.',
+      fr: 'Bonjour, ceci est un aperçu de votre voix sélectionnée dans VoiceCraftX.',
+      de: 'Hallo, dies ist eine Vorschau Ihrer ausgewählten Stimme in VoiceCraftX.',
+      es: 'Hola, esta es una vista previa de tu voz seleccionada en VoiceCraftX.',
+      it: 'Ciao, questa è un’anteprima della voce selezionata in VoiceCraftX.',
+      pt: 'Olá, esta é uma prévia da voz selecionada no VoiceCraftX.',
+      hi: 'नमस्ते, यह VoiceCraftX में आपकी चुनी हुई आवाज़ का पूर्वावलोकन है।',
+      ar: 'مرحباً، هذه معاينة للصوت المختار في VoiceCraftX.',
+      ja: 'こんにちは。これはVoiceCraftXの音声プレビューです。',
+      zh: '你好，这是 VoiceCraftX 所选语音的试听示例。',
+      ko: '안녕하세요. VoiceCraftX에서 선택한 음성 미리 듣기입니다.',
       ru: 'Здравствуйте, это предварительное прослушивание выбранного голоса.',
-      tr: 'Merhaba, bu VoiceCraft Studio içinde seçilen sesin önizlemesidir.',
+      tr: 'Merhaba, bu VoiceCraftX içinde seçilen sesin önizlemesidir.',
     };
     return (
       samples[base] ||
-      'Hello! This is a voice preview in VoiceCraft Studio with your current speed and pitch.'
+      'Hello! This is a voice preview in VoiceCraftX with your current speed and pitch.'
     );
   }
 
@@ -1085,6 +1533,14 @@
     const isActive = isSpeaking || isPaused;
 
     el.playBtn.disabled = isSpeaking;
+    const playBtnLabel = el.playBtn.querySelector('span');
+    if (playBtnLabel) {
+      playBtnLabel.textContent = isSpeaking
+        ? 'SPEAKING...'
+        : isPaused
+          ? 'RESUME SPEECH'
+          : 'CONVERT TO SPEECH';
+    }
     el.pauseResumeBtn.disabled = !isActive;
     el.stopBtn.disabled = !isActive;
     el.pauseResumeLabel.textContent = isPaused ? 'Resume' : 'Pause';
@@ -1741,7 +2197,7 @@
       state.exportState.lastObjectUrl = url;
 
       const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-      const filename = `voicecraft-${stamp}.${result.ext}`;
+      const filename = `voicecraftx-${stamp}.${result.ext}`;
 
       el.exportPreviewAudio.src = url;
       el.exportResultFilename.textContent = filename;
@@ -2219,6 +2675,70 @@
   }
 
   /* ------------------------------------------------------------------------
+     Social Share Website Modal & Copy Helper (Works Across All Pages)
+     ------------------------------------------------------------------------ */
+  let lastShareTrigger = null;
+
+  function getSharePayload() {
+    const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href');
+    const url =
+      canonical && /^https:\/\/voicecraftx\.netlify\.app\/$/i.test(canonical)
+        ? canonical
+        : 'https://voicecraftx.netlify.app/';
+    return {
+      url,
+      title: 'VoiceCraftX – Free Online Text to Speech Converter',
+      text: 'VoiceCraftX — Give Your Text a Voice. Choose voices, customize speed and pitch, and listen directly in your browser.',
+    };
+  }
+
+  function syncShareModalLinks() {
+    const { url, title, text } = getSharePayload();
+    if (el.shareUrlInput) el.shareUrlInput.value = url;
+    if (el.shareWhatsappLink) {
+      el.shareWhatsappLink.href = `https://wa.me/?text=${encodeURIComponent(`${title} — ${url}`)}`;
+    }
+    if (el.shareTelegramLink) {
+      el.shareTelegramLink.href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`;
+    }
+    if (el.shareFacebookLink) {
+      el.shareFacebookLink.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+    }
+    if (el.shareXLink) {
+      el.shareXLink.href = `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+    }
+    if (el.shareNativeBtn) {
+      el.shareNativeBtn.hidden = typeof navigator.share !== 'function';
+    }
+  }
+
+  function openShareModal(triggerEl) {
+    if (!el.shareModal) return;
+    lastShareTrigger = triggerEl || document.activeElement;
+    syncShareModalLinks();
+    el.shareModal.hidden = false;
+    document.body.classList.add('modal-open');
+    refreshIcons();
+    if (el.shareCopyLinkBtn) {
+      el.shareCopyLinkBtn.focus();
+    } else if (el.closeShareModalBtn) {
+      el.closeShareModalBtn.focus();
+    }
+  }
+
+  function closeShareModal() {
+    if (!el.shareModal || el.shareModal.hidden) return;
+    el.shareModal.hidden = true;
+    if (!el.devProfileModal || el.devProfileModal.hidden) {
+      document.body.classList.remove('modal-open');
+    }
+    if (lastShareTrigger && typeof lastShareTrigger.focus === 'function') {
+      lastShareTrigger.focus();
+      lastShareTrigger = null;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      Event Binding
      ------------------------------------------------------------------------ */
   function bindSharedEvents() {
@@ -2247,9 +2767,77 @@
       });
     }
 
-    // Escape closes Developer Profile Modal globally on all pages
+    // Share Website Modal & Triggers (index.html + all pages/*.html)
+    syncShareModalLinks();
+    document.querySelectorAll('[data-share-trigger]').forEach((btn) => {
+      btn.addEventListener('click', () => openShareModal(btn));
+    });
+    if (el.closeShareModalBtn) {
+      el.closeShareModalBtn.addEventListener('click', closeShareModal);
+    }
+    if (el.shareModal) {
+      el.shareModal.addEventListener('click', (e) => {
+        if (e.target === el.shareModal) closeShareModal();
+      });
+    }
+    if (el.shareNativeBtn) {
+      el.shareNativeBtn.addEventListener('click', async () => {
+        if (typeof navigator.share !== 'function') return;
+        const payload = getSharePayload();
+        try {
+          await navigator.share(payload);
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            showToast('Could not open device share sheet. Use Copy Link or social links below.', 'info');
+          }
+        }
+      });
+    }
+    if (el.shareCopyLinkBtn) {
+      el.shareCopyLinkBtn.addEventListener('click', async () => {
+        const url = (el.shareUrlInput && el.shareUrlInput.value) || getSharePayload().url;
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(url);
+            copied = true;
+          }
+        } catch (err) {
+          copied = false;
+        }
+        if (!copied && el.shareUrlInput) {
+          el.shareUrlInput.select();
+          try {
+            copied = document.execCommand('copy');
+          } catch (err) {
+            copied = false;
+          }
+        }
+        if (copied) {
+          const span = el.shareCopyLinkBtn.querySelector('span');
+          if (span) {
+            span.textContent = 'Copied!';
+            setTimeout(() => {
+              span.textContent = 'Copy Link';
+            }, 2000);
+          }
+          showToast('Website link copied to clipboard.', 'success');
+        } else {
+          showToast('Select the URL field and press Ctrl+C to copy.', 'warning');
+        }
+      });
+    }
+
+    // Escape closes Developer Profile Modal & Share Modal globally on all pages
     document.addEventListener('keydown', (e) => {
-      if (el.devProfileModal && !el.devProfileModal.hidden && e.key === 'Escape') {
+      if (e.key !== 'Escape') return;
+      if (el.shareModal && !el.shareModal.hidden) {
+        e.stopImmediatePropagation();
+        closeShareModal();
+        return;
+      }
+      if (el.devProfileModal && !el.devProfileModal.hidden) {
+        e.stopImmediatePropagation();
         closeDevProfileModal();
       }
     });
@@ -2268,8 +2856,45 @@
       showToast('Loaded sample script into editor.', 'success');
     });
 
+    // Document Workspace Actions
+    if (el.docSelect) {
+      el.docSelect.addEventListener('change', (e) => switchDocument(e.target.value));
+    }
+    if (el.newDocBtn) {
+      el.newDocBtn.addEventListener('click', createNewDocument);
+    }
+    if (el.renameDocBtn) {
+      el.renameDocBtn.addEventListener('click', openRenameDocumentBar);
+    }
+    if (el.confirmRenameDocBtn) {
+      el.confirmRenameDocBtn.addEventListener('click', confirmRenameDocument);
+    }
+    if (el.cancelRenameDocBtn) {
+      el.cancelRenameDocBtn.addEventListener('click', () => {
+        if (el.docRenameBar) el.docRenameBar.hidden = true;
+      });
+    }
+    if (el.docTitleInput) {
+      el.docTitleInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmRenameDocument();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          if (el.docRenameBar) el.docRenameBar.hidden = true;
+        }
+      });
+    }
+    if (el.saveDocBtn) {
+      el.saveDocBtn.addEventListener('click', () => saveCurrentDocument({ explicit: true }));
+    }
+    if (el.deleteDocBtn) {
+      el.deleteDocBtn.addEventListener('click', deleteCurrentDocument);
+    }
+
     // Editor Typing & Undo/Redo
     el.ttsTextInput.addEventListener('input', () => {
+      scheduleDocumentAutoSave();
       updateEditorStats();
       clearTimeout(state.undoTimer);
       state.undoTimer = setTimeout(() => {
@@ -2279,6 +2904,17 @@
 
     el.undoBtn.addEventListener('click', performUndo);
     el.redoBtn.addEventListener('click', performRedo);
+
+    if (el.selectAllBtn) {
+      el.selectAllBtn.addEventListener('click', () => {
+        if (!el.ttsTextInput.value) {
+          showToast('Editor is empty.', 'info');
+          return;
+        }
+        el.ttsTextInput.focus();
+        el.ttsTextInput.select();
+      });
+    }
 
     el.sampleTextSelect.addEventListener('change', (e) => {
       const key = e.target.value;
@@ -2334,6 +2970,89 @@
         },
       });
     });
+
+    // Find & Replace Actions
+    if (el.toggleFindBtn) {
+      el.toggleFindBtn.addEventListener('click', () => {
+        if (state.findReplace.open && !state.findReplace.replaceVisible) {
+          closeFindReplace();
+        } else {
+          openFindReplace(false);
+        }
+      });
+    }
+    if (el.toggleReplaceBtn) {
+      el.toggleReplaceBtn.addEventListener('click', () => {
+        if (state.findReplace.open && state.findReplace.replaceVisible) {
+          closeFindReplace();
+        } else {
+          openFindReplace(true);
+        }
+      });
+    }
+    if (el.closeFindBtn) {
+      el.closeFindBtn.addEventListener('click', closeFindReplace);
+    }
+    if (el.findInput) {
+      el.findInput.addEventListener('input', () => {
+        state.findReplace.activeIndex = 0;
+        recomputeFindMatches({ selectMatch: false });
+      });
+      el.findInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          navigateFindMatch(e.shiftKey ? -1 : 1);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeFindReplace();
+        }
+      });
+    }
+    if (el.replaceInput) {
+      el.replaceInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          replaceCurrentMatch();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeFindReplace();
+        }
+      });
+    }
+    if (el.findMatchCaseBtn) {
+      el.findMatchCaseBtn.addEventListener('click', () => {
+        state.findReplace.matchCase = !state.findReplace.matchCase;
+        el.findMatchCaseBtn.setAttribute('aria-pressed', String(state.findReplace.matchCase));
+        state.findReplace.activeIndex = 0;
+        recomputeFindMatches({ selectMatch: false });
+      });
+    }
+    if (el.findPrevBtn) {
+      el.findPrevBtn.addEventListener('click', () => navigateFindMatch(-1));
+    }
+    if (el.findNextBtn) {
+      el.findNextBtn.addEventListener('click', () => navigateFindMatch(1));
+    }
+    if (el.replaceOneBtn) {
+      el.replaceOneBtn.addEventListener('click', replaceCurrentMatch);
+    }
+    if (el.replaceAllBtn) {
+      el.replaceAllBtn.addEventListener('click', replaceAllMatches);
+    }
+
+    // Focus Mode & Secondary Editor Conversion Bar Actions
+    if (el.focusModeBtn) {
+      el.focusModeBtn.addEventListener('click', () => toggleFocusMode());
+    }
+    if (el.editorPreviewBtn) {
+      el.editorPreviewBtn.addEventListener('click', () => previewVoice());
+    }
+    if (el.editorSaveBtn) {
+      el.editorSaveBtn.addEventListener('click', () => saveCurrentDocument({ explicit: true }));
+    }
+    if (el.editorClearQuickBtn) {
+      el.editorClearQuickBtn.addEventListener('click', () => el.clearTextBtn.click());
+    }
 
     // TXT Import & Drag-and-Drop
     el.txtFileInput.addEventListener('change', (e) => {
@@ -2660,8 +3379,16 @@
         closeConfirmModal();
         return;
       }
+      if (el.shareModal && !el.shareModal.hidden && e.key === 'Escape') {
+        closeShareModal();
+        return;
+      }
       if (el.devProfileModal && !el.devProfileModal.hidden && e.key === 'Escape') {
         closeDevProfileModal();
+        return;
+      }
+      if (state.findReplace.open && e.key === 'Escape') {
+        closeFindReplace();
         return;
       }
 
@@ -2672,13 +3399,42 @@
         return;
       }
 
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      const mod = e.ctrlKey || e.metaKey;
+      const keyLower = typeof e.key === 'string' ? e.key.toLowerCase() : '';
+      const converterSection = document.getElementById('converter');
+      const isConverterVisible = !converterSection || !converterSection.hidden;
+
+      if (isConverterVisible && mod && e.shiftKey && keyLower === 'f') {
+        e.preventDefault();
+        toggleFocusMode();
+        return;
+      }
+
+      if (isConverterVisible && mod && !e.shiftKey && keyLower === 'f') {
+        e.preventDefault();
+        openFindReplace(false);
+        return;
+      }
+
+      if (isConverterVisible && mod && keyLower === 'h') {
+        e.preventDefault();
+        openFindReplace(true);
+        return;
+      }
+
+      if (isConverterVisible && mod && keyLower === 's') {
+        e.preventDefault();
+        saveCurrentDocument({ explicit: true });
+        return;
+      }
+
+      if (mod && e.key === 'Enter') {
         e.preventDefault();
         startSpeechPlayback();
         return;
       }
 
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Backspace' && document.activeElement === el.ttsTextInput) {
+      if (mod && e.key === 'Backspace' && document.activeElement === el.ttsTextInput) {
         if (el.ttsTextInput.value) {
           e.preventDefault();
           el.clearTextBtn.click();
@@ -2702,6 +3458,9 @@
 
     // Clean up speech on page unload so audio doesn't linger
     window.addEventListener('beforeunload', () => {
+      if (state.docDirty) {
+        saveCurrentDocument({ explicit: false });
+      }
       if (state.speechSupported) {
         try {
           window.speechSynthesis.cancel();
@@ -2750,6 +3509,7 @@
     state.history = safeReadJSON(STORAGE_KEYS.history, []);
     state.presets = safeReadJSON(STORAGE_KEYS.presets, []);
 
+    initDocuments();
     populateExportVoices();
     detectExportCodecs();
     syncControlsFromSettings();
@@ -2813,7 +3573,7 @@
       window.addEventListener('appinstalled', () => {
         deferredPrompt = null;
         el.pwaInstallBtn.hidden = true;
-        showToast('VoiceCraft Studio installed.', 'success');
+        showToast('VoiceCraftX installed.', 'success');
       });
 
       el.pwaInstallBtn.addEventListener('click', async () => {
@@ -2831,7 +3591,7 @@
           return;
         }
         if (isIOS) {
-          showToast('In Safari, tap Share and choose "Add to Home Screen" to install VoiceCraft Studio.', 'info');
+          showToast('In Safari, tap Share and choose "Add to Home Screen" to install VoiceCraftX.', 'info');
         }
       });
     }
@@ -2856,16 +3616,16 @@
      Multi-Page Hash Router (Quick Links + Legal & Support)
      ------------------------------------------------------------------------ */
   const PAGE_ROUTES = {
-    home: 'VoiceCraft Studio — Transform Your Text Into Speech',
-    'text-to-speech': 'Text to Speech — VoiceCraft Studio',
-    'voice-library': 'Voice Library — VoiceCraft Studio',
-    'batch-queue': 'Batch Queue — VoiceCraft Studio',
-    features: 'Features — VoiceCraft Studio',
-    'help-center': 'Help Center — VoiceCraft Studio',
-    'privacy-policy': 'Privacy Policy — VoiceCraft Studio',
-    'terms-and-conditions': 'Terms & Conditions — VoiceCraft Studio',
-    'keyboard-shortcuts': 'Keyboard Shortcuts — VoiceCraft Studio',
-    'troubleshooting-faq': 'Troubleshooting FAQ — VoiceCraft Studio',
+    home: 'VoiceCraftX – Free Online Text to Speech Converter',
+    'text-to-speech': 'Text to Speech — VoiceCraftX',
+    'voice-library': 'Voice Library — VoiceCraftX',
+    'batch-queue': 'Batch Queue — VoiceCraftX',
+    features: 'Features — VoiceCraftX',
+    'help-center': 'Help Center — VoiceCraftX',
+    'privacy-policy': 'Privacy Policy — VoiceCraftX',
+    'terms-and-conditions': 'Terms & Conditions — VoiceCraftX',
+    'keyboard-shortcuts': 'Keyboard Shortcuts — VoiceCraftX',
+    'troubleshooting-faq': 'Troubleshooting FAQ — VoiceCraftX',
   };
 
   const ROUTE_ALIASES = {

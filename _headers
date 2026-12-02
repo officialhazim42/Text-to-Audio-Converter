@@ -1,8 +1,8 @@
-# VoiceCraft Studio — HTTP Security & Caching Headers (Cloudflare Pages & Netlify)
+# VoiceCraftX — HTTP Security & Caching Headers (Cloudflare Pages & Netlify)
 # Note: Strict-Transport-Security applies only on HTTPS-guaranteed production deployments (never over plain HTTP).
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-0C2M9nfVPA2k8CWPE037vePAwMQsRI2veT8RDYqPN0A='; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-DhMBGwTDyQzSt899+kPSE0Jw2lPvUCsn7ly31jY4abA='; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

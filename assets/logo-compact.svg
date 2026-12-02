@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28" fill="none" role="img" aria-label="VoiceCraftX Compact Logo">
+  <rect x="1" y="1" width="26" height="26" rx="7" fill="#0b1730" stroke="#2563eb" stroke-width="1.5" />
+  <path d="M5.2 11.2V16.8M22.8 11.2V16.8" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" />
+  <path d="M9 8.5L19 19.5" stroke="#38bdf8" stroke-width="2.7" stroke-linecap="round" />
+  <path d="M9 19.5L19 8.5" stroke="#0b1730" stroke-width="4.2" stroke-linecap="round" />
+  <path d="M9 19.5L19 8.5" stroke="#ffffff" stroke-width="2.7" stroke-linecap="round" />
+</svg>

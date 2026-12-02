@@ -1,7 +1,6 @@
-# VoiceCraft Studio — Robots Exclusion Standard
-# IMPORTANT: Replace "https://your-domain.example" with your actual production domain before deployment.
+# VoiceCraftX — Robots Exclusion Standard
 
 User-agent: *
 Allow: /
 
-Sitemap: https://your-domain.example/sitemap.xml
+Sitemap: https://voicecraftx.netlify.app/sitemap.xml

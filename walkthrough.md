@@ -1,6 +1,6 @@
 # Security Summary
 
-This document summarizes the static security audit and hardening pass performed on **VoiceCraft Studio** (`index.html`, `pages/*.html`, `script.js`, `style.css`, `sw.js`, and `_headers`).
+This document summarizes the static security audit and hardening pass performed on **VoiceCraftX** (`index.html`, `pages/*.html`, `script.js`, `style.css`, `sw.js`, and `_headers`).
 
 ## Reviewed Files
 

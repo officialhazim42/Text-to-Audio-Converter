@@ -1,26 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="VoiceCraft Studio Icon">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="VoiceCraftX Icon">
   <defs>
-    <linearGradient id="vcBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#071124" />
+    <linearGradient id="vcxBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060e20" />
       <stop offset="55%" stop-color="#0f2552" />
-      <stop offset="100%" stop-color="#0b1730" />
+      <stop offset="100%" stop-color="#09152b" />
     </linearGradient>
-    <linearGradient id="vcRing" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="vcxRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="55%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+    <linearGradient id="vcxBlueBar" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#38bdf8" />
       <stop offset="100%" stop-color="#2563eb" />
     </linearGradient>
-    <linearGradient id="vcBars" x1="0%" y1="0%" x2="0%" y2="100%">
+    <linearGradient id="vcxWhiteBar" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#ffffff" />
-      <stop offset="100%" stop-color="#bae6fd" />
+      <stop offset="100%" stop-color="#dbeafe" />
     </linearGradient>
   </defs>
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#vcBg)" stroke="url(#vcRing)" stroke-width="16" />
-  <circle cx="256" cy="256" r="184" fill="#1d4ed8" fill-opacity="0.14" />
-  <g fill="url(#vcBars)">
-    <rect x="122" y="216" width="32" height="80" rx="16" fill="#38bdf8" />
-    <rect x="181" y="156" width="32" height="200" rx="16" />
-    <rect x="240" y="108" width="32" height="296" rx="16" />
-    <rect x="299" y="164" width="32" height="184" rx="16" />
-    <rect x="358" y="206" width="32" height="100" rx="16" fill="#38bdf8" />
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#vcxBg)" stroke="url(#vcxRing)" stroke-width="14" />
+  <circle cx="256" cy="256" r="188" fill="#2563eb" fill-opacity="0.14" />
+  <!-- Left & Right Audio Waveform Equalizer Bars -->
+  <g fill="#22d3ee">
+    <rect x="76" y="220" width="24" height="72" rx="12" fill-opacity="0.72" />
+    <rect x="114" y="176" width="24" height="160" rx="12" fill-opacity="0.92" />
+    <rect x="374" y="176" width="24" height="160" rx="12" fill-opacity="0.92" />
+    <rect x="412" y="220" width="24" height="72" rx="12" fill-opacity="0.72" />
   </g>
+  <!-- Center Harmonic Pulse -->
+  <rect x="244" y="92" width="24" height="328" rx="12" fill="#1d4ed8" fill-opacity="0.45" />
+  <!-- Geometric X Emblem -->
+  <line x1="166" y1="148" x2="346" y2="364" stroke="url(#vcxBlueBar)" stroke-width="46" stroke-linecap="round" />
+  <line x1="166" y1="364" x2="346" y2="148" stroke="#081229" stroke-width="64" stroke-linecap="round" />
+  <line x1="166" y1="364" x2="346" y2="148" stroke="url(#vcxWhiteBar)" stroke-width="46" stroke-linecap="round" />
+  <circle cx="256" cy="256" r="14" fill="#22d3ee" />
 </svg>

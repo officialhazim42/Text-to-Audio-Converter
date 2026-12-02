@@ -1,4 +1,4 @@
-# VoiceCraft Studio — Redirects for Cloudflare Pages & Netlify
+# VoiceCraftX — Redirects for Cloudflare Pages & Netlify
 /about            /pages/about.html            200
 /privacy          /pages/privacy-policy.html   200
 /privacy-policy   /pages/privacy-policy.html   301

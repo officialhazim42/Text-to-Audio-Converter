@@ -1,8 +1,9 @@
 <div align="center">
-  <img src="assets/logo.png" alt="VoiceCraft Studio Logo" width="120" height="120" />
+  <img src="assets/logo.png" alt="VoiceCraftX Logo" width="120" height="120" />
 
-  <h1>VoiceCraft Studio</h1>
-  <p><strong>Free Online Text to Speech Converter &amp; Client-Side Audio Workstation</strong></p>
+  <h1>VoiceCraftX</h1>
+  <p><strong>Give Your Text a Voice.</strong></p>
+  <p><em>Free Online Text-to-Speech Studio &amp; Client-Side Audio Workstation</em></p>
 
   <p>
     <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&amp;logo=html5&amp;logoColor=white" alt="HTML5" />
@@ -45,9 +46,9 @@
 
 ## Project Overview
 
-**VoiceCraft Studio** is a static, privacy-first, browser-native Text-to-Speech (TTS) web application built strictly with **HTML5**, **CSS3**, and **Vanilla JavaScript (ES6+)**. It allows users to write, paste, or import `.txt` scripts, listen to spoken audio using their browser and operating system's installed voices via the **Web Speech API**, tune speech rate, pitch, volume, and punctuation pauses, manage batch queues, and synthesize downloadable offline audio files via a client-side speech engine and the **Web Audio API**.
+**VoiceCraftX** (`VOICECRAFTX`) is a free online text-to-speech studio built strictly with **HTML5**, **CSS3**, and **Vanilla JavaScript (ES6+)**. VoiceCraftX transforms written text into speech using available browser-based speech technologies (`window.speechSynthesis`), offering real-time voice discovery, speed/pitch/volume tuning, punctuation pauses, batch queueing, and client-side synthesized audio export via the **Web Audio API** and **MediaRecorder API**.
 
-Because all speech playback, local storage persistence, and audio generation run directly inside the user's browser, there is **no backend server**, **no database**, **no login wall**, and **no mandatory build step**.
+Because all speech playback, preferences, and local audio generation run directly inside the user's browser, there is **no backend server**, **no database**, **no login wall**, and **no mandatory build step**.
 
 ---
 
@@ -56,12 +57,17 @@ Because all speech playback, local storage persistence, and audio generation run
 - **Real-Time Browser Speech Playback**: Uses `window.speechSynthesis` with Play, Pause, Resume, Stop, Skip Forward, Skip Backward, Loop, live elapsed/estimated timing, interactive progress scrubbing, and active word highlighting.
 - **Voice Library & Filters**: Discovers all browser and OS-installed voices with filters for language/locale, inferred voice style, search query, Favorites, and Recently Used voices.
 - **Speech Tuning & Presets**: Real-time sliders for Rate (`0.5x–2.0x`), Pitch (`0.5x–2.0x`), Volume (`0%–100%`), configurable punctuation pause durations, and built-in presets (*Standard Narration*, *Fast Podcast*, *Calm Storytelling*, *High Clarity*, *Accessibility Slow*).
-- **Text Studio Tools**:
-  - Smart `.txt` plain-text file upload and drag-and-drop import (validated for `.txt` extension, MIME type, binary null bytes, and 2 MB size limit)
-  - Live word count, character count, sentence counter, estimated reading time, Undo/Redo history, Find & Replace, text normalization, and auto-saved draft/history via `localStorage`
+- **Text Editor & Document Studio**:
+  - Multi-document local workspace (`localStorage` key `voicecraft_documents_v1`): create, switch, rename, save, and delete scripts locally with live save-state indicator (`Saved locally` / `Unsaved changes`)
+  - Dual-tier editing toolbar with Undo, Redo, Select All, Paste, Copy, Find & Replace (`Aa` match case, Prev/Next navigation, Replace, Replace All), `.txt` import & drag-and-drop (validated for `.txt` extension, `text/plain` MIME type, binary NUL-byte rejection, and 2 MB size limit), Sample Scripts, and Clear confirmation
+  - Quick Cleanup strip: Remove Extra Spaces, Remove Empty Lines, Remove Line Breaks, Clean Formatting, Smart Punctuation, Split Sentences, Format Paragraphs, and Case Conversion (*Sentence*, *Title*, *UPPERCASE*, *lowercase*)
+  - 7-metric live Statistics Dashboard (*Characters*, *No Spaces*, *Words*, *Sentences*, *Paragraphs*, *Reading Time*, *Speaking Time*), character limit bar, **Focus Mode** (`Ctrl/Cmd + Shift + F`), **Reading Mode**, and prominent **`CONVERT TO SPEECH`** CTA
+- **Social Link Previews & Sharing Modal**:
+  - Dedicated 1200×630 PNG social preview card (`assets/voicecraftx-social-preview.png`) referenced in static Open Graph (`og:*`) and Twitter/X (`twitter:*`) meta tags across `index.html` and `pages/*.html`
+  - Built-in **Share Website** modal with live preview card, Copy Link button, native Web Share API button (`navigator.share` where supported), and quick-share links for WhatsApp, Telegram, Facebook, and X
 - **Multi-Format Audio Export**: Synthesizes downloadable **WAV** (PCM), **MP3** (via client-side `lamejs`), and **WebM** (via `MediaRecorder` where supported) alongside an interactive **Web Audio API** waveform visualizer.
 - **Batch Text-to-Speech Queue**: Queue multiple scripts from pasted lines or `.txt` files, assign per-entry voices, play sequentially, or export sequentially as separate audio files.
-- **Dedicated Informational & Legal Pages**: Standalone static pages under `pages/` for About, Privacy Policy, Terms & Conditions, Disclaimer, Acceptable Use Policy, Accessibility Statement, and Contact, alongside in-app Keyboard Shortcuts and Troubleshooting FAQ routes.
+- **Dedicated Informational & Legal Pages**: Standalone static pages under `pages/` for About VoiceCraftX, Privacy Policy, Terms & Conditions, Disclaimer, Acceptable Use Policy, Accessibility Statement, and Contact, alongside in-app Keyboard Shortcuts and Troubleshooting FAQ views.
 - **Installable Progressive Web App (PWA)**: Includes `manifest.webmanifest`, `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, maskable and standard PNG icons, and a versioned static-shell Service Worker (`sw.js`).
 - **Light, Dark & System Themes**: Persistent theme preference with an instant pre-paint theme script to avoid flash of unstyled content.
 - **Global About Developer System**: Consistent bottom-left floating developer widget and modal profile across `index.html` and all pages in `pages/`.
@@ -70,19 +76,21 @@ Because all speech playback, local storage persistence, and audio generation run
 
 ## Live Demo & Hosting
 
-VoiceCraft Studio is distributed as a static website package ready for immediate deployment on any static hosting provider. After deploying the repository to GitHub Pages, Cloudflare Pages, Netlify, Vercel, or an Apache/Nginx web root, your site will be accessible directly at your chosen domain (replace `https://your-domain.example/` in HTML canonical tags, `robots.txt`, and `sitemap.xml` with your live deployment URL).
+- **Target Production URL**: `https://voicecraftx.netlify.app/` *(live availability subject to Netlify site rename completion)*
+
+VoiceCraftX is distributed as a static website package ready for immediate deployment on Netlify, GitHub Pages, Cloudflare Pages, Vercel, or any standard static web host. Canonical metadata, Open Graph social preview tags, `robots.txt`, and `sitemap.xml` are statically pre-configured in the initial HTML for `https://voicecraftx.netlify.app/`.
 
 ---
 
 ## Screenshots
 
-A 1200×630 Open Graph preview banner is included at [`assets/og-image.png`](assets/og-image.png) alongside the standalone brand mark [`assets/logo.png`](assets/logo.png).
+A dedicated 1200×630 PNG social link preview image is included at [`assets/voicecraftx-social-preview.png`](assets/voicecraftx-social-preview.png) (also mirrored at [`assets/og-image.png`](assets/og-image.png)) alongside the standalone brand mark [`assets/logo.png`](assets/logo.png).
 
 <p align="center">
-  <img src="assets/og-image.png" alt="VoiceCraft Studio Social Preview Card" width="760" />
+  <img src="assets/voicecraftx-social-preview.png" alt="VoiceCraftX Social Preview Card" width="760" />
 </p>
 
-> Tip: Once deployed, you can capture live desktop (`1280×800`) and mobile (`375×812`) screenshots of your running instance and link them here.
+> Tip: Once live on your deployment domain, you can capture live desktop (`1280×800`) and mobile (`375×812`) screenshots of your running instance and add them here.
 
 ---
 
@@ -90,12 +98,12 @@ A 1200×630 Open Graph preview banner is included at [`assets/og-image.png`](ass
 
 | Layer | Technology / API | Purpose |
 | :--- | :--- | :--- |
-| **Markup** | HTML5 | Semantic landmarks, ARIA accessibility, standalone pages, OpenGraph & JSON-LD metadata |
-| **Styling** | CSS3 (Custom Properties, Grid, Flexbox) | Responsive 320px–desktop layout, light/dark themes, reduced-motion support |
-| **Logic** | Vanilla JavaScript (ES6+) | Hash SPA views, shared UI/widget bindings, client-side state via `localStorage` |
+| **Markup** | HTML5 | Semantic landmarks, ARIA accessibility, standalone pages, static Open Graph, Twitter Cards & JSON-LD metadata |
+| **Styling** | CSS3 (Custom Properties, Grid, Flexbox) | Responsive 320px–desktop layout, Focus Mode, light/dark themes, reduced-motion support |
+| **Logic** | Vanilla JavaScript (ES6+) | Multi-document workspace, Find & Replace, Hash SPA views, Share modal, shared UI/widget bindings via `localStorage` |
 | **Playback** | Web Speech API (`window.speechSynthesis`) | Browser & OS voice discovery, utterance playback, boundary word tracking |
 | **Audio Synthesis & Visualization** | Web Audio API & `MediaRecorder` API | Audio waveform canvas, WAV/PCM encoding, WebM recording |
-| **Export Helpers (CDN with fallback)** | `meSpeak.js` (dynamic module), `lamejs` (UMD), `Lucide` (UMD) | Client-side synthesized audio export (with SpeechSynthesis playback fallback for icons/export messaging) |
+| **Export Helpers (CDN with fallback)** | `meSpeak.js` (dynamic module), `lamejs` (UMD), `Lucide` (UMD) | Client-side synthesized audio export (with SpeechSynthesis playback fallback and clean icon/export messaging) |
 | **PWA & Caching** | Web App Manifest + Service Worker (`sw.js`) | Static-shell installability and offline asset caching over HTTPS/localhost |
 
 ---
@@ -103,14 +111,14 @@ A 1200×630 Open Graph preview banner is included at [`assets/og-image.png`](ass
 ## Project Folder Structure
 
 ```text
-VoiceCraft-Studio/
-├── index.html                   # Main TTS studio application & metadata
+VoiceCraftX/
+├── index.html                   # Main VoiceCraftX TTS studio application & metadata
 ├── style.css                    # Complete design system, dark/light tokens & responsive rules
 ├── script.js                    # Application logic, shared page bindings, PWA & developer widget
 ├── sw.js                        # Versioned static-shell Service Worker
-├── manifest.webmanifest         # PWA manifest
+├── manifest.webmanifest         # PWA manifest (VoiceCraftX)
 ├── browserconfig.xml            # Microsoft tile icon configuration
-├── favicon.svg                  # Vector favicon
+├── favicon.svg                  # Vector favicon (VoiceCraftX X-waveform emblem)
 ├── favicon.ico                  # Multi-resolution ICO favicon (16px, 32px, 48px)
 ├── apple-touch-icon.png         # 180×180 iOS touch icon
 ├── robots.txt                   # Search engine crawl directives & sitemap reference
@@ -120,15 +128,17 @@ VoiceCraft-Studio/
 ├── LICENSE                      # MIT License
 ├── README.md                    # Project & deployment documentation
 ├── assets/
-│   ├── logo.png                 # VoiceCraft Studio brand emblem (512×512)
-│   ├── og-image.png             # Open Graph social share preview (1200×630)
-│   ├── hazim-bashir-dev.png     # Official Developer logo used in global About Developer UI
+│   ├── logo.png                      # VoiceCraftX primary brand emblem (512×512)
+│   ├── logo-compact.svg              # VoiceCraftX compact navbar/footer vector emblem
+│   ├── voicecraftx-social-preview.png# VoiceCraftX Open Graph & Twitter Card social preview (1200×630 PNG)
+│   ├── og-image.png                  # Open Graph social preview mirror (1200×630 PNG)
+│   ├── hazim-bashir-dev.png          # Official Developer logo used in global About Developer UI
 │   └── icons/
-│       ├── icon-192.png         # PWA icon (192×192)
-│       ├── icon-512.png         # PWA icon (512×512)
-│       └── icon-maskable-512.png# PWA maskable icon (512×512 with safe zone)
+│       ├── icon-192.png              # PWA icon (192×192)
+│       ├── icon-512.png              # PWA icon (512×512)
+│       └── icon-maskable-512.png     # PWA maskable icon (512×512 with safe zone)
 └── pages/
-    ├── about.html               # About VoiceCraft Studio
+    ├── about.html               # About VoiceCraftX
     ├── privacy-policy.html      # Privacy Policy
     ├── terms-of-service.html    # Terms & Conditions
     ├── disclaimer.html          # Disclaimer
@@ -141,7 +151,7 @@ VoiceCraft-Studio/
 
 ## Installation & Local Setup
 
-No `npm install`, transpiler, or environment variables are required to run VoiceCraft Studio.
+No `npm install`, transpiler, or environment variables are required to run **VoiceCraftX**.
 
 1. **Download or clone** the project files into a local directory.
 2. **Serve over HTTP on `localhost`** (recommended so Service Worker registration and dynamic ES module imports for audio export work reliably—browsers block `sw.js` and certain module loads on `file://` URLs):
@@ -165,7 +175,7 @@ No `npm install`, transpiler, or environment variables are required to run Voice
 
 1. **Voice Discovery**: On startup, `script.js` queries `window.speechSynthesis.getVoices()` (listening to `voiceschanged` for asynchronous browser hydration) and enriches voice entries with readable language names and UI filters.
 2. **Live Playback**: Clicking **Play** segments long text cleanly, triggers `SpeechSynthesisUtterance` playback at your selected rate, pitch, volume, and punctuation pause timing, and updates progress + active word highlights via `onboundary` events.
-3. **Offline Audio Export**: When exporting to **WAV**, **MP3**, or **WebM**, browser security policies prevent directly tapping `window.speechSynthesis` output into a `MediaStream`. VoiceCraft Studio instead initializes a client-side `meSpeak` speech synthesis path inside the browser, decodes/visualizes the resulting audio via the Web Audio API (`AudioContext`), and packages it locally into WAV (PCM), MP3 (`lamejs`), or WebM (`MediaRecorder`).
+3. **Offline Audio Export**: When exporting to **WAV**, **MP3**, or **WebM**, browser security policies prevent directly tapping `window.speechSynthesis` output into a `MediaStream`. VoiceCraftX instead initializes a client-side `meSpeak` speech synthesis path inside the browser, decodes/visualizes the resulting audio via the Web Audio API (`AudioContext`), and packages it locally into WAV (PCM), MP3 (`lamejs`), or WebM (`MediaRecorder`).
 
 ---
 
@@ -173,55 +183,86 @@ No `npm install`, transpiler, or environment variables are required to run Voice
 
 - **Supported Browsers**: Chrome, Edge, Firefox, Safari, and modern Android/iOS browsers with `speechSynthesis` enabled.
 - **OS Voice Availability**: Available languages and natural/neural voice quality depend on your operating system and browser (for example, Edge desktop offers natural online voices, whereas headless or minimal Linux installs may require `speech-dispatcher` / voice packs).
-- **Audio Export Scope**: Because browsers do not allow capturing system `speechSynthesis` streams directly, downloadable file exports use the client-side `meSpeak` synthesizer (English, French, German, Spanish, Italian, Portuguese, Polish, Turkish, etc.) rather than recording third-party proprietary OS cloud voices.
+- **Honest Audio Export Limitations**:
+  - Browsers intentionally prohibit capturing `window.speechSynthesis` system audio output directly into JavaScript `MediaStream` / file blobs.
+  - Because of this platform restriction, downloadable **WAV**, **MP3**, and **WebM** exports are generated by the client-side `meSpeak` synthesizer rather than recording your OS's proprietary or neural browser voices verbatim.
+  - Client-side export voice character and supported language packs (`en`, `fr`, `de`, `es`, `it`, `pt`, `pl`, `tr`, etc.) differ from live OS playback voices; if a browser/CDN dependency is offline, live playback via `window.speechSynthesis` remains available.
 - **`file://` vs HTTP/HTTPS**: Opening `index.html` directly via `file://` limits Service Worker registration (`sw.js`) and dynamic ES module audio export (`meSpeak`). Always serve over `http://localhost` or `https://` in production.
 
 ---
 
 ## SEO & Social Preview Configuration
 
-Before publishing to a custom domain, replace the placeholder `https://your-domain.example` across:
+**VoiceCraftX** ships pre-configured with static crawler-ready metadata for `https://voicecraftx.netlify.app/`:
 
-1. [`robots.txt`](robots.txt) (`Sitemap:` directive)
-2. [`sitemap.xml`](sitemap.xml) (`<loc>` entries)
-3. [`index.html`](index.html) and [`pages/*.html`](pages/) (`<link rel="canonical">`, `og:url`, `og:image`, and `twitter:image` fallback attributes — when served over `http://` or `https://`, the early inline script automatically updates canonical and OG image tags to the live origin)
+1. [`robots.txt`](robots.txt) points search crawlers to `Sitemap: https://voicecraftx.netlify.app/sitemap.xml`.
+2. [`sitemap.xml`](sitemap.xml) lists `https://voicecraftx.netlify.app/` and all 7 static routes under `pages/*.html`.
+3. [`index.html`](index.html) and [`pages/*.html`](pages/) include static `<title>`, `<meta name="description">`, `<link rel="canonical">`, full **Open Graph** metadata (`og:type`, `og:title`, `og:description`, `og:image`, `og:image:secure_url`, `og:image:width=1200`, `og:image:height=630`, `og:image:type=image/png`, `og:image:alt`, `og:url`, `og:site_name`, `og:locale`), **Twitter/X Card** metadata (`twitter:card=summary_large_image`, `twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt`), and JSON-LD `WebApplication` structured data pointing to `https://voicecraftx.netlify.app/assets/voicecraftx-social-preview.png`.
+4. **Supported Website Sharing Channels**: The **Share Website** button (Hero, Converter Studio, and Footer across all pages) opens an interactive preview modal supporting one-click **Copy Link**, native device sharing via `navigator.share` (hidden automatically when unsupported), and direct share links for **WhatsApp**, **Telegram**, **Facebook**, and **X (Twitter)**.
+5. If you deploy to a different custom domain, update `https://voicecraftx.netlify.app` across `robots.txt`, `sitemap.xml`, `index.html`, `pages/*.html`, and `getSharePayload()` in `script.js` so social crawlers resolve absolute HTTPS image URLs cleanly.
 
-Each page already includes unique `<title>`, `<meta name="description">`, Open Graph metadata, Twitter summary cards, and JSON-LD `WebApplication` structured data on `index.html`.
+### Testing & Refreshing Social Media Link Previews
+
+Because WhatsApp, Facebook, LinkedIn, Telegram, Discord, and X crawlers read static HTML without running client-side JavaScript and aggressively cache `og:image` thumbnails, verify and refresh previews after deploying:
+
+1. **Facebook Sharing Debugger**: Open [developers.facebook.com/tools/debug/](https://developers.facebook.com/tools/debug/), paste `https://voicecraftx.netlify.app/`, click **Debug**, and click **Scrape Again** to refresh cached Open Graph tags and inspect the 1200×630 card.
+2. **LinkedIn Post Inspector**: Open [linkedin.com/post-inspector/](https://www.linkedin.com/post-inspector/), enter `https://voicecraftx.netlify.app/`, and click **Inspect** to verify image dimensions, title, and description.
+3. **X (Twitter) Card Testing**: Compose a draft post (or use open-graph inspection tools such as [opengraph.xyz](https://www.opengraph.xyz/)) to confirm `twitter:card` renders `summary_large_image` with `assets/voicecraftx-social-preview.png` returning HTTP `200 OK` and `Content-Type: image/png`.
+4. **WhatsApp, Telegram & Discord Cache Refresh**: Telegram provides `@WebpageBot` to force re-scraping of updated Open Graph images; for WhatsApp or Discord caches, appending a harmless query parameter during testing (e.g., `?v=2`) forces a fresh preview fetch until standard cache TTL expires.
+
+---
+
+## Text Editor Workspace & Keyboard Shortcuts
+
+The redesigned Text-to-Speech Editor stores multiple local scripts under `localStorage` (`voicecraft_documents_v1`) with automatic local draft persistence:
+
+| Shortcut (Windows / Linux) | Shortcut (macOS) | Action |
+| :--- | :--- | :--- |
+| `Ctrl + Enter` | `Cmd + Enter` | Convert editor text to speech (`CONVERT TO SPEECH`) |
+| `Ctrl + S` | `Cmd + S` | Save active document locally |
+| `Ctrl + F` | `Cmd + F` | Open inline **Find** bar |
+| `Ctrl + H` | `Cmd + H` | Open inline **Find & Replace** bar |
+| `Ctrl + Shift + F` | `Cmd + Shift + F` | Toggle distraction-free **Focus Mode** |
+| `Ctrl + Z` / `Ctrl + Y` | `Cmd + Z` / `Cmd + Y` | Undo / Redo text edits |
+| `Ctrl + Backspace` | `Cmd + Backspace` | Clear editor (with confirmation modal) |
+| `Space` *(outside inputs)* | `Space` *(outside inputs)* | Play / Pause active speech |
+| `Escape` | `Escape` | Close open modals / Find bar, or stop active speech |
 
 ---
 
 ## Google Search Console Setup Guide
 
-Follow these steps once your site is deployed to a live HTTPS domain:
+Follow these steps once your site is deployed to `https://voicecraftx.netlify.app/` or your custom HTTPS domain:
 
 1. **Open Google Search Console**: Visit [https://search.google.com/search-console](https://search.google.com/search-console) and sign in with your Google account.
-2. **Add Your Property**: Choose either **Domain** (covers all subdomains and protocols via DNS TXT verification) or **URL prefix** (exact `https://your-domain.example/` URL).
+2. **Add Your Property**: Choose **URL prefix** (`https://voicecraftx.netlify.app/`) or **Domain** (for a custom root domain via DNS TXT verification).
 3. **Verify Ownership**:
-   - **DNS TXT Method (Recommended for Cloudflare / custom domains)**: Copy the TXT record shown by Google Search Console and add it to your domain's DNS records.
-   - **HTML File or Meta Tag Method**: Alternatively, upload Google's verification HTML file to the root directory or paste Google's `<meta name="google-site-verification" content="..." />` tag inside `index.html` `<head>` (do not invent or leave placeholder tokens).
-4. **Confirm Verification**: Click **Verify** inside Search Console after DNS propagation or deployment completes.
-5. **Submit `sitemap.xml`**: In the left sidebar, open **Indexing → Sitemaps**, enter `sitemap.xml`, and click **Submit**. Verify that Google reports a **Success** status and discovers `/` along with `pages/*.html`.
-6. **Inspect Key URLs**: Use the **URL Inspection** bar at the top of Search Console to test your homepage and `pages/about.html` and click **Request Indexing** if needed.
-7. **Monitor Coverage & Core Web Vitals**: Check **Pages** (indexing coverage), **Enhancements**, and **Experience** reports periodically to resolve any crawl or mobile usability warnings.
+   - **HTML File or Meta Tag Method**: Upload Google's verification HTML file to the root directory or paste Google's `<meta name="google-site-verification" content="..." />` tag inside `index.html` `<head>` (do not leave placeholder tokens).
+   - **DNS TXT Method (for custom domains)**: Add the verification TXT record to your DNS provider.
+4. **Confirm Verification**: Click **Verify** inside Search Console after deployment or DNS propagation completes.
+5. **Submit `sitemap.xml`**: Open **Indexing → Sitemaps**, enter `sitemap.xml`, and click **Submit**. Verify that Google reports a **Success** status and discovers `/` along with `pages/*.html`.
+6. **Inspect Key URLs**: Use the **URL Inspection** bar to test `https://voicecraftx.netlify.app/` and `https://voicecraftx.netlify.app/pages/about.html` and click **Request Indexing** if needed.
+7. **Monitor Coverage & Core Web Vitals**: Periodically review **Pages**, **Enhancements**, and **Experience** reports to catch crawl or mobile usability warnings.
 
 ---
 
 ## Deployment Instructions
 
+### Netlify (Primary Target: `https://voicecraftx.netlify.app/`)
+1. Connect your repository or drag-and-drop the project folder into Netlify.
+2. Set **Build command** to empty and **Publish directory** to `.`.
+3. Rename your Netlify site subdomain to `voicecraftx` under **Site configuration → General → Site details → Change site name** so it serves at `https://voicecraftx.netlify.app/`.
+4. Netlify automatically honors [`_headers`](_headers) and [`_redirects`](_redirects).
+
 ### GitHub Pages
 1. Push all root files, `assets/`, and `pages/` to a GitHub repository.
 2. Go to **Settings → Pages**, select the branch (`main`) and folder (`/ (root)`), and save.
-3. Update `robots.txt`, `sitemap.xml`, and canonical links to match `https://<username>.github.io/<repo>/` (note: GitHub Pages ignores `_headers` and `_redirects`, while relative links and `#/` routes work automatically).
+3. Update `robots.txt`, `sitemap.xml`, and canonical links to match your GitHub Pages URL (note: GitHub Pages ignores `_headers` and `_redirects`, while relative links and `#/` routes work automatically).
 
 ### Cloudflare Pages
 1. Connect your repository in **Workers & Pages → Create → Pages**.
 2. Leave **Build command** empty and set **Build output directory** to `/`.
 3. Cloudflare Pages automatically applies [`_headers`](_headers) (CSP, security headers, cache rules) and [`_redirects`](_redirects) (clean routes like `/privacy` and `/about`).
-
-### Netlify
-1. Connect your repository or drag-and-drop the project folder into Netlify.
-2. Set **Build command** to empty and **Publish directory** to `.`.
-3. Netlify automatically honors [`_headers`](_headers) and [`_redirects`](_redirects).
 
 ### Vercel
 1. Import the project in Vercel with **Framework Preset: Other** and empty build command / output directory `.`.
@@ -260,13 +301,13 @@ Follow these steps once your site is deployed to a live HTTPS domain:
 
 ## FAQ
 
-**Is VoiceCraft Studio free to use?**
-Yes. VoiceCraft Studio runs directly in your browser without accounts, subscriptions, or usage limits.
+**Is VoiceCraftX free to use?**
+Yes. VoiceCraftX runs directly in your browser without accounts, subscriptions, or usage limits.
 
 **Why do different browsers show different voices?**
 Web Speech API voices are supplied by your browser vendor and operating system. Installing additional OS speech language packs immediately expands available voices upon refreshing.
 
-**Does VoiceCraft Studio upload my scripts to a server?**
+**Does VoiceCraftX upload my scripts to a server?**
 No. All text editing, saved drafts, and audio synthesis occur strictly on your device inside the browser.
 
 ---
@@ -274,7 +315,7 @@ No. All text editing, saved drafts, and audio synthesis occur strictly on your d
 ## Troubleshooting
 
 - **No voices appear**: Ensure your operating system has TTS voices installed, click **Refresh Voices**, or test in Chrome/Edge where system + browser voices are pre-configured.
-- **Audio playback cuts off on long text**: Use **Split Sentences** or lower speed slightly; VoiceCraft Studio automatically chunks long passages cleanly for browser speech synthesis engines.
+- **Audio playback cuts off on long text**: Use **Split Sentences** or lower speed slightly; VoiceCraftX automatically chunks long passages cleanly for browser speech synthesis engines.
 - **Offline export unavailable**: Ensure you are running over `http://localhost` or `https://` rather than `file://`, and allow CDN access for `meSpeak` / `lamejs` or select **WAV** export.
 - **Install app button missing**: Progressive Web App installation requires `http://localhost` or `https://` in a Chromium-based browser or Safari's **Share → Add to Home Screen** on iOS.
 
