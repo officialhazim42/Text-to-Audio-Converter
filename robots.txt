@@ -1,0 +1,7 @@
+# VoiceCraft Studio — Robots Exclusion Standard
+# IMPORTANT: Replace "https://your-domain.example" with your actual production domain before deployment.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://your-domain.example/sitemap.xml

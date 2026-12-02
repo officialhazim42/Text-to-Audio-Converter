@@ -3,18 +3,89 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VoiceCraft Studio — Transform Your Text Into Speech</title>
+    <title>VoiceCraft Studio – Free Online Text to Speech Converter</title>
     <meta
       name="description"
-      content="Transform your text into speech directly in the browser with live voice selection, audio customization, batch conversion, and client-side WAV, MP3, and WebM export."
+      content="Convert text into natural-sounding speech with VoiceCraft Studio. Choose browser voices, customize speed and pitch, listen instantly, and export audio."
     />
-    <meta property="og:title" content="VoiceCraft Studio — Transform Your Text Into Speech" />
+    <meta
+      name="keywords"
+      content="Free Text to Speech Online, Text to Audio Converter, Online TTS Converter, Text to Speech Generator, Free TTS Tool, Convert Text into Speech, Text to MP3 Converter, VoiceCraft Studio"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="Hazim Bashir (@officialhazim42)" />
+    <meta name="application-name" content="VoiceCraft Studio" />
+    <meta name="theme-color" content="#0b1730" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="VoiceCraft" />
+    <meta name="msapplication-config" content="browserconfig.xml" />
+
+    <!-- Canonical URL (replace https://your-domain.example before production deployment) -->
+    <link rel="canonical" id="canonicalLink" href="https://your-domain.example/" />
+
+    <!-- Open Graph / Social Media Preview -->
+    <meta property="og:title" content="VoiceCraft Studio – Free Online Text to Speech Converter" />
     <meta
       property="og:description"
-      content="Transform your text into speech directly in the browser with live voice selection, audio customization, batch conversion, and client-side WAV, MP3, and WebM export."
+      content="Convert text into natural-sounding speech with VoiceCraft Studio. Choose browser voices, customize speed and pitch, listen instantly, and export WAV, MP3, or WebM audio."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VoiceCraft Studio" />
+    <meta property="og:url" content="https://your-domain.example/" />
+    <meta property="og:image" content="https://your-domain.example/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="VoiceCraft Studio — Browser-native text-to-speech workstation with audio waveform visualization"
+    />
+
+    <!-- Twitter / X Social Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="VoiceCraft Studio – Free Online Text to Speech Converter" />
+    <meta
+      name="twitter:description"
+      content="Convert text into natural-sounding speech with VoiceCraft Studio. Choose browser voices, customize speed and pitch, listen instantly, and export audio."
+    />
+    <meta name="twitter:image" content="https://your-domain.example/assets/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="VoiceCraft Studio — Browser-native text-to-speech workstation"
+    />
+
+    <!-- Favicons & PWA Manifest -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+
+    <!-- Schema.org Structured Data (Verified Information Only) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "VoiceCraft Studio",
+        "alternateName": "VoiceCraft Studio Text-to-Speech Converter",
+        "description": "Free static client-side Text-to-Speech web application built on HTML5, CSS3, Vanilla JavaScript, the Web Speech API, and the Web Audio API.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "All",
+        "browserRequirements": "Requires a modern browser with JavaScript and Web Speech API support.",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Hazim Bashir",
+          "alternateName": "@officialhazim42",
+          "url": "https://github.com/officialhazim42"
+        }
+      }
+    </script>
 
     <!-- Typography: Plus Jakarta Sans (Display), DM Sans (Body), JetBrains Mono (Tabular Metrics) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,18 +95,8 @@
       rel="stylesheet"
     />
 
-    <!-- Early theme initialization to prevent flash of unstyled theme -->
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('voicecraft_theme_v1') || 'system';
-          var prefersDark =
-            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var isDark = saved === 'dark' || (saved === 'system' && prefersDark);
-          if (isDark) document.documentElement.classList.add('dark');
-        } catch (e) {}
-      })();
-    </script>
+    <!-- Early theme & canonical URL initialization (CSP-hashed) -->
+    <script>(function(){try{var s=localStorage.getItem('voicecraft_theme_v1')||'system';var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(s==='system'&&d))document.documentElement.classList.add('dark');if(window.location&&/^https?:$/i.test(window.location.protocol)){var p=window.location.pathname;var b=window.location.origin+p.replace(/pages\/[^/]+$/,'').replace(/[^/]*$/,'');var u=window.location.origin+p;var c=document.getElementById('canonicalLink');if(c)c.setAttribute('href',u);var ou=document.querySelector('meta[property="og:url"]');if(ou)ou.setAttribute('content',u);var oi=document.querySelector('meta[property="og:image"]');if(oi)oi.setAttribute('content',b+'assets/og-image.png');var ti=document.querySelector('meta[name="twitter:image"]');if(ti)ti.setAttribute('content',b+'assets/og-image.png');}}catch(e){}})();</script>
 
     <link rel="stylesheet" href="style.css" />
 
@@ -80,6 +141,16 @@
         </nav>
 
         <div class="header-actions">
+          <button
+            type="button"
+            id="pwaInstallBtn"
+            class="btn btn-outline btn-xs pwa-install-btn"
+            aria-label="Install VoiceCraft Studio app"
+            hidden
+          >
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span>Install App</span>
+          </button>
           <button
             type="button"
             id="themeToggleBtn"
@@ -1251,17 +1322,31 @@
                     </div>
                     <i data-lucide="arrow-right" aria-hidden="true"></i>
                   </a>
-                  <a href="#/privacy-policy" class="support-page-link">
+                  <a href="pages/about.html" class="support-page-link">
                     <div>
-                      <strong>Privacy Policy</strong>
-                      <span>How local text processing and browser storage work</span>
+                      <strong>About VoiceCraft Studio</strong>
+                      <span>Architecture, speech technology, and privacy principles</span>
                     </div>
                     <i data-lucide="arrow-right" aria-hidden="true"></i>
                   </a>
-                  <a href="#/terms-and-conditions" class="support-page-link">
+                  <a href="pages/privacy-policy.html" class="support-page-link">
                     <div>
-                      <strong>Terms &amp; Conditions</strong>
-                      <span>Usage terms, browser APIs, and local data responsibility</span>
+                      <strong>Privacy Policy</strong>
+                      <span>Local text processing, browser storage, and CDN disclosure</span>
+                    </div>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
+                  </a>
+                  <a href="pages/terms-of-service.html" class="support-page-link">
+                    <div>
+                      <strong>Terms of Service</strong>
+                      <span>Usage guidelines, browser APIs, and service terms</span>
+                    </div>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
+                  </a>
+                  <a href="pages/contact.html" class="support-page-link">
+                    <div>
+                      <strong>Contact &amp; Support</strong>
+                      <span>Reach the developer or review bug-reporting instructions</span>
                     </div>
                     <i data-lucide="arrow-right" aria-hidden="true"></i>
                   </a>
@@ -1632,14 +1717,19 @@
               <li><a href="#/batch-queue" data-route="batch-queue">Batch Queue</a></li>
               <li><a href="#/features" data-route="features">Features</a></li>
               <li><a href="#/help-center" data-route="help-center">Help Center</a></li>
+              <li><a href="pages/about.html">About Studio</a></li>
             </ul>
           </nav>
 
           <nav class="footer-nav-col" aria-label="Legal and support">
             <h3 class="footer-col-title">Legal &amp; Support</h3>
             <ul class="footer-link-list">
-              <li><a href="#/privacy-policy" data-route="privacy-policy">Privacy Policy</a></li>
-              <li><a href="#/terms-and-conditions" data-route="terms-and-conditions">Terms &amp; Conditions</a></li>
+              <li><a href="pages/privacy-policy.html">Privacy Policy</a></li>
+              <li><a href="pages/terms-of-service.html">Terms of Service</a></li>
+              <li><a href="pages/disclaimer.html">Disclaimer</a></li>
+              <li><a href="pages/acceptable-use.html">Acceptable Use</a></li>
+              <li><a href="pages/accessibility.html">Accessibility</a></li>
+              <li><a href="pages/contact.html">Contact &amp; Support</a></li>
               <li><a href="#/keyboard-shortcuts" data-route="keyboard-shortcuts">Keyboard Shortcuts</a></li>
               <li><a href="#/troubleshooting-faq" data-route="troubleshooting-faq">Troubleshooting FAQ</a></li>
             </ul>
@@ -1682,10 +1772,11 @@
       >
         <span class="dev-logo-frame">
           <img
-            src="/assets/aistudio/Hazim_Bashir_Dev_c79bc17d.png"
+            src="assets/hazim-bashir-dev.png"
             alt="Hazim Bashir – Official Developer Logo"
             class="dev-logo-img"
-            onerror="this.hidden=true;this.nextElementSibling.hidden=false;"
+            width="44"
+            height="44"
           />
           <span class="dev-logo-fallback" hidden aria-hidden="true">HB</span>
         </span>
@@ -1751,10 +1842,12 @@
         <header class="dev-profile-header">
           <div class="dev-profile-logo-wrap">
             <img
-              src="/assets/aistudio/Hazim_Bashir_Dev_c79bc17d.png"
+              src="assets/hazim-bashir-dev.png"
               alt="Hazim Bashir – Official Developer Logo"
               class="dev-profile-logo-img"
-              onerror="this.hidden=true;this.nextElementSibling.hidden=false;"
+              width="80"
+              height="80"
+              loading="lazy"
             />
             <span class="dev-logo-fallback dev-logo-fallback-lg" hidden aria-hidden="true">HB</span>
           </div>

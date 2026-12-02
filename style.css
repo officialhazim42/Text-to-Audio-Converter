@@ -96,6 +96,7 @@ html.dark {
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  overflow-x: clip;
 }
 
 body {
@@ -103,6 +104,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
   font-family: var(--font-body);
   font-size: 0.9375rem;
   line-height: 1.6;
@@ -233,7 +235,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
+  gap: 20px;
 }
 
 .brand-link {
@@ -260,7 +262,7 @@ a {
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
 }
 
 .nav-link {
@@ -994,10 +996,67 @@ a {
   margin-bottom: 8px;
 }
 
-.legal-section-card p {
+.legal-section-card p,
+.legal-section-card li {
   font-size: 0.925rem;
   color: var(--text-secondary);
   line-height: 1.7;
+}
+
+.legal-section-card a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.legal-list {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.legal-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 16px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.contact-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 860px;
+}
+
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contact-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.contact-card-title svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+}
+
+.pwa-install-btn[hidden] {
+  display: none !important;
 }
 
 .legal-page-nav {
@@ -2379,7 +2438,7 @@ a {
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .main-nav {
     display: none;
   }
@@ -2422,6 +2481,7 @@ a {
 
   .features-grid,
   .home-pages-grid,
+  .contact-cards-grid,
   .kpi-strip,
   .form-row-2,
   .quick-steps-bar,
@@ -2466,7 +2526,7 @@ a {
   }
 
   .btn-xs {
-    min-height: 36px;
+    min-height: 40px;
   }
 
   .player-controls-row {
@@ -2480,6 +2540,20 @@ a {
 
   .range-compact {
     flex: 1;
+  }
+}
+
+@media (max-width: 390px) {
+  .header-inner {
+    gap: 10px;
+  }
+
+  .brand-name {
+    font-size: 0.95rem;
+  }
+
+  #themeToggleLabel {
+    display: none;
   }
 }
 

@@ -1,0 +1,10 @@
+# VoiceCraft Studio — Redirects for Cloudflare Pages & Netlify
+/about            /pages/about.html            200
+/privacy          /pages/privacy-policy.html   200
+/privacy-policy   /pages/privacy-policy.html   301
+/terms            /pages/terms-of-service.html 200
+/terms-of-service /pages/terms-of-service.html 301
+/disclaimer       /pages/disclaimer.html       200
+/acceptable-use   /pages/acceptable-use.html   200
+/accessibility    /pages/accessibility.html    200
+/contact          /pages/contact.html          200

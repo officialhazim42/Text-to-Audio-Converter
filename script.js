@@ -182,7 +182,7 @@
 
   function cacheElements() {
     const ids = [
-      'themeToggleBtn', 'themeToggleLabel', 'mobileMenuBtn', 'mobileNavDrawer',
+      'pwaInstallBtn', 'themeToggleBtn', 'themeToggleLabel', 'mobileMenuBtn', 'mobileNavDrawer',
       'heroStartBtn', 'heroSampleBtn', 'heroWaveform',
       'kpiVoiceCount', 'kpiSpeechStatus', 'kpiExportSupport', 'kpiStorageStatus',
       'globalAlertBanner', 'globalAlertTitle', 'globalAlertMessage',
@@ -1774,10 +1774,10 @@
      ------------------------------------------------------------------------ */
   async function readPlainTextFile(file) {
     if (!file) throw new Error('No file selected.');
-    const isTxtName = file.name.toLowerCase().endsWith('.txt');
+    const isTxtName = typeof file.name === 'string' && file.name.toLowerCase().endsWith('.txt');
     const isTxtMime = !file.type || file.type.startsWith('text/plain');
 
-    if (!isTxtName && !isTxtMime) {
+    if (!isTxtName || !isTxtMime) {
       throw new Error(`Invalid file "${file.name}". Only .txt plain text files are supported.`);
     }
     if (file.size === 0) {
@@ -1788,6 +1788,9 @@
     }
 
     const content = await file.text();
+    if (content.includes('\u0000')) {
+      throw new Error(`File "${file.name}" appears to contain binary data rather than plain text.`);
+    }
     if (!content.trim()) {
       throw new Error(`File "${file.name}" contains only whitespace.`);
     }
@@ -2218,9 +2221,11 @@
   /* ------------------------------------------------------------------------
      Event Binding
      ------------------------------------------------------------------------ */
-  function bindEvents() {
+  function bindSharedEvents() {
     // Theme Toggle
-    el.themeToggleBtn.addEventListener('click', cycleTheme);
+    if (el.themeToggleBtn) {
+      el.themeToggleBtn.addEventListener('click', cycleTheme);
+    }
     if (window.matchMedia) {
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
         if (state.theme === 'system') applyTheme('system');
@@ -2228,18 +2233,29 @@
     }
 
     // Mobile Menu
-    el.mobileMenuBtn.addEventListener('click', () => {
-      const isOpen = !el.mobileNavDrawer.hidden;
-      el.mobileNavDrawer.hidden = isOpen;
-      el.mobileMenuBtn.setAttribute('aria-expanded', String(!isOpen));
-    });
-    el.mobileNavDrawer.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        el.mobileNavDrawer.hidden = true;
-        el.mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    if (el.mobileMenuBtn && el.mobileNavDrawer) {
+      el.mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = !el.mobileNavDrawer.hidden;
+        el.mobileNavDrawer.hidden = isOpen;
+        el.mobileMenuBtn.setAttribute('aria-expanded', String(!isOpen));
       });
-    });
+      el.mobileNavDrawer.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          el.mobileNavDrawer.hidden = true;
+          el.mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
 
+    // Escape closes Developer Profile Modal globally on all pages
+    document.addEventListener('keydown', (e) => {
+      if (el.devProfileModal && !el.devProfileModal.hidden && e.key === 'Escape') {
+        closeDevProfileModal();
+      }
+    });
+  }
+
+  function bindEvents() {
     // Hero Actions
     el.heroStartBtn.addEventListener('click', () => {
       setTimeout(() => el.ttsTextInput.focus(), 120);
@@ -2703,14 +2719,30 @@
   function init() {
     cacheElements();
 
-    // Load persisted preferences & data
+    // Load persisted theme preference across main studio and subpages
     let savedTheme = 'system';
     try {
       savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || 'system';
     } catch (err) {
-      el.kpiStorageStatus.textContent = 'Session Only (Storage Restricted)';
+      if (el.kpiStorageStatus) {
+        el.kpiStorageStatus.textContent = 'Session Only (Storage Restricted)';
+      }
     }
     applyTheme(savedTheme);
+    bindSharedEvents();
+
+    // Initialize Official About Developer Widget & Back to Top on all pages
+    initDeveloperWidget();
+
+    // Initialize PWA install prompt & static-asset service worker
+    initPWA();
+
+    // If running on a standalone legal/info page without the TTS studio DOM, finish gracefully
+    if (!el.ttsTextInput) {
+      refreshIcons();
+      window.addEventListener('load', refreshIcons);
+      return;
+    }
 
     state.settings = { ...DEFAULT_SETTINGS, ...safeReadJSON(STORAGE_KEYS.settings, {}) };
     state.favorites = safeReadJSON(STORAGE_KEYS.favorites, []);
@@ -2749,14 +2781,75 @@
     // Initialize Multi-Page Hash Router
     initRouter();
 
-    // Initialize Official About Developer Widget & Back to Top
-    initDeveloperWidget();
-
     // Re-check lamejs once deferred scripts settle
     window.addEventListener('load', () => {
       detectExportCodecs();
       refreshIcons();
     });
+  }
+
+  /* ------------------------------------------------------------------------
+     PWA Install Prompt & Safe Service Worker Registration
+     ------------------------------------------------------------------------ */
+  function initPWA() {
+    const isStandalone =
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+
+    let deferredPrompt = null;
+    const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+
+    if (el.pwaInstallBtn && !isStandalone) {
+      if (isIOS) {
+        el.pwaInstallBtn.hidden = false;
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        el.pwaInstallBtn.hidden = false;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        el.pwaInstallBtn.hidden = true;
+        showToast('VoiceCraft Studio installed.', 'success');
+      });
+
+      el.pwaInstallBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          try {
+            await deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              el.pwaInstallBtn.hidden = true;
+            }
+            deferredPrompt = null;
+          } catch (err) {
+            showToast('Install prompt was dismissed.', 'info');
+          }
+          return;
+        }
+        if (isIOS) {
+          showToast('In Safari, tap Share and choose "Add to Home Screen" to install VoiceCraft Studio.', 'info');
+        }
+      });
+    }
+
+    const canRegisterSW =
+      'serviceWorker' in navigator &&
+      (window.location.protocol === 'https:' ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1');
+
+    if (canRegisterSW) {
+      const swPath = window.location.pathname.includes('/pages/') ? '../sw.js' : './sw.js';
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register(swPath).catch(() => {
+          // Degrade silently if service worker registration is restricted
+        });
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -2963,6 +3056,21 @@
         openDevProfileModal();
       });
     }
+
+    document.querySelectorAll('[data-open-dev-profile]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        openDevProfileModal();
+      });
+    });
+
+    document.querySelectorAll('.dev-logo-img, .dev-profile-logo-img').forEach((imgEl) => {
+      imgEl.addEventListener('error', () => {
+        imgEl.hidden = true;
+        if (imgEl.nextElementSibling) {
+          imgEl.nextElementSibling.hidden = false;
+        }
+      });
+    });
 
     if (el.closeDevProfileBtn) {
       el.closeDevProfileBtn.addEventListener('click', closeDevProfileModal);

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="VoiceCraft Studio Icon">
+  <defs>
+    <linearGradient id="vcBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071124" />
+      <stop offset="55%" stop-color="#0f2552" />
+      <stop offset="100%" stop-color="#0b1730" />
+    </linearGradient>
+    <linearGradient id="vcRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+    <linearGradient id="vcBars" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#bae6fd" />
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#vcBg)" stroke="url(#vcRing)" stroke-width="16" />
+  <circle cx="256" cy="256" r="184" fill="#1d4ed8" fill-opacity="0.14" />
+  <g fill="url(#vcBars)">
+    <rect x="122" y="216" width="32" height="80" rx="16" fill="#38bdf8" />
+    <rect x="181" y="156" width="32" height="200" rx="16" />
+    <rect x="240" y="108" width="32" height="296" rx="16" />
+    <rect x="299" y="164" width="32" height="184" rx="16" />
+    <rect x="358" y="206" width="32" height="100" rx="16" fill="#38bdf8" />
+  </g>
+</svg>

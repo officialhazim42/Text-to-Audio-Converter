@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About VoiceCraft Studio – Browser-Native Text to Speech</title>
+    <meta
+      name="description"
+      content="Learn how VoiceCraft Studio works: a free, static, privacy-first Text-to-Speech web app using browser speech synthesis, Web Audio APIs, and local storage."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="Hazim Bashir (@officialhazim42)" />
+    <meta name="application-name" content="VoiceCraft Studio" />
+    <meta name="theme-color" content="#0b1730" />
+    <link rel="canonical" id="canonicalLink" href="https://your-domain.example/pages/about.html" />
+
+    <meta property="og:title" content="About VoiceCraft Studio – Browser-Native Text to Speech" />
+    <meta
+      property="og:description"
+      content="Explore VoiceCraft Studio's client-side Text-to-Speech architecture, offline audio export design, and privacy-first approach."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VoiceCraft Studio" />
+    <meta property="og:url" content="https://your-domain.example/pages/about.html" />
+    <meta property="og:image" content="https://your-domain.example/assets/og-image.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="About VoiceCraft Studio – Browser-Native Text to Speech" />
+    <meta
+      name="twitter:description"
+      content="Learn how VoiceCraft Studio runs text-to-speech playback and audio export locally in your browser."
+    />
+    <meta name="twitter:image" content="https://your-domain.example/assets/og-image.png" />
+
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="../favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>(function(){try{var s=localStorage.getItem('voicecraft_theme_v1')||'system';var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(s==='system'&&d))document.documentElement.classList.add('dark');if(window.location&&/^https?:$/i.test(window.location.protocol)){var p=window.location.pathname;var b=window.location.origin+p.replace(/pages\/[^/]+$/,'').replace(/[^/]*$/,'');var u=window.location.origin+p;var c=document.getElementById('canonicalLink');if(c)c.setAttribute('href',u);var ou=document.querySelector('meta[property="og:url"]');if(ou)ou.setAttribute('content',u);var oi=document.querySelector('meta[property="og:image"]');if(oi)oi.setAttribute('content',b+'assets/og-image.png');var ti=document.querySelector('meta[name="twitter:image"]');if(ti)ti.setAttribute('content',b+'assets/og-image.png');}}catch(e){}})();</script>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.546.0/dist/umd/lucide.min.js" defer></script>
+    <script src="../script.js" defer></script>
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link">Skip to page content</a>
+
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a href="../index.html#/home" class="brand-link" aria-label="VoiceCraft Studio Home">
+          <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="7" fill="currentColor" class="brand-mark-bg" />
+            <path d="M7 14V14M10.5 10V18M14 7V21M17.5 11V17M21 13V15" stroke="white" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span class="brand-name">VoiceCraft Studio</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Primary navigation">
+          <a href="../index.html#/home" class="nav-link">Home</a>
+          <a href="../index.html#/text-to-speech" class="nav-link">Text to Speech</a>
+          <a href="../index.html#/voice-library" class="nav-link">Voice Library</a>
+          <a href="../index.html#/batch-queue" class="nav-link">Batch Queue</a>
+          <a href="../index.html#/features" class="nav-link">Features</a>
+          <a href="../index.html#/help-center" class="nav-link">Help / Guide</a>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" id="pwaInstallBtn" class="btn btn-outline btn-xs pwa-install-btn" aria-label="Install VoiceCraft Studio app" hidden>
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span>Install App</span>
+          </button>
+          <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon-label" aria-label="Toggle color theme" title="Switch theme (Light / Dark / System)">
+            <i data-lucide="sun-moon" aria-hidden="true"></i>
+            <span id="themeToggleLabel">System</span>
+          </button>
+          <button type="button" id="mobileMenuBtn" class="btn btn-ghost mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileNavDrawer">
+            <i data-lucide="menu" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobileNavDrawer" class="mobile-nav" aria-label="Mobile navigation" hidden>
+        <a href="../index.html#/home" class="mobile-nav-link">Home</a>
+        <a href="../index.html#/text-to-speech" class="mobile-nav-link">Text to Speech</a>
+        <a href="../index.html#/voice-library" class="mobile-nav-link">Voice Library</a>
+        <a href="../index.html#/batch-queue" class="mobile-nav-link">Batch Queue</a>
+        <a href="../index.html#/features" class="mobile-nav-link">Features</a>
+        <a href="../index.html#/help-center" class="mobile-nav-link">Help / Guide</a>
+      </nav>
+    </header>
+
+    <main id="mainContent">
+      <section class="section">
+        <div class="container">
+          <nav class="page-breadcrumb" aria-label="Breadcrumb">
+            <a href="../index.html#/home">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">About VoiceCraft Studio</span>
+          </nav>
+
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">About VoiceCraft Studio</h1>
+              <p class="section-subtitle">
+                A browser-native, zero-account Text-to-Speech workstation built with open web standards.
+              </p>
+            </div>
+            <div class="section-actions">
+              <a href="../index.html#/text-to-speech" class="btn btn-primary btn-sm">
+                <i data-lucide="play" aria-hidden="true"></i>
+                <span>Open Studio</span>
+              </a>
+              <a href="../index.html#/home" class="btn btn-secondary btn-sm">
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+                <span>Back to Home</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="legal-page-stack">
+            <article class="panel legal-section-card">
+              <h3>Purpose &amp; Architecture</h3>
+              <p>
+                VoiceCraft Studio is designed to make text-to-speech conversion fast, transparent, and
+                accessible directly inside any modern browser. Built exclusively with static HTML5, CSS3,
+                and Vanilla JavaScript, the application requires no server backend, no database, and no user
+                accounts.
+              </p>
+            </article>
+
+            <article class="panel legal-section-card">
+              <h3>How Speech Playback &amp; Audio Export Work</h3>
+              <p>
+                Live playback uses the W3C <strong>Web Speech API</strong> (<code>window.speechSynthesis</code>)
+                to speak text using voices installed in your browser and operating system. Because browser
+                security models prevent capturing raw PCM samples directly from <code>speechSynthesis</code>,
+                VoiceCraft Studio generates genuine downloadable WAV, MP3, and WebM files locally using the
+                client-side meSpeak synthesizer paired with Web Audio, <code>lamejs</code>, and
+                <code>MediaRecorder</code> encoders.
+              </p>
+            </article>
+
+            <article class="panel legal-section-card">
+              <h3>Privacy-First Local Storage</h3>
+              <p>
+                Scripts, batch entries, text statistics, and audio processing happen inside your browser
+                tab. Optional conveniences such as recent text history, favorite voices, saved voice
+                presets, and theme preferences remain strictly inside your browser's
+                <code>localStorage</code>.
+              </p>
+            </article>
+
+            <article class="panel legal-section-card">
+              <h3>Creator &amp; Maintainer</h3>
+              <p>
+                VoiceCraft Studio is designed and developed by <strong>Hazim Bashir</strong>
+                (<code>@officialhazim42</code>), an independent Android Developer and Software Creator from
+                Ganderbal, Jammu &amp; Kashmir, India.
+              </p>
+              <div class="legal-page-nav">
+                <button type="button" class="btn btn-outline btn-sm" data-open-dev-profile>
+                  <i data-lucide="user" aria-hidden="true"></i>
+                  <span>View Developer Profile</span>
+                </button>
+                <a href="contact.html" class="btn btn-ghost btn-sm">Contact &amp; Support</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="../index.html#/home" class="brand-link" aria-label="VoiceCraft Studio Home">
+              <svg class="brand-mark" width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect width="28" height="28" rx="7" fill="currentColor" class="brand-mark-bg" />
+                <path d="M7 14V14M10.5 10V18M14 7V21M17.5 11V17M21 13V15" stroke="white" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span class="brand-name">VoiceCraft Studio</span>
+            </a>
+            <p class="footer-tagline">Transform Your Text Into Speech.</p>
+            <p class="footer-desc">
+              Accessible, browser-native text-to-speech playback, batch conversion, and client-side WAV,
+              MP3, and WebM export with zero accounts or tracking.
+            </p>
+          </div>
+
+          <nav class="footer-nav-col" aria-label="Quick links">
+            <h3 class="footer-col-title">Quick Links</h3>
+            <ul class="footer-link-list">
+              <li><a href="../index.html#/home">Home</a></li>
+              <li><a href="../index.html#/text-to-speech">Text to Speech</a></li>
+              <li><a href="../index.html#/voice-library">Voice Library</a></li>
+              <li><a href="../index.html#/batch-queue">Batch Queue</a></li>
+              <li><a href="../index.html#/features">Features</a></li>
+              <li><a href="../index.html#/help-center">Help Center</a></li>
+              <li><a href="about.html" class="active" aria-current="page">About Studio</a></li>
+            </ul>
+          </nav>
+
+          <nav class="footer-nav-col" aria-label="Legal and support">
+            <h3 class="footer-col-title">Legal &amp; Support</h3>
+            <ul class="footer-link-list">
+              <li><a href="privacy-policy.html">Privacy Policy</a></li>
+              <li><a href="terms-of-service.html">Terms of Service</a></li>
+              <li><a href="disclaimer.html">Disclaimer</a></li>
+              <li><a href="acceptable-use.html">Acceptable Use</a></li>
+              <li><a href="accessibility.html">Accessibility</a></li>
+              <li><a href="contact.html">Contact &amp; Support</a></li>
+              <li><a href="../index.html#/keyboard-shortcuts">Keyboard Shortcuts</a></li>
+              <li><a href="../index.html#/troubleshooting-faq">Troubleshooting FAQ</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="footer-bottom">
+          <p class="footer-copy">&copy; 2026 VoiceCraft Studio. All rights reserved.</p>
+          <p class="footer-copy">100% Client-Side · No Account Required</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Floating About Developer Widget (Bottom-Left) -->
+    <div id="devFloatingWidget" class="dev-floating-widget is-visible" aria-label="Developer attribution">
+      <button type="button" id="devFabBtn" class="dev-fab-btn" aria-label="Toggle developer attribution" aria-expanded="false" aria-controls="devAttributionBar" title="About Developer — Hazim Bashir">
+        <span class="dev-logo-frame">
+          <img src="../assets/hazim-bashir-dev.png" alt="Hazim Bashir – Official Developer Logo" class="dev-logo-img" width="44" height="44" />
+          <span class="dev-logo-fallback" hidden aria-hidden="true">HB</span>
+        </span>
+      </button>
+      <div id="devAttributionBar" class="dev-attribution-bar" hidden>
+        <button type="button" id="devOpenProfileBtn" class="dev-attribution-trigger" aria-label="Open Hazim Bashir developer profile">
+          <span class="dev-attr-text">
+            <span class="dev-attr-kicker">Designed and Developed by</span>
+            <span class="dev-attr-handle">@officialhazim42</span>
+          </span>
+        </button>
+        <button type="button" id="devCollapseBtn" class="dev-collapse-btn" aria-label="Collapse developer attribution" title="Collapse">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <button type="button" id="backToTopBtn" class="back-to-top-btn" aria-label="Back to top" title="Back to top" hidden>
+      <i data-lucide="arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <div id="devProfileModal" class="modal-backdrop dev-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="devProfileModalTitle" hidden>
+      <div class="dev-modal-card">
+        <button type="button" id="closeDevProfileBtn" class="dev-modal-close" aria-label="Close developer profile" title="Close (Esc)">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+        <header class="dev-profile-header">
+          <div class="dev-profile-logo-wrap">
+            <img src="../assets/hazim-bashir-dev.png" alt="Hazim Bashir – Official Developer Logo" class="dev-profile-logo-img" width="80" height="80" loading="lazy" />
+            <span class="dev-logo-fallback dev-logo-fallback-lg" hidden aria-hidden="true">HB</span>
+          </div>
+          <div class="dev-profile-identity">
+            <h2 id="devProfileModalTitle" class="dev-profile-display-name">HAZIM BASHIR FAQEER</h2>
+            <p class="dev-profile-handle">@officialhazim42</p>
+            <p class="dev-profile-role">Android Developer &amp; Software Creator</p>
+            <p class="dev-profile-location">
+              <i data-lucide="map-pin" aria-hidden="true"></i>
+              <span>Ganderbal, Jammu &amp; Kashmir, India</span>
+            </p>
+          </div>
+        </header>
+        <p class="dev-profile-tagline">Building Modern, High-Performance &amp; Privacy-First Digital Experiences.</p>
+        <section class="dev-profile-section" aria-labelledby="devAboutHeading">
+          <h3 id="devAboutHeading" class="dev-section-heading">About Me</h3>
+          <p class="dev-bio-text">
+            I am Hazim Bashir, an independent Android Developer and Software Creator passionate about building modern, high-performance, and privacy-first digital experiences. I enjoy creating useful digital tools, innovative applications, and web-based solutions that make technology more accessible and productive.
+          </p>
+        </section>
+        <section class="dev-profile-section" aria-labelledby="devInfoHeading">
+          <h3 id="devInfoHeading" class="dev-section-heading">Developer Information</h3>
+          <dl class="dev-info-grid">
+            <div class="dev-info-item"><dt>Developer Name</dt><dd>Hazim Bashir</dd></div>
+            <div class="dev-info-item"><dt>Username</dt><dd>@officialhazim42</dd></div>
+            <div class="dev-info-item"><dt>Role</dt><dd>Android Developer &amp; Software Creator</dd></div>
+            <div class="dev-info-item"><dt>Location</dt><dd>Ganderbal, Jammu &amp; Kashmir, India</dd></div>
+            <div class="dev-info-item dev-info-item-wide"><dt>Email</dt><dd><a href="mailto:hazimbashir.dev@gmail.com" class="dev-info-email">hazimbashir.dev@gmail.com</a></dd></div>
+          </dl>
+        </section>
+        <section class="dev-profile-section" aria-labelledby="devSocialHeading">
+          <h3 id="devSocialHeading" class="dev-section-heading">Connect &amp; Social Profiles</h3>
+          <div class="dev-social-grid">
+            <a href="https://www.instagram.com/officialhazim42/" target="_blank" rel="noopener noreferrer" class="dev-social-btn" aria-label="Instagram @officialhazim42"><span>Instagram</span></a>
+            <a href="https://github.com/officialhazim42" target="_blank" rel="noopener noreferrer" class="dev-social-btn" aria-label="GitHub @officialhazim42"><span>GitHub</span></a>
+            <a href="https://www.youtube.com/@officialhazim42" target="_blank" rel="noopener noreferrer" class="dev-social-btn" aria-label="YouTube @officialhazim42"><span>YouTube</span></a>
+            <a href="https://x.com/officialhazim42" target="_blank" rel="noopener noreferrer" class="dev-social-btn" aria-label="X @officialhazim42"><span>X</span></a>
+            <a href="https://www.linkedin.com/in/hazim-bashir-faqeer/" target="_blank" rel="noopener noreferrer" class="dev-social-btn" aria-label="LinkedIn Hazim Bashir Faqeer"><span>LinkedIn</span></a>
+            <a href="https://t.me/officialhazim42" target="_blank" rel="noopener noreferrer" class="dev-social-btn" aria-label="Telegram @officialhazim42"><span>Telegram</span></a>
+            <a href="https://www.threads.net/@officialhazim42" target="_blank" rel="noopener noreferrer" class="dev-social-btn" aria-label="Threads @officialhazim42"><span>Threads</span></a>
+            <a href="https://www.snapchat.com/add/officialhazim42" target="_blank" rel="noopener noreferrer" class="dev-social-btn" aria-label="Snapchat @officialhazim42"><span>Snapchat</span></a>
+            <a href="https://www.reddit.com/user/officialhazim42/" target="_blank" rel="noopener noreferrer" class="dev-social-btn" aria-label="Reddit @officialhazim42"><span>Reddit</span></a>
+            <button type="button" id="devCopyDiscordBtn" class="dev-social-btn" aria-label="Discord username @officialhazim42 — click to copy"><span>Discord · @officialhazim42</span></button>
+            <a href="mailto:hazimbashir.dev@gmail.com" class="dev-social-btn" aria-label="Email hazimbashir.dev@gmail.com"><span>Email</span></a>
+          </div>
+        </section>
+        <footer class="dev-profile-footer">
+          <p>Designed &amp; Developed with passion by Hazim Bashir.</p>
+          <p>&copy; 2026 Hazim Bashir. All Rights Reserved.</p>
+        </footer>
+      </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

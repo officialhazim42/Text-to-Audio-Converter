@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "VoiceCraft Studio — Text to Speech Converter",
+  "short_name": "VoiceCraft",
+  "description": "Convert text into natural-sounding speech directly in your browser with customizable speed, pitch, voice library, batch queue, and local audio export.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0b1730",
+  "background_color": "#071124",
+  "categories": ["utilities", "productivity", "multimedia"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
