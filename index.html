@@ -1,0 +1,1986 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VoiceCraft Studio — Transform Your Text Into Speech</title>
+    <meta
+      name="description"
+      content="Transform your text into speech directly in the browser with live voice selection, audio customization, batch conversion, and client-side WAV, MP3, and WebM export."
+    />
+    <meta property="og:title" content="VoiceCraft Studio — Transform Your Text Into Speech" />
+    <meta
+      property="og:description"
+      content="Transform your text into speech directly in the browser with live voice selection, audio customization, batch conversion, and client-side WAV, MP3, and WebM export."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Typography: Plus Jakarta Sans (Display), DM Sans (Body), JetBrains Mono (Tabular Metrics) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Early theme initialization to prevent flash of unstyled theme -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('voicecraft_theme_v1') || 'system';
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = saved === 'dark' || (saved === 'system' && prefersDark);
+          if (isDark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Free CDN dependencies with graceful browser fallback -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.546.0/dist/umd/lucide.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a href="#/text-to-speech" class="skip-link">Skip to Text to Speech converter</a>
+
+    <!-- Top Navigation Bar (3-zone layout) -->
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a href="#/home" class="brand-link" data-route="home" aria-label="VoiceCraft Studio Home">
+          <svg
+            class="brand-mark"
+            width="28"
+            height="28"
+            viewBox="0 0 28 28"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect width="28" height="28" rx="7" fill="currentColor" class="brand-mark-bg" />
+            <path
+              d="M7 14V14M10.5 10V18M14 7V21M17.5 11V17M21 13V15"
+              stroke="white"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="brand-name">VoiceCraft Studio</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Primary navigation">
+          <a href="#/home" class="nav-link active" data-route="home" aria-current="page">Home</a>
+          <a href="#/text-to-speech" class="nav-link" data-route="text-to-speech">Text to Speech</a>
+          <a href="#/voice-library" class="nav-link" data-route="voice-library">Voice Library</a>
+          <a href="#/batch-queue" class="nav-link" data-route="batch-queue">Batch Queue</a>
+          <a href="#/features" class="nav-link" data-route="features">Features</a>
+          <a href="#/help-center" class="nav-link" data-route="help-center">Help / Guide</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="themeToggleBtn"
+            class="btn btn-ghost btn-icon-label"
+            aria-label="Toggle color theme"
+            title="Switch theme (Light / Dark / System)"
+          >
+            <i data-lucide="sun-moon" aria-hidden="true"></i>
+            <span id="themeToggleLabel">System</span>
+          </button>
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            class="btn btn-ghost mobile-menu-btn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobileNavDrawer"
+          >
+            <i data-lucide="menu" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav id="mobileNavDrawer" class="mobile-nav" aria-label="Mobile navigation" hidden>
+        <a href="#/home" class="mobile-nav-link active" data-route="home" aria-current="page">Home</a>
+        <a href="#/text-to-speech" class="mobile-nav-link" data-route="text-to-speech">Text to Speech</a>
+        <a href="#/voice-library" class="mobile-nav-link" data-route="voice-library">Voice Library</a>
+        <a href="#/batch-queue" class="mobile-nav-link" data-route="batch-queue">Batch Queue</a>
+        <a href="#/features" class="mobile-nav-link" data-route="features">Features</a>
+        <a href="#/help-center" class="mobile-nav-link" data-route="help-center">Help / Guide</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Global Browser Compatibility Alert Banner (shown only when needed) -->
+      <div class="container">
+        <div id="globalAlertBanner" class="alert-banner" role="alert" hidden>
+          <i data-lucide="alert-triangle" aria-hidden="true"></i>
+          <div class="alert-banner-body">
+            <strong id="globalAlertTitle">Browser notice</strong>
+            <p id="globalAlertMessage"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page 1: Hero / Home -->
+      <section id="home" class="hero-section page-view" data-page="home">
+        <div class="container">
+          <div class="hero-grid">
+            <div class="hero-content">
+              <p class="hero-kicker">Browser-Native Speech Workstation · Zero Accounts</p>
+              <h1 class="hero-title">Transform Your Text Into Speech.</h1>
+              <p class="hero-subtitle">
+                Convert articles, scripts, study notes, and multi-entry batches into natural spoken
+                audio directly in your browser. Tune speed, pitch, and volume in real time, follow
+                live word highlighting, and export genuine WAV, MP3, or WebM files locally.
+              </p>
+              <div class="hero-actions">
+                <a href="#/text-to-speech" id="heroStartBtn" class="btn btn-primary">
+                  <i data-lucide="play" aria-hidden="true"></i>
+                  <span>Open Converter</span>
+                </a>
+                <button type="button" id="heroSampleBtn" class="btn btn-secondary">
+                  <i data-lucide="file-text" aria-hidden="true"></i>
+                  <span>Load Sample Script</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Studio Waveform Preview Visual -->
+            <div class="hero-visual" aria-hidden="true">
+              <div class="studio-preview-card">
+                <div class="studio-preview-header">
+                  <span class="preview-label">Master Output Chain</span>
+                  <span class="preview-meta tabular-nums">44.1 kHz · 16-bit PCM</span>
+                </div>
+                <div class="waveform-bars" id="heroWaveform">
+                  <span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <div class="studio-preview-footer">
+                  <div>
+                    <div class="preview-stat-label">Processing</div>
+                    <div class="preview-stat-value">100% Client-Side</div>
+                  </div>
+                  <div>
+                    <div class="preview-stat-label">Export Formats</div>
+                    <div class="preview-stat-value">WAV · MP3 · WebM</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Environment Status Strip -->
+          <div class="kpi-strip" aria-label="Browser audio capabilities">
+            <div class="kpi-item">
+              <span class="kpi-label">Available Browser Voices</span>
+              <span class="kpi-value tabular-nums" id="kpiVoiceCount">Detecting...</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-label">Speech Playback Engine</span>
+              <span class="kpi-value" id="kpiSpeechStatus">Checking support...</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-label">Client-Side Export Codecs</span>
+              <span class="kpi-value" id="kpiExportSupport">Checking codecs...</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-label">Privacy &amp; Persistence</span>
+              <span class="kpi-value" id="kpiStorageStatus">Local Browser Storage</span>
+            </div>
+          </div>
+          <!-- Quick Access Workspace Directory -->
+          <div class="home-pages-section" aria-label="Workspace pages">
+            <div class="home-pages-head">
+              <h2 class="home-pages-title">Explore VoiceCraft Studio</h2>
+              <p class="home-pages-subtitle">Jump directly to any tool or documentation page.</p>
+            </div>
+            <div class="home-pages-grid">
+              <a href="#/text-to-speech" class="home-page-card">
+                <div class="home-page-icon"><i data-lucide="audio-waveform" aria-hidden="true"></i></div>
+                <h3>Text to Speech</h3>
+                <p>Write, import .txt, customize speed &amp; pitch, and export WAV, MP3, or WebM.</p>
+              </a>
+              <a href="#/voice-library" class="home-page-card">
+                <div class="home-page-icon"><i data-lucide="mic" aria-hidden="true"></i></div>
+                <h3>Voice Library</h3>
+                <p>Browse, search, favorite, and preview all voices installed in your browser.</p>
+              </a>
+              <a href="#/batch-queue" class="home-page-card">
+                <div class="home-page-icon"><i data-lucide="layers" aria-hidden="true"></i></div>
+                <h3>Batch Queue</h3>
+                <p>Queue multiple scripts or .txt files to play or export sequentially.</p>
+              </a>
+              <a href="#/features" class="home-page-card">
+                <div class="home-page-icon"><i data-lucide="sparkles" aria-hidden="true"></i></div>
+                <h3>Features</h3>
+                <p>Review client-side prosody controls, Reading Mode, and codec capabilities.</p>
+              </a>
+              <a href="#/help-center" class="home-page-card">
+                <div class="home-page-icon"><i data-lucide="book-open-check" aria-hidden="true"></i></div>
+                <h3>Help Center</h3>
+                <p>Follow the 10-step quick reference guide and workflow documentation.</p>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 2: Main Text to Speech Converter Workbench -->
+      <section id="converter" class="section page-view" data-page="text-to-speech" hidden>
+        <div class="container">
+          <nav class="page-breadcrumb" aria-label="Breadcrumb">
+            <a href="#/home">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Text to Speech</span>
+          </nav>
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Text-to-Speech Studio</h2>
+              <p class="section-subtitle">
+                Type, paste, or drop a .txt file below. Playback runs locally through your browser
+                speech engine with intelligent long-text chunking.
+              </p>
+            </div>
+            <div class="section-actions">
+              <button
+                type="button"
+                id="readingModeToggleBtn"
+                class="btn btn-secondary btn-sm"
+                aria-pressed="false"
+              >
+                <i data-lucide="book-open" aria-hidden="true"></i>
+                <span>Reading Mode</span>
+              </button>
+              <button type="button" id="addToBatchFromEditorBtn" class="btn btn-secondary btn-sm">
+                <i data-lucide="list-plus" aria-hidden="true"></i>
+                <span>Add to Batch</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Simple 3-Step Workflow Guide -->
+          <ol class="quick-steps-bar" aria-label="Quick workflow steps">
+            <li class="quick-step">
+              <span class="quick-step-num" aria-hidden="true">1</span>
+              <span>Type, paste, or drop a <code>.txt</code> file</span>
+            </li>
+            <li class="quick-step">
+              <span class="quick-step-num" aria-hidden="true">2</span>
+              <span>Choose a voice, speed, and pitch</span>
+            </li>
+            <li class="quick-step">
+              <span class="quick-step-num" aria-hidden="true">3</span>
+              <span>Listen live or export WAV, MP3, or WebM</span>
+            </li>
+          </ol>
+
+          <div class="workbench-grid">
+            <!-- Left Column: Editor + Text Tools + Reading View + Audio Player -->
+            <div class="workbench-main">
+              <!-- Text Editor Panel -->
+              <div class="panel editor-panel" id="editorDropZone">
+                <div class="panel-toolbar">
+                  <div class="toolbar-group">
+                    <label for="sampleTextSelect" class="sr-only">Load sample text</label>
+                    <select id="sampleTextSelect" class="select-input select-sm" aria-label="Sample text presets">
+                      <option value="">Load sample text...</option>
+                      <option value="editorial">Editorial Narration</option>
+                      <option value="walkthrough">Product Walkthrough</option>
+                      <option value="numbers">Numbers &amp; Punctuation Test</option>
+                      <option value="longform">Long-Form Article (Multi-Paragraph)</option>
+                      <option value="multilingual">Multilingual Phrases</option>
+                    </select>
+
+                    <label class="btn btn-ghost btn-sm file-upload-label" for="txtFileInput">
+                      <i data-lucide="upload" aria-hidden="true"></i>
+                      <span>Import TXT</span>
+                    </label>
+                    <input
+                      type="file"
+                      id="txtFileInput"
+                      accept=".txt,text/plain"
+                      class="sr-only"
+                      aria-label="Import plain text file"
+                    />
+                  </div>
+
+                  <div class="toolbar-group">
+                    <button
+                      type="button"
+                      id="undoBtn"
+                      class="btn btn-ghost btn-sm"
+                      title="Undo text edit"
+                      aria-label="Undo"
+                      disabled
+                    >
+                      <i data-lucide="undo-2" aria-hidden="true"></i>
+                    </button>
+                    <button
+                      type="button"
+                      id="redoBtn"
+                      class="btn btn-ghost btn-sm"
+                      title="Redo text edit"
+                      aria-label="Redo"
+                      disabled
+                    >
+                      <i data-lucide="redo-2" aria-hidden="true"></i>
+                    </button>
+                    <button
+                      type="button"
+                      id="pasteBtn"
+                      class="btn btn-ghost btn-sm"
+                      title="Paste from clipboard"
+                    >
+                      <i data-lucide="clipboard-paste" aria-hidden="true"></i>
+                      <span>Paste</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="copyBtn"
+                      class="btn btn-ghost btn-sm"
+                      title="Copy text to clipboard"
+                    >
+                      <i data-lucide="copy" aria-hidden="true"></i>
+                      <span>Copy</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="clearTextBtn"
+                      class="btn btn-ghost btn-sm btn-danger-text"
+                      title="Clear text (Ctrl + Backspace)"
+                    >
+                      <i data-lucide="trash-2" aria-hidden="true"></i>
+                      <span>Clear</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Drop Overlay -->
+                <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+                  <i data-lucide="file-up" aria-hidden="true"></i>
+                  <p>Drop your .txt file here to load it into the editor</p>
+                </div>
+
+                <div class="editor-wrapper">
+                  <label for="ttsTextInput" class="sr-only">Text to convert to speech</label>
+                  <textarea
+                    id="ttsTextInput"
+                    class="tts-textarea"
+                    rows="10"
+                    aria-describedby="charLimitText"
+                    placeholder="Start typing or paste your text here, or drag and drop a .txt file.&#10;&#10;Quick tips: Use periods and commas for natural pauses, press Ctrl + Enter to start speaking, or pick a sample script above."
+                    spellcheck="true"
+                  ></textarea>
+                </div>
+
+                <!-- Character Limit & Validation Bar -->
+                <div class="editor-meta-bar">
+                  <div class="char-limit-wrap">
+                    <div class="char-limit-track" aria-hidden="true">
+                      <div class="char-limit-fill" id="charLimitFill"></div>
+                    </div>
+                    <span class="char-limit-text tabular-nums" id="charLimitText">
+                      0 / 50,000 recommended chars
+                    </span>
+                  </div>
+                  <span class="editor-validation-msg" id="editorValidationMsg" role="status"></span>
+                </div>
+
+                <!-- Text Statistics Dashboard -->
+                <div class="stats-bar" aria-label="Text statistics">
+                  <div class="stat-cell">
+                    <span class="stat-label">Characters</span>
+                    <span class="stat-value tabular-nums" id="statChars">0</span>
+                  </div>
+                  <div class="stat-cell">
+                    <span class="stat-label">No Spaces</span>
+                    <span class="stat-value tabular-nums" id="statCharsNoSpaces">0</span>
+                  </div>
+                  <div class="stat-cell">
+                    <span class="stat-label">Words</span>
+                    <span class="stat-value tabular-nums" id="statWords">0</span>
+                  </div>
+                  <div class="stat-cell">
+                    <span class="stat-label">Sentences</span>
+                    <span class="stat-value tabular-nums" id="statSentences">0</span>
+                  </div>
+                  <div class="stat-cell">
+                    <span class="stat-label">Paragraphs</span>
+                    <span class="stat-value tabular-nums" id="statParagraphs">0</span>
+                  </div>
+                  <div class="stat-cell">
+                    <span class="stat-label">Est. Duration</span>
+                    <span class="stat-value tabular-nums" id="statDuration">0:00</span>
+                  </div>
+                </div>
+
+                <!-- Advanced Text Processing Utilities (Collapsible for a calmer interface) -->
+                <details class="text-tools-details">
+                  <summary class="text-tools-summary">
+                    <span>Text Formatting &amp; Cleanup Tools</span>
+                    <span class="text-tools-hint">Spaces, line breaks, punctuation &amp; case</span>
+                  </summary>
+                  <div class="text-tools-bar" aria-label="Text formatting utilities">
+                    <div class="tools-buttons">
+                      <button type="button" class="btn btn-outline btn-xs" data-text-tool="spaces">
+                        Remove Extra Spaces
+                      </button>
+                      <button type="button" class="btn btn-outline btn-xs" data-text-tool="breaks">
+                        Remove Line Breaks
+                      </button>
+                      <button type="button" class="btn btn-outline btn-xs" data-text-tool="clean">
+                        Clean Formatting
+                      </button>
+                      <button type="button" class="btn btn-outline btn-xs" data-text-tool="punctuation">
+                        Smart Punctuation
+                      </button>
+                      <button type="button" class="btn btn-outline btn-xs" data-text-tool="sentences">
+                        Split Sentences
+                      </button>
+                      <button type="button" class="btn btn-outline btn-xs" data-text-tool="paragraphs">
+                        Format Paragraphs
+                      </button>
+                      <label for="caseConvertSelect" class="sr-only">Convert text case</label>
+                      <select id="caseConvertSelect" class="select-input select-xs" aria-label="Convert text case">
+                        <option value="">Convert Case...</option>
+                        <option value="sentence">Sentence case</option>
+                        <option value="title">Title Case</option>
+                        <option value="upper">UPPERCASE</option>
+                        <option value="lower">lowercase</option>
+                      </select>
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+              <!-- Reading Mode / Live Speech Highlight Panel -->
+              <div class="panel reading-panel" id="readingPanel" hidden>
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Reading Mode &amp; Live Highlight</h3>
+                    <p class="panel-desc">
+                      Click any section below to start playback from that exact sentence.
+                    </p>
+                  </div>
+                  <div class="reading-controls">
+                    <label for="sectionSizeSelect" class="sr-only">Section grouping</label>
+                    <select id="sectionSizeSelect" class="select-input select-xs" aria-label="Section grouping">
+                      <option value="sentence">By Sentence</option>
+                      <option value="paragraph">By Paragraph</option>
+                    </select>
+                    <button type="button" id="closeReadingModeBtn" class="btn btn-ghost btn-xs">
+                      Close
+                    </button>
+                  </div>
+                </div>
+                <div id="readingContent" class="reading-content" tabindex="0"></div>
+              </div>
+
+              <!-- Audio Player Panel -->
+              <div class="panel player-panel" aria-label="Speech audio player">
+                <div class="player-top">
+                  <div class="player-status-block" aria-live="polite">
+                    <span class="status-indicator" id="playerStatusIndicator" data-state="idle">
+                      <i data-lucide="radio" aria-hidden="true"></i>
+                      <span id="playerStatusText">Ready</span>
+                    </span>
+                    <span class="player-voice-meta" id="playerVoiceMeta">
+                      No voice selected
+                    </span>
+                  </div>
+
+                  <div class="player-visualizer" id="playerVisualizer" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                  </div>
+                </div>
+
+                <!-- Live Spoken Chunk Preview -->
+                <div class="live-transcript-box" id="liveTranscriptBox" aria-live="off">
+                  <span class="transcript-placeholder" id="transcriptPlaceholder">
+                    Active spoken sentence and word position will appear here during playback.
+                  </span>
+                  <div class="transcript-active" id="transcriptActive" hidden></div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="player-progress-wrap">
+                  <div
+                    class="progress-track"
+                    id="playerProgressTrack"
+                    role="progressbar"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    aria-label="Speech playback progress"
+                  >
+                    <div class="progress-fill" id="playerProgressFill"></div>
+                  </div>
+                  <div class="progress-meta tabular-nums">
+                    <span id="progressChunkLabel">Chunk 0 of 0</span>
+                    <span id="progressTimeLabel">0:00 / 0:00</span>
+                  </div>
+                </div>
+
+                <!-- Transport Controls -->
+                <div class="player-controls-row">
+                  <div class="transport-buttons">
+                    <button
+                      type="button"
+                      id="playBtn"
+                      class="btn btn-primary"
+                      title="Play speech (Ctrl + Enter)"
+                    >
+                      <i data-lucide="play" aria-hidden="true"></i>
+                      <span>Play</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="pauseResumeBtn"
+                      class="btn btn-secondary"
+                      disabled
+                      title="Pause or resume playback (Space)"
+                    >
+                      <i data-lucide="pause" aria-hidden="true"></i>
+                      <span id="pauseResumeLabel">Pause</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="stopBtn"
+                      class="btn btn-secondary"
+                      disabled
+                      title="Stop playback (Escape)"
+                    >
+                      <i data-lucide="square" aria-hidden="true"></i>
+                      <span>Stop</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="replayBtn"
+                      class="btn btn-ghost"
+                      title="Replay from beginning"
+                    >
+                      <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+                      <span>Replay</span>
+                    </button>
+                  </div>
+
+                  <div class="player-inline-volume">
+                    <button
+                      type="button"
+                      id="muteToggleBtn"
+                      class="btn btn-ghost btn-sm"
+                      aria-label="Toggle mute"
+                      aria-pressed="false"
+                      title="Mute / Unmute"
+                    >
+                      <i data-lucide="volume-2" aria-hidden="true"></i>
+                    </button>
+                    <label for="playerVolumeRange" class="sr-only">Playback volume</label>
+                    <input
+                      type="range"
+                      id="playerVolumeRange"
+                      class="range-slider range-compact"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value="100"
+                    />
+                    <span class="tabular-nums range-readout" id="playerVolumeValue">100%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Controls Rack + Export Studio + History -->
+            <aside class="workbench-sidebar" aria-label="Voice controls, export, and history">
+              <!-- Voice & Audio Customization Rack -->
+              <div class="panel rack-panel">
+                <div class="panel-header">
+                  <h3 class="panel-title">Voice &amp; Audio Controls</h3>
+                  <button
+                    type="button"
+                    id="resetSettingsBtn"
+                    class="btn btn-ghost btn-xs"
+                    title="Reset speed, pitch, volume, and language"
+                  >
+                    Reset
+                  </button>
+                </div>
+
+                <div class="form-stack">
+                  <div class="form-field">
+                    <label for="quickLangSelect" class="field-label">Language Filter</label>
+                    <select id="quickLangSelect" class="select-input">
+                      <option value="all">All Available Languages</option>
+                    </select>
+                  </div>
+
+                  <div class="form-field">
+                    <div class="field-label-row">
+                      <label for="quickVoiceSelect" class="field-label">Selected Voice</label>
+                      <button type="button" id="previewVoiceBtn" class="link-btn">
+                        Preview Voice
+                      </button>
+                    </div>
+                    <select id="quickVoiceSelect" class="select-input" aria-describedby="selectedVoiceHint">
+                      <option value="">Loading browser voices...</option>
+                    </select>
+                    <p class="field-hint" id="selectedVoiceHint">
+                      Voices are provided directly by your browser and operating system.
+                    </p>
+                  </div>
+
+                  <!-- Speed Control -->
+                  <div class="form-field">
+                    <div class="field-label-row">
+                      <label for="speedRange" class="field-label">Speech Speed</label>
+                      <span class="slider-value tabular-nums" id="speedValue">1.00x</span>
+                    </div>
+                    <input
+                      type="range"
+                      id="speedRange"
+                      class="range-slider"
+                      min="0.5"
+                      max="2.0"
+                      step="0.05"
+                      value="1.0"
+                    />
+                    <div class="preset-chips" role="group" aria-label="Speed presets">
+                      <button type="button" class="chip-btn" data-speed-preset="0.75">0.75x</button>
+                      <button type="button" class="chip-btn" data-speed-preset="1">1.0x</button>
+                      <button type="button" class="chip-btn" data-speed-preset="1.25">1.25x</button>
+                      <button type="button" class="chip-btn" data-speed-preset="1.5">1.5x</button>
+                      <button type="button" class="chip-btn" data-speed-preset="2">2.0x</button>
+                    </div>
+                  </div>
+
+                  <!-- Pitch Control -->
+                  <div class="form-field">
+                    <div class="field-label-row">
+                      <label for="pitchRange" class="field-label">Pitch</label>
+                      <span class="slider-value tabular-nums" id="pitchValue">1.00</span>
+                    </div>
+                    <input
+                      type="range"
+                      id="pitchRange"
+                      class="range-slider"
+                      min="0.5"
+                      max="2.0"
+                      step="0.05"
+                      value="1.0"
+                    />
+                  </div>
+
+                  <!-- Volume Control -->
+                  <div class="form-field">
+                    <div class="field-label-row">
+                      <label for="volumeRange" class="field-label">Volume</label>
+                      <span class="slider-value tabular-nums" id="volumeValue">100%</span>
+                    </div>
+                    <input
+                      type="range"
+                      id="volumeRange"
+                      class="range-slider"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value="100"
+                    />
+                  </div>
+
+                  <div class="rack-footer-actions">
+                    <button type="button" id="savePresetBtn" class="btn btn-secondary btn-sm btn-full">
+                      <i data-lucide="bookmark-plus" aria-hidden="true"></i>
+                      <span>Save Voice Configuration</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Audio Download & Export Panel -->
+              <div class="panel export-panel" id="exportStudio">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Audio Download &amp; Export</h3>
+                    <p class="panel-desc">Client-side synthesis to playable WAV, MP3, or WebM</p>
+                  </div>
+                </div>
+
+                <div class="info-callout">
+                  <p>
+                    <strong>How export works:</strong> Browser <code>speechSynthesis</code> does not
+                    expose raw audio samples. Exports are synthesized locally in your browser using
+                    the built-in offline eSpeak (meSpeak) synthesizer + Web Audio / lamejs encoders—zero
+                    servers or API keys required.
+                  </p>
+                </div>
+
+                <div class="form-stack">
+                  <div class="form-row-2">
+                    <div class="form-field">
+                      <label for="exportFormatSelect" class="field-label">Output Format</label>
+                      <select id="exportFormatSelect" class="select-input">
+                        <option value="wav">WAV (Uncompressed PCM)</option>
+                        <option value="mp3">MP3 (128 kbps)</option>
+                        <option value="webm">WebM (Opus Stream)</option>
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label for="exportVariantSelect" class="field-label">Export Timbre</label>
+                      <select id="exportVariantSelect" class="select-input">
+                        <option value="">Standard Neutral</option>
+                        <option value="m1">Warm Male</option>
+                        <option value="m3">Clear Male</option>
+                        <option value="f2">Soft Female</option>
+                        <option value="f4">Bright Female</option>
+                        <option value="klatt">Klatt Studio</option>
+                        <option value="whisper">Whisper</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="exportVoiceSelect" class="field-label">Export Voice Language</label>
+                    <select id="exportVoiceSelect" class="select-input"></select>
+                    <p class="field-hint" id="exportCompatHint"></p>
+                  </div>
+
+                  <button type="button" id="generateAudioBtn" class="btn btn-primary btn-full">
+                    <i data-lucide="download" aria-hidden="true"></i>
+                    <span>Generate &amp; Prepare Audio File</span>
+                  </button>
+
+                  <!-- Export Progress -->
+                  <div id="exportProgressWrap" class="export-progress" hidden>
+                    <div class="export-progress-top">
+                      <span id="exportProgressText">Initializing synthesizer...</span>
+                      <button type="button" id="cancelExportBtn" class="link-btn link-danger">
+                        Cancel
+                      </button>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill" id="exportProgressFill"></div>
+                    </div>
+                  </div>
+
+                  <!-- Generated Playable Export Result -->
+                  <div id="exportResultCard" class="export-result" hidden>
+                    <div class="export-result-meta">
+                      <span id="exportResultFilename" class="export-filename">voicecraft.wav</span>
+                      <span id="exportResultDetails" class="export-details tabular-nums"></span>
+                    </div>
+                    <audio id="exportPreviewAudio" controls class="export-audio-player"></audio>
+                    <a
+                      id="exportDownloadLink"
+                      href="#"
+                      download="voicecraft-audio.wav"
+                      class="btn btn-secondary btn-sm btn-full"
+                    >
+                      <i data-lucide="file-down" aria-hidden="true"></i>
+                      <span id="exportDownloadLabel">Download Audio File</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- History & Saved Configurations Panel -->
+              <div class="panel history-panel">
+                <div class="panel-header">
+                  <div class="segmented-tabs" role="tablist" aria-label="History and saved presets">
+                    <button
+                      type="button"
+                      role="tab"
+                      id="tabHistoryBtn"
+                      class="seg-tab active"
+                      aria-selected="true"
+                      aria-controls="historyTabPanel"
+                    >
+                      History
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      id="tabPresetsBtn"
+                      class="seg-tab"
+                      aria-selected="false"
+                      aria-controls="presetsTabPanel"
+                    >
+                      Saved Configs
+                    </button>
+                  </div>
+                  <button type="button" id="clearHistoryBtn" class="btn btn-ghost btn-xs btn-danger-text">
+                    Clear All
+                  </button>
+                </div>
+
+                <div id="historyTabPanel" role="tabpanel" aria-labelledby="tabHistoryBtn">
+                  <ul id="historyList" class="compact-list"></ul>
+                  <div id="historyEmptyState" class="empty-state">
+                    <p>No speech history yet. Play or export text to save entries locally.</p>
+                  </div>
+                </div>
+
+                <div id="presetsTabPanel" role="tabpanel" aria-labelledby="tabPresetsBtn" hidden>
+                  <ul id="presetsList" class="compact-list"></ul>
+                  <div id="presetsEmptyState" class="empty-state">
+                    <p>No saved voice configurations yet. Save your favorite speed, pitch, and voice setup above.</p>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 3: Voice Library -->
+      <section id="voices" class="section page-view" data-page="voice-library" hidden>
+        <div class="container">
+          <nav class="page-breadcrumb" aria-label="Breadcrumb">
+            <a href="#/home">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Voice Library</span>
+          </nav>
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Voice Library</h2>
+              <p class="section-subtitle">
+                Browse every voice genuinely exposed by your browser and operating system. Preview
+                voices side-by-side and pin favorites.
+              </p>
+            </div>
+            <div class="section-actions">
+              <a href="#/text-to-speech" class="btn btn-outline btn-sm">
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+                <span>Open Studio</span>
+              </a>
+              <button type="button" id="refreshVoicesBtn" class="btn btn-secondary btn-sm">
+                <i data-lucide="refresh-cw" aria-hidden="true"></i>
+                <span>Refresh Voices</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel library-panel">
+            <!-- Filters Bar -->
+            <div class="library-filters">
+              <div class="segmented-tabs" role="tablist" aria-label="Voice library filter">
+                <button type="button" class="seg-tab active" data-voice-tab="all" aria-selected="true">
+                  All Voices
+                </button>
+                <button type="button" class="seg-tab" data-voice-tab="favorites" aria-selected="false">
+                  Favorites
+                </button>
+                <button type="button" class="seg-tab" data-voice-tab="recent" aria-selected="false">
+                  Recently Used
+                </button>
+              </div>
+
+              <div class="library-search-group">
+                <div class="search-input-wrap">
+                  <i data-lucide="search" aria-hidden="true"></i>
+                  <label for="voiceSearchInput" class="sr-only">Search voices</label>
+                  <input
+                    type="search"
+                    id="voiceSearchInput"
+                    class="text-input"
+                    placeholder="Search voice name or language code..."
+                  />
+                </div>
+
+                <label for="libraryLangSelect" class="sr-only">Filter by language</label>
+                <select id="libraryLangSelect" class="select-input">
+                  <option value="all">All Languages</option>
+                </select>
+
+                <label for="libraryGenderSelect" class="sr-only">Filter by gender</label>
+                <select id="libraryGenderSelect" class="select-input">
+                  <option value="all">All Genders</option>
+                  <option value="female">Female (Detected)</option>
+                  <option value="male">Male (Detected)</option>
+                  <option value="unspecified">Unspecified</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="library-summary-bar">
+              <span id="voiceFilterSummary" class="tabular-nums">Loading voices...</span>
+              <span class="library-note">
+                Gender is shown only when reliably indicated by voice metadata.
+              </span>
+            </div>
+
+            <!-- Voice Grid / List -->
+            <div id="voiceLibraryGrid" class="voice-grid"></div>
+
+            <!-- Unavailable / Empty State -->
+            <div id="voiceLibraryEmpty" class="empty-state empty-state-lg" hidden>
+              <i data-lucide="volume-x" aria-hidden="true"></i>
+              <h3 id="voiceEmptyTitle">No matching voices found</h3>
+              <p id="voiceEmptyDesc">
+                Try clearing your filters or installing additional language packs in your operating
+                system speech settings.
+              </p>
+              <button type="button" id="resetVoiceFiltersBtn" class="btn btn-secondary btn-sm">
+                Clear Filters
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 4: Batch Text to Speech -->
+      <section id="batch" class="section page-view" data-page="batch-queue" hidden>
+        <div class="container">
+          <nav class="page-breadcrumb" aria-label="Breadcrumb">
+            <a href="#/home">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Batch Queue</span>
+          </nav>
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Batch Text-to-Speech</h2>
+              <p class="section-subtitle">
+                Queue multiple scripts, play them sequentially, or export individual audio files in
+                one pass.
+              </p>
+            </div>
+            <div class="section-actions">
+              <label for="batchTxtImport" class="btn btn-secondary btn-sm file-upload-label">
+                <i data-lucide="folder-plus" aria-hidden="true"></i>
+                <span>Import .TXT Files</span>
+              </label>
+              <input
+                type="file"
+                id="batchTxtImport"
+                accept=".txt,text/plain"
+                multiple
+                class="sr-only"
+              />
+              <button type="button" id="clearBatchBtn" class="btn btn-ghost btn-sm btn-danger-text">
+                Clear Batch
+              </button>
+            </div>
+          </div>
+
+          <div class="batch-layout">
+            <!-- Add Entry Form -->
+            <div class="panel batch-form-panel">
+              <h3 class="panel-title">Add Batch Entry</h3>
+              <form id="batchAddForm" class="form-stack">
+                <div class="form-field">
+                  <label for="batchTitleInput" class="field-label">Entry Name</label>
+                  <input
+                    type="text"
+                    id="batchTitleInput"
+                    class="text-input"
+                    placeholder="e.g., Chapter 1 Intro"
+                    maxlength="80"
+                    required
+                  />
+                </div>
+                <div class="form-field">
+                  <label for="batchTextInput" class="field-label">Script Text</label>
+                  <textarea
+                    id="batchTextInput"
+                    class="text-input batch-textarea"
+                    rows="5"
+                    placeholder="Enter text for this batch item..."
+                    required
+                  ></textarea>
+                </div>
+                <div class="form-field">
+                  <label for="batchVoiceSelect" class="field-label">Playback Voice</label>
+                  <select id="batchVoiceSelect" class="select-input">
+                    <option value="current">Use Current Studio Voice</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">
+                  <i data-lucide="plus" aria-hidden="true"></i>
+                  <span>Add to Batch Queue</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Batch Queue Table -->
+            <div class="panel batch-queue-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Conversion Queue</h3>
+                  <p class="panel-desc tabular-nums" id="batchQueueStatus">0 entries queued</p>
+                </div>
+                <div class="batch-run-actions">
+                  <button type="button" id="batchPlayAllBtn" class="btn btn-primary btn-sm" disabled>
+                    <i data-lucide="play" aria-hidden="true"></i>
+                    <span>Play All</span>
+                  </button>
+                  <button type="button" id="batchStopBtn" class="btn btn-secondary btn-sm" disabled>
+                    <i data-lucide="square" aria-hidden="true"></i>
+                    <span>Stop</span>
+                  </button>
+                  <button type="button" id="batchExportAllBtn" class="btn btn-secondary btn-sm" disabled>
+                    <i data-lucide="download" aria-hidden="true"></i>
+                    <span>Export All</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="data-table" id="batchTable">
+                  <thead>
+                    <tr>
+                      <th>Entry Name</th>
+                      <th>Words</th>
+                      <th>Voice</th>
+                      <th>Status</th>
+                      <th class="text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="batchTableBody"></tbody>
+                </table>
+              </div>
+
+              <div id="batchEmptyState" class="empty-state">
+                <p>
+                  Your batch queue is empty. Add entries on the left, click "Add to Batch" from the
+                  main editor, or import multiple .txt files.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 5: Features -->
+      <section id="features" class="section page-view" data-page="features" hidden>
+        <div class="container">
+          <nav class="page-breadcrumb" aria-label="Breadcrumb">
+            <a href="#/home">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Features</span>
+          </nav>
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Built for Reliable Browser Speech</h2>
+              <p class="section-subtitle">
+                Designed like a dedicated audio workstation with transparent capabilities and zero
+                hidden server dependencies.
+              </p>
+            </div>
+            <div class="section-actions">
+              <a href="#/text-to-speech" class="btn btn-primary btn-sm">
+                <i data-lucide="play" aria-hidden="true"></i>
+                <span>Start Converting</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="features-grid">
+            <article class="feature-card">
+              <div class="feature-icon">
+                <i data-lucide="mic" aria-hidden="true"></i>
+              </div>
+              <h3>Native System &amp; Browser Voices</h3>
+              <p>
+                Automatically detects every voice installed in Chrome, Edge, Safari, or Firefox via
+                the Web Speech API, with search, favorites, and 18+ language filters.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">
+                <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+              </div>
+              <h3>Precision Prosody Controls</h3>
+              <p>
+                Adjust playback speed from 0.5x to 2.0x, pitch from 0.5 to 2.0, and output volume
+                with real-time estimated speech duration updates.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">
+                <i data-lucide="file-audio" aria-hidden="true"></i>
+              </div>
+              <h3>Genuine Client-Side Audio Export</h3>
+              <p>
+                Synthesize real, playable WAV, MP3 (via lamejs), and WebM (via Web Audio +
+                MediaRecorder) files locally in your browser without paid APIs.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">
+                <i data-lucide="text-cursor-input" aria-hidden="true"></i>
+              </div>
+              <h3>Smart Chunking &amp; Reading Mode</h3>
+              <p>
+                Long articles split cleanly at sentence boundaries without cutting words, with
+                clickable reading sections and live spoken-word highlighting.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">
+                <i data-lucide="layers" aria-hidden="true"></i>
+              </div>
+              <h3>Sequential Batch Conversion</h3>
+              <p>
+                Queue multiple scripts or .txt files, assign voices, monitor per-item progress, and
+                play or export an entire batch sequentially.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">
+                <i data-lucide="shield-check" aria-hidden="true"></i>
+              </div>
+              <h3>Local-First Privacy</h3>
+              <p>
+                No accounts, no databases, and no analytics tracking. Your scripts, history, and
+                preferences stay strictly inside your browser's localStorage.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 6: Help Center / User Guide -->
+      <section id="guide" class="section page-view" data-page="help-center" hidden>
+        <div class="container">
+          <nav class="page-breadcrumb" aria-label="Breadcrumb">
+            <a href="#/home">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Help Center</span>
+          </nav>
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Help Center &amp; User Guide</h2>
+              <p class="section-subtitle">
+                Everything you need to know to get clear speech playback, manage voices, and export
+                audio files.
+              </p>
+            </div>
+            <div class="section-actions">
+              <a href="#/keyboard-shortcuts" class="btn btn-secondary btn-sm">
+                <i data-lucide="keyboard" aria-hidden="true"></i>
+                <span>Keyboard Shortcuts</span>
+              </a>
+              <a href="#/troubleshooting-faq" class="btn btn-secondary btn-sm">
+                <i data-lucide="circle-help" aria-hidden="true"></i>
+                <span>Troubleshooting FAQ</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="guide-grid">
+            <div class="panel guide-steps-panel">
+              <h3 class="panel-title">10-Step Quick Reference</h3>
+              <ol class="guide-list">
+                <li>
+                  <strong>Enter Text:</strong> Type or paste directly into the editor, load a sample
+                  script, or use Cleanup utilities to remove extra spaces and broken line breaks.
+                </li>
+                <li>
+                  <strong>Select a Voice:</strong> Use the Voice &amp; Audio Controls rack or browse the
+                  Voice Library to filter by language, search by name, and star favorites.
+                </li>
+                <li>
+                  <strong>Change Speech Speed:</strong> Drag the Speed slider (0.5x–2.0x) or tap a
+                  preset chip. Estimated duration recalculates automatically.
+                </li>
+                <li>
+                  <strong>Adjust Pitch &amp; Volume:</strong> Tune Pitch (0.5–2.0) and Volume (0%–100%)
+                  to customize tone and loudness for playback and exports.
+                </li>
+                <li>
+                  <strong>Preview Voices:</strong> Click <em>Preview Voice</em> in the rack or on any
+                  Voice Library card to audition a voice before playing your full script.
+                </li>
+                <li>
+                  <strong>Play, Pause &amp; Stop:</strong> Use Play, Pause/Resume, Stop, and Replay
+                  in the Audio Player, or click any sentence in Reading Mode to jump there.
+                </li>
+                <li>
+                  <strong>Download Audio (WAV / MP3 / WebM):</strong> Choose your format and export
+                  voice language in Audio Download &amp; Export, click <em>Generate &amp; Prepare
+                  Audio File</em>, preview it, and click Download.
+                </li>
+                <li>
+                  <strong>Batch Conversion:</strong> Add multiple named entries in Batch
+                  Text-to-Speech, then click <em>Play All</em> or <em>Export All</em> sequentially.
+                </li>
+                <li>
+                  <strong>Import Text Files:</strong> Drag and drop a <code>.txt</code> file onto
+                  the editor or click <em>Import TXT</em> to load local plain-text documents.
+                </li>
+                <li>
+                  <strong>Manage History &amp; Configs:</strong> Restore recent texts, delete single
+                  history items, clear history, or save reusable voice presets locally.
+                </li>
+              </ol>
+            </div>
+
+            <div class="guide-side-stack">
+              <div class="panel">
+                <h3 class="panel-title">Support &amp; Documentation Pages</h3>
+                <p class="panel-desc">
+                  Open dedicated reference pages for shortcuts, common questions, and legal policies.
+                </p>
+                <div class="support-links-stack">
+                  <a href="#/keyboard-shortcuts" class="support-page-link">
+                    <div>
+                      <strong>Keyboard Shortcuts</strong>
+                      <span>Fast playback, stop, clear, and undo/redo hotkeys</span>
+                    </div>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
+                  </a>
+                  <a href="#/troubleshooting-faq" class="support-page-link">
+                    <div>
+                      <strong>Troubleshooting FAQ</strong>
+                      <span>Browser voices, offline export engine, and Safari WebM notes</span>
+                    </div>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
+                  </a>
+                  <a href="#/privacy-policy" class="support-page-link">
+                    <div>
+                      <strong>Privacy Policy</strong>
+                      <span>How local text processing and browser storage work</span>
+                    </div>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
+                  </a>
+                  <a href="#/terms-and-conditions" class="support-page-link">
+                    <div>
+                      <strong>Terms &amp; Conditions</strong>
+                      <span>Usage terms, browser APIs, and local data responsibility</span>
+                    </div>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 7: Privacy Policy -->
+      <section id="privacy-policy" class="section page-view" data-page="privacy-policy" hidden>
+        <div class="container">
+          <nav class="page-breadcrumb" aria-label="Breadcrumb">
+            <a href="#/home">Home</a>
+            <span aria-hidden="true">/</span>
+            <span>Legal &amp; Support</span>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Privacy Policy</span>
+          </nav>
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Privacy Policy</h2>
+              <p class="section-subtitle">
+                VoiceCraft Studio is engineered on a strict privacy-first, client-side architecture.
+              </p>
+            </div>
+            <div class="section-actions">
+              <a href="#/home" class="btn btn-secondary btn-sm">
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+                <span>Back to Home</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="legal-page-stack">
+            <article class="panel legal-section-card">
+              <h3>1. 100% Local Text Processing</h3>
+              <p>
+                VoiceCraft Studio runs entirely inside your web browser. Your typed scripts, imported
+                <code>.txt</code> files, batch queue entries, and generated WAV, MP3, or WebM audio
+                files are processed locally on your device and are never uploaded to any backend server.
+              </p>
+            </article>
+
+            <article class="panel legal-section-card">
+              <h3>2. Browser Storage Only (localStorage)</h3>
+              <p>
+                Recent text history, starred favorite voices, saved voice presets, and theme
+                preferences are stored exclusively in your browser's <code>localStorage</code>. You can
+                clear individual entries or wipe all stored history directly inside the studio or via
+                your browser settings at any time.
+              </p>
+            </article>
+
+            <article class="panel legal-section-card">
+              <h3>3. No Accounts, Tracking, or Analytics</h3>
+              <p>
+                This application does not require user registration or sign-in, uses no databases, sets
+                no advertising or tracking cookies, and collects no usage telemetry.
+              </p>
+            </article>
+
+            <article class="panel legal-section-card">
+              <h3>4. Static CDN Assets &amp; Browser Speech Voices</h3>
+              <p>
+                Static open-source libraries (Lucide icons, lamejs MP3 encoder, and meSpeak WAV
+                synthesis files) are loaded from jsDelivr CDN without transmitting any user text. Note
+                that certain cloud-backed voices supplied by your browser vendor (such as online neural
+                voices in Edge or Chrome) may be synthesized by your browser vendor's speech service
+                when explicitly selected; local operating-system voices run strictly offline.
+              </p>
+            </article>
+
+            <div class="legal-page-nav">
+              <a href="#/terms-and-conditions" class="btn btn-outline btn-sm">
+                <span>Read Terms &amp; Conditions</span>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </a>
+              <a href="#/troubleshooting-faq" class="btn btn-ghost btn-sm">
+                <span>View Troubleshooting FAQ</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 8: Terms & Conditions -->
+      <section id="terms-and-conditions" class="section page-view" data-page="terms-and-conditions" hidden>
+        <div class="container">
+          <nav class="page-breadcrumb" aria-label="Breadcrumb">
+            <a href="#/home">Home</a>
+            <span aria-hidden="true">/</span>
+            <span>Legal &amp; Support</span>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Terms &amp; Conditions</span>
+          </nav>
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Terms &amp; Conditions</h2>
+              <p class="section-subtitle">
+                Guidelines governing the use of VoiceCraft Studio as a browser-based speech utility.
+              </p>
+            </div>
+            <div class="section-actions">
+              <a href="#/home" class="btn btn-secondary btn-sm">
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+                <span>Back to Home</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="legal-page-stack">
+            <article class="panel legal-section-card">
+              <h3>1. Use of Service</h3>
+              <p>
+                VoiceCraft Studio is provided as a free, static client-side web utility for converting
+                text you own or have permission to process into spoken audio. You are solely
+                responsible for the text content you input, import, or export.
+              </p>
+            </article>
+
+            <article class="panel legal-section-card">
+              <h3>2. Browser &amp; Voice Availability</h3>
+              <p>
+                Live speech playback relies on the Web Speech API and voice packs installed on your
+                browser and operating system. Voice availability, pronunciation, and pause/resume
+                behavior vary across browsers, devices, and OS versions.
+              </p>
+            </article>
+
+            <article class="panel legal-section-card">
+              <h3>3. Client-Side Audio Export</h3>
+              <p>
+                Downloadable WAV, MP3, and WebM files are generated locally inside your browser using
+                client-side libraries (meSpeak and lamejs) alongside Web Audio and MediaRecorder APIs.
+                Export codec availability depends on your browser's supported media capabilities.
+              </p>
+            </article>
+
+            <article class="panel legal-section-card">
+              <h3>4. Local Data Responsibility</h3>
+              <p>
+                Preferences, saved presets, and recent text history are stored locally in your
+                browser's <code>localStorage</code>. Clearing browser site data or using private/incognito
+                browsing modes will remove locally saved items.
+              </p>
+            </article>
+
+            <article class="panel legal-section-card">
+              <h3>5. Disclaimer of Warranty</h3>
+              <p>
+                VoiceCraft Studio is provided "as is" without warranties of any kind, express or implied,
+                regarding uninterrupted availability, voice fidelity, or fitness for a particular purpose.
+              </p>
+            </article>
+
+            <div class="legal-page-nav">
+              <a href="#/privacy-policy" class="btn btn-outline btn-sm">
+                <span>Read Privacy Policy</span>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </a>
+              <a href="#/troubleshooting-faq" class="btn btn-ghost btn-sm">
+                <span>View Troubleshooting FAQ</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 9: Keyboard Shortcuts -->
+      <section id="keyboard-shortcuts" class="section page-view" data-page="keyboard-shortcuts" hidden>
+        <div class="container">
+          <nav class="page-breadcrumb" aria-label="Breadcrumb">
+            <a href="#/home">Home</a>
+            <span aria-hidden="true">/</span>
+            <span>Legal &amp; Support</span>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Keyboard Shortcuts</span>
+          </nav>
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Keyboard Shortcuts</h2>
+              <p class="section-subtitle">
+                Control playback, editing, and history without leaving your keyboard.
+              </p>
+            </div>
+            <div class="section-actions">
+              <a href="#/text-to-speech" class="btn btn-primary btn-sm">
+                <i data-lucide="play" aria-hidden="true"></i>
+                <span>Open Studio</span>
+              </a>
+              <a href="#/home" class="btn btn-secondary btn-sm">
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+                <span>Back to Home</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="guide-grid">
+            <div class="panel">
+              <h3 class="panel-title">Playback &amp; Editor Hotkeys</h3>
+              <dl class="shortcuts-list">
+                <div class="shortcut-row">
+                  <dt><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dt>
+                  <dd>Start speech playback from editor</dd>
+                </div>
+                <div class="shortcut-row">
+                  <dt><kbd>Space</kbd></dt>
+                  <dd>Play or pause (when focus is outside text inputs)</dd>
+                </div>
+                <div class="shortcut-row">
+                  <dt><kbd>Escape</kbd></dt>
+                  <dd>Stop active speech playback or close open dialogs</dd>
+                </div>
+                <div class="shortcut-row">
+                  <dt><kbd>Ctrl</kbd> + <kbd>Backspace</kbd></dt>
+                  <dd>Clear editor (asks for confirmation first)</dd>
+                </div>
+                <div class="shortcut-row">
+                  <dt><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd></dt>
+                  <dd>Undo or redo text edits</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="panel">
+              <h3 class="panel-title">Productivity Tips</h3>
+              <ol class="guide-list">
+                <li>
+                  <strong>Reading Mode Jump:</strong> Enable <em>Reading Mode</em> in Text-to-Speech
+                  and click any sentence or paragraph to start speaking from that exact line.
+                </li>
+                <li>
+                  <strong>Drag &amp; Drop Import:</strong> Drop any local <code>.txt</code> file
+                  directly onto the editor canvas to load it immediately.
+                </li>
+                <li>
+                  <strong>Mac Support:</strong> Use <kbd>Cmd</kbd> in place of <kbd>Ctrl</kbd> on
+                  macOS for all editor shortcuts.
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 10: Troubleshooting FAQ -->
+      <section id="troubleshooting-faq" class="section page-view" data-page="troubleshooting-faq" hidden>
+        <div class="container">
+          <nav class="page-breadcrumb" aria-label="Breadcrumb">
+            <a href="#/home">Home</a>
+            <span aria-hidden="true">/</span>
+            <span>Legal &amp; Support</span>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Troubleshooting FAQ</span>
+          </nav>
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Troubleshooting &amp; Compatibility FAQ</h2>
+              <p class="section-subtitle">
+                Answers to common questions about browser voices, offline audio exports, and privacy.
+              </p>
+            </div>
+            <div class="section-actions">
+              <a href="#/help-center" class="btn btn-outline btn-sm">
+                <i data-lucide="book-open-check" aria-hidden="true"></i>
+                <span>Help Center</span>
+              </a>
+              <a href="#/home" class="btn btn-secondary btn-sm">
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+                <span>Back to Home</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="legal-page-stack">
+            <div class="panel">
+              <h3 class="panel-title">Frequently Asked Questions</h3>
+              <div class="faq-list">
+                <details class="faq-item" open>
+                  <summary>Why is a language or voice missing from the list?</summary>
+                  <p>
+                    VoiceCraft Studio only displays real voices exposed by your browser and OS. On
+                    Windows, macOS, Linux, Android, or iOS, install extra language voices in your
+                    system's Accessibility / Speech settings and click <em>Refresh Voices</em> in
+                    the <a href="#/voice-library">Voice Library</a>.
+                  </p>
+                </details>
+                <details class="faq-item" open>
+                  <summary>Why does Export use a different voice engine than Play?</summary>
+                  <p>
+                    Browser Web Speech API sends audio directly to your speakers and blocks raw PCM
+                    capture for privacy/OS reasons. To produce genuine downloadable WAV, MP3, and WebM
+                    files offline without servers, VoiceCraft Studio uses the client-side meSpeak
+                    synthesizer and Web Audio encoders.
+                  </p>
+                </details>
+                <details class="faq-item">
+                  <summary>Why might WebM export be unavailable in Safari?</summary>
+                  <p>
+                    WebM relies on <code>MediaRecorder</code> with Opus/WebM support. Safari and some
+                    iOS browsers prefer MP4/AAC over WebM; in those browsers, choose WAV or MP3
+                    instead.
+                  </p>
+                </details>
+                <details class="faq-item">
+                  <summary>How is my text data handled?</summary>
+                  <p>
+                    All editing, speech playback, and audio encoding execute locally inside your
+                    browser. Nothing is uploaded to any server. Review our
+                    <a href="#/privacy-policy">Privacy Policy</a> for complete details.
+                  </p>
+                </details>
+                <details class="faq-item">
+                  <summary>What should I do if playback pauses or stops on very long text?</summary>
+                  <p>
+                    VoiceCraft Studio automatically splits long text at sentence boundaries into
+                    safe chunks. If a browser speech engine stalls on a specific network voice, click
+                    <em>Stop</em>, switch to a <em>Local</em> OS voice in the Voice Library, and
+                    press <em>Play</em> again.
+                  </p>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="#/home" class="brand-link" data-route="home" aria-label="VoiceCraft Studio Home">
+              <svg
+                class="brand-mark"
+                width="24"
+                height="24"
+                viewBox="0 0 28 28"
+                fill="none"
+                aria-hidden="true"
+              >
+                <rect width="28" height="28" rx="7" fill="currentColor" class="brand-mark-bg" />
+                <path
+                  d="M7 14V14M10.5 10V18M14 7V21M17.5 11V17M21 13V15"
+                  stroke="white"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="brand-name">VoiceCraft Studio</span>
+            </a>
+            <p class="footer-tagline">Transform Your Text Into Speech.</p>
+            <p class="footer-desc">
+              Accessible, browser-native text-to-speech playback, batch conversion, and client-side
+              WAV, MP3, and WebM export with zero accounts or tracking.
+            </p>
+          </div>
+
+          <nav class="footer-nav-col" aria-label="Quick links">
+            <h3 class="footer-col-title">Quick Links</h3>
+            <ul class="footer-link-list">
+              <li><a href="#/home" data-route="home">Home</a></li>
+              <li><a href="#/text-to-speech" data-route="text-to-speech">Text to Speech</a></li>
+              <li><a href="#/voice-library" data-route="voice-library">Voice Library</a></li>
+              <li><a href="#/batch-queue" data-route="batch-queue">Batch Queue</a></li>
+              <li><a href="#/features" data-route="features">Features</a></li>
+              <li><a href="#/help-center" data-route="help-center">Help Center</a></li>
+            </ul>
+          </nav>
+
+          <nav class="footer-nav-col" aria-label="Legal and support">
+            <h3 class="footer-col-title">Legal &amp; Support</h3>
+            <ul class="footer-link-list">
+              <li><a href="#/privacy-policy" data-route="privacy-policy">Privacy Policy</a></li>
+              <li><a href="#/terms-and-conditions" data-route="terms-and-conditions">Terms &amp; Conditions</a></li>
+              <li><a href="#/keyboard-shortcuts" data-route="keyboard-shortcuts">Keyboard Shortcuts</a></li>
+              <li><a href="#/troubleshooting-faq" data-route="troubleshooting-faq">Troubleshooting FAQ</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="footer-bottom">
+          <p class="footer-copy">&copy; 2026 VoiceCraft Studio. All rights reserved.</p>
+          <p class="footer-copy">100% Client-Side · No Account Required</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Confirmation Dialog Modal -->
+    <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" hidden>
+      <div class="modal-card">
+        <h3 id="confirmModalTitle" class="modal-title">Confirm Action</h3>
+        <p id="confirmModalMessage" class="modal-body"></p>
+        <div class="modal-actions">
+          <button type="button" id="confirmModalCancelBtn" class="btn btn-secondary btn-sm">
+            Cancel
+          </button>
+          <button type="button" id="confirmModalAcceptBtn" class="btn btn-danger btn-sm">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating About Developer Widget (Bottom-Left) -->
+    <div id="devFloatingWidget" class="dev-floating-widget is-visible" aria-label="Developer attribution">
+      <button
+        type="button"
+        id="devFabBtn"
+        class="dev-fab-btn"
+        aria-label="Toggle developer attribution"
+        aria-expanded="false"
+        aria-controls="devAttributionBar"
+        title="About Developer — Hazim Bashir"
+      >
+        <span class="dev-logo-frame">
+          <img
+            src="/assets/aistudio/Hazim_Bashir_Dev_c79bc17d.png"
+            alt="Hazim Bashir – Official Developer Logo"
+            class="dev-logo-img"
+            onerror="this.hidden=true;this.nextElementSibling.hidden=false;"
+          />
+          <span class="dev-logo-fallback" hidden aria-hidden="true">HB</span>
+        </span>
+      </button>
+
+      <div id="devAttributionBar" class="dev-attribution-bar" hidden>
+        <button
+          type="button"
+          id="devOpenProfileBtn"
+          class="dev-attribution-trigger"
+          aria-label="Open Hazim Bashir developer profile"
+        >
+          <span class="dev-attr-text">
+            <span class="dev-attr-kicker">Designed and Developed by</span>
+            <span class="dev-attr-handle">@officialhazim42</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          id="devCollapseBtn"
+          class="dev-collapse-btn"
+          aria-label="Collapse developer attribution"
+          title="Collapse"
+        >
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Floating Back to Top Button (Bottom-Right) -->
+    <button
+      type="button"
+      id="backToTopBtn"
+      class="back-to-top-btn"
+      aria-label="Back to top"
+      title="Back to top"
+      hidden
+    >
+      <i data-lucide="arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <!-- Official About Developer Profile Modal -->
+    <div
+      id="devProfileModal"
+      class="modal-backdrop dev-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="devProfileModalTitle"
+      hidden
+    >
+      <div class="dev-modal-card">
+        <button
+          type="button"
+          id="closeDevProfileBtn"
+          class="dev-modal-close"
+          aria-label="Close developer profile"
+          title="Close (Esc)"
+        >
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+
+        <!-- A. Profile Header -->
+        <header class="dev-profile-header">
+          <div class="dev-profile-logo-wrap">
+            <img
+              src="/assets/aistudio/Hazim_Bashir_Dev_c79bc17d.png"
+              alt="Hazim Bashir – Official Developer Logo"
+              class="dev-profile-logo-img"
+              onerror="this.hidden=true;this.nextElementSibling.hidden=false;"
+            />
+            <span class="dev-logo-fallback dev-logo-fallback-lg" hidden aria-hidden="true">HB</span>
+          </div>
+          <div class="dev-profile-identity">
+            <h2 id="devProfileModalTitle" class="dev-profile-display-name">HAZIM BASHIR FAQEER</h2>
+            <p class="dev-profile-handle">@officialhazim42</p>
+            <p class="dev-profile-role">Android Developer &amp; Software Creator</p>
+            <p class="dev-profile-location">
+              <i data-lucide="map-pin" aria-hidden="true"></i>
+              <span>Ganderbal, Jammu &amp; Kashmir, India</span>
+            </p>
+          </div>
+        </header>
+
+        <p class="dev-profile-tagline">
+          Building Modern, High-Performance &amp; Privacy-First Digital Experiences.
+        </p>
+
+        <!-- B. About Me -->
+        <section class="dev-profile-section" aria-labelledby="devAboutHeading">
+          <h3 id="devAboutHeading" class="dev-section-heading">About Me</h3>
+          <p class="dev-bio-text">
+            I am Hazim Bashir, an independent Android Developer and Software Creator passionate about
+            building modern, high-performance, and privacy-first digital experiences. I enjoy
+            creating useful digital tools, innovative applications, and web-based solutions that
+            make technology more accessible and productive.
+          </p>
+        </section>
+
+        <!-- C. Developer Information -->
+        <section class="dev-profile-section" aria-labelledby="devInfoHeading">
+          <h3 id="devInfoHeading" class="dev-section-heading">Developer Information</h3>
+          <dl class="dev-info-grid">
+            <div class="dev-info-item">
+              <dt>Developer Name</dt>
+              <dd>Hazim Bashir</dd>
+            </div>
+            <div class="dev-info-item">
+              <dt>Username</dt>
+              <dd>@officialhazim42</dd>
+            </div>
+            <div class="dev-info-item">
+              <dt>Role</dt>
+              <dd>Android Developer &amp; Software Creator</dd>
+            </div>
+            <div class="dev-info-item">
+              <dt>Location</dt>
+              <dd>Ganderbal, Jammu &amp; Kashmir, India</dd>
+            </div>
+            <div class="dev-info-item dev-info-item-wide">
+              <dt>Email</dt>
+              <dd>
+                <a href="mailto:hazimbashir.dev@gmail.com" class="dev-info-email">
+                  hazimbashir.dev@gmail.com
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- D. Social Media Links -->
+        <section class="dev-profile-section" aria-labelledby="devSocialHeading">
+          <h3 id="devSocialHeading" class="dev-section-heading">Connect &amp; Social Profiles</h3>
+          <div class="dev-social-grid">
+            <a
+              href="https://www.instagram.com/officialhazim42/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dev-social-btn"
+              aria-label="Instagram @officialhazim42"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              </svg>
+              <span>Instagram</span>
+            </a>
+
+            <a
+              href="https://github.com/officialhazim42"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dev-social-btn"
+              aria-label="GitHub @officialhazim42"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
+              </svg>
+              <span>GitHub</span>
+            </a>
+
+            <a
+              href="https://www.youtube.com/@officialhazim42"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dev-social-btn"
+              aria-label="YouTube @officialhazim42"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.75 12 4.75 12 4.75s-5.93 0-7.64.49A2.75 2.75 0 0 0 2.42 7.2 28.9 28.9 0 0 0 2 12a28.9 28.9 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.49 7.64.49 7.64.49s5.93 0 7.64-.49a2.75 2.75 0 0 0 1.94-1.95A28.9 28.9 0 0 0 22 12a28.9 28.9 0 0 0-.42-4.81ZM10 15.2V8.8l5.5 3.2L10 15.2Z" />
+              </svg>
+              <span>YouTube</span>
+            </a>
+
+            <a
+              href="https://x.com/officialhazim42"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dev-social-btn"
+              aria-label="X @officialhazim42"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.24 2.25h3.31l-7.23 8.26L22.83 21.75h-6.66l-5.22-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.72 6.23 5.44-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z" />
+              </svg>
+              <span>X</span>
+            </a>
+
+            <a
+              href="https://www.linkedin.com/in/hazim-bashir-faqeer/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dev-social-btn"
+              aria-label="LinkedIn Hazim Bashir Faqeer"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+              </svg>
+              <span>LinkedIn</span>
+            </a>
+
+            <a
+              href="https://t.me/officialhazim42"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dev-social-btn"
+              aria-label="Telegram @officialhazim42"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M11.94 2A10 10 0 1 0 22 12 10 10 0 0 0 11.94 2Zm4.93 6.83-1.65 7.77c-.12.56-.45.7-.92.43l-2.55-1.88-1.23 1.18c-.14.14-.25.25-.51.25l.18-2.6 4.72-4.26c.2-.18-.05-.28-.32-.1l-5.84 3.68-2.51-.78c-.55-.17-.56-.55.11-.81l9.81-3.78c.46-.17.85.11.71.9Z" />
+              </svg>
+              <span>Telegram</span>
+            </a>
+
+            <a
+              href="https://www.threads.net/@officialhazim42"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dev-social-btn"
+              aria-label="Threads @officialhazim42"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12a7 7 0 1 0-2.5 5.36" />
+                <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
+                <path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12" />
+              </svg>
+              <span>Threads</span>
+            </a>
+
+            <a
+              href="https://www.snapchat.com/add/officialhazim42"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dev-social-btn"
+              aria-label="Snapchat @officialhazim42"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3c-2.9 0-4.8 2.1-4.8 5v1.6c-.7.2-1.4.2-1.9.7-.3.3-.2.9.3 1.1.7.3 1.3.7 1.3 1.3 0 1.4-1.5 2.8-3.2 3.3-.4.1-.5.7-.1.9 1.1.6 2.3.8 3.2 1 .3.1.5.4.6.7.2.7.7 1 1.4.8.7-.2 1.6-.5 3.2-.5s2.5.3 3.2.5c.7.2 1.2-.1 1.4-.8.1-.3.3-.6.6-.7.9-.2 2.1-.4 3.2-1 .4-.2.3-.8-.1-.9-1.7-.5-3.2-1.9-3.2-3.3 0-.6.6-1 1.3-1.3.5-.2.6-.8.3-1.1-.5-.5-1.2-.5-1.9-.7V8c0-2.9-1.9-5-4.8-5Z" />
+              </svg>
+              <span>Snapchat</span>
+            </a>
+
+            <a
+              href="https://www.reddit.com/user/officialhazim42/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dev-social-btn"
+              aria-label="Reddit @officialhazim42"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="14" r="7" />
+                <circle cx="9.5" cy="13.5" r="1" fill="currentColor" stroke="none" />
+                <circle cx="14.5" cy="13.5" r="1" fill="currentColor" stroke="none" />
+                <path d="M9.5 16.5c.8.8 4.2.8 5 0" />
+                <path d="M12 7l1.8-3.8L17.5 4" />
+                <circle cx="18.5" cy="4.2" r="1.3" />
+              </svg>
+              <span>Reddit</span>
+            </a>
+
+            <button
+              type="button"
+              id="devCopyDiscordBtn"
+              class="dev-social-btn"
+              aria-label="Discord username @officialhazim42 — click to copy"
+              title="Discord: @officialhazim42 (click to copy)"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19.27 5.33A17.4 17.4 0 0 0 15 4l-.22.44a16 16 0 0 1 3.85 1.94 12.6 12.6 0 0 0-13.26 0A16 16 0 0 1 9.22 4.44L9 4a17.4 17.4 0 0 0-4.27 1.33C2 9.4 1.26 13.38 1.63 17.3a17.6 17.6 0 0 0 5.23 2.65l1.12-1.82a11.3 11.3 0 0 1-1.77-.85l.43-.34a12.5 12.5 0 0 0 10.72 0l.43.34c-.57.34-1.16.62-1.77.85l1.12 1.82a17.6 17.6 0 0 0 5.23-2.65c.44-4.55-.75-8.49-3.1-11.97ZM8.68 14.88c-1.02 0-1.86-.94-1.86-2.1s.82-2.1 1.86-2.1 1.88.94 1.86 2.1c0 1.16-.82 2.1-1.86 2.1Zm6.64 0c-1.02 0-1.86-.94-1.86-2.1s.82-2.1 1.86-2.1 1.88.94 1.86 2.1c0 1.16-.82 2.1-1.86 2.1Z" />
+              </svg>
+              <span>Discord · @officialhazim42</span>
+            </button>
+
+            <a
+              href="mailto:hazimbashir.dev@gmail.com"
+              class="dev-social-btn"
+              aria-label="Email hazimbashir.dev@gmail.com"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2.5" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+              <span>Email</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- E. Developer Footer -->
+        <footer class="dev-profile-footer">
+          <p>Designed &amp; Developed with passion by Hazim Bashir.</p>
+          <p>&copy; 2026 Hazim Bashir. All Rights Reserved.</p>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
