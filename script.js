@@ -219,7 +219,7 @@
   function cacheElements() {
     const ids = [
       'pwaInstallBtn', 'themeToggleBtn', 'themeToggleLabel', 'mobileMenuBtn', 'mobileNavDrawer',
-      'a11yToggleBtn', 'a11yMenu', 'a11yFontSizeSelect', 'a11yContrastToggle', 'a11yMotionToggle',
+      'a11yToggleBtn',
       'heroStartBtn', 'heroSampleBtn', 'heroWaveform',
       'kpiVoiceCount', 'kpiSpeechStatus', 'kpiExportSupport', 'kpiStorageStatus',
       'globalAlertBanner', 'globalAlertTitle', 'globalAlertMessage',
@@ -3269,58 +3269,638 @@
     }
   }
 
-  function initA11yTools() {
-    const saved = safeReadJSON(STORAGE_KEYS.a11y, {
-      fontSize: 'default',
-      contrast: false,
-      reducedMotion: false,
-    });
+  let closeA11yCenterModal = function () {};
 
-    function applyA11y(prefs) {
-      document.documentElement.classList.toggle('a11y-font-large', prefs.fontSize === 'large');
-      document.documentElement.classList.toggle('a11y-font-xlarge', prefs.fontSize === 'xlarge');
-      document.documentElement.classList.toggle('a11y-high-contrast', Boolean(prefs.contrast));
-      document.documentElement.classList.toggle('a11y-reduced-motion', Boolean(prefs.reducedMotion));
-      if (el.a11yFontSizeSelect) el.a11yFontSizeSelect.value = prefs.fontSize || 'default';
-      if (el.a11yContrastToggle) el.a11yContrastToggle.checked = Boolean(prefs.contrast);
-      if (el.a11yMotionToggle) el.a11yMotionToggle.checked = Boolean(prefs.reducedMotion);
-      safeWriteJSON(STORAGE_KEYS.a11y, prefs);
+  function initA11yTools() {
+    const DEFAULT_A11Y = {
+      preset: 'standard',
+      fontSize: 'default',      // small | default | large | xlarge
+      contrast: 'default',      // default | high | dark | light
+      dyslexia: false,
+      lineSpacing: 'normal',    // compact | normal | relaxed | xrelaxed
+      letterSpacing: 'default', // default | slight | wide
+      focusHighlight: false,
+      readingRuler: false,
+      hideImages: false,
+      reduceDistractions: false,
+      reducedMotion:
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      highlightLinks: false,
+      highlightButtons: false,
+      focusMode: false,
+      textAlign: 'left',        // left | justify
+      readingWidth: 'normal',   // normal | narrow
+      linkDescriptions: false,
+    };
+
+    const PRESET_MAP = {
+      standard: { ...DEFAULT_A11Y, reducedMotion: false },
+      'low-vision': {
+        ...DEFAULT_A11Y,
+        preset: 'low-vision',
+        fontSize: 'large',
+        contrast: 'high',
+        lineSpacing: 'relaxed',
+        focusHighlight: true,
+        highlightLinks: true,
+        highlightButtons: true,
+      },
+      'reading-friendly': {
+        ...DEFAULT_A11Y,
+        preset: 'reading-friendly',
+        dyslexia: true,
+        lineSpacing: 'relaxed',
+        letterSpacing: 'slight',
+        readingWidth: 'narrow',
+        readingRuler: true,
+      },
+      'high-contrast': {
+        ...DEFAULT_A11Y,
+        preset: 'high-contrast',
+        contrast: 'high',
+        focusHighlight: true,
+        highlightLinks: true,
+        highlightButtons: true,
+      },
+      'reduced-motion': {
+        ...DEFAULT_A11Y,
+        preset: 'reduced-motion',
+        reducedMotion: true,
+        reduceDistractions: true,
+      },
+      'keyboard-nav': {
+        ...DEFAULT_A11Y,
+        preset: 'keyboard-nav',
+        focusHighlight: true,
+        highlightLinks: true,
+        highlightButtons: true,
+        focusMode: true,
+      },
+    };
+
+    const rawSaved = safeReadJSON(STORAGE_KEYS.a11y, null);
+    let prefs = {
+      ...DEFAULT_A11Y,
+      ...(rawSaved && typeof rawSaved === 'object' ? rawSaved : {}),
+    };
+
+    // Normalize legacy boolean contrast
+    if (typeof prefs.contrast === 'boolean') {
+      prefs.contrast = prefs.contrast ? 'high' : 'default';
+    }
+    if (!['small', 'default', 'large', 'xlarge'].includes(prefs.fontSize)) prefs.fontSize = 'default';
+    if (!['default', 'high', 'dark', 'light'].includes(prefs.contrast)) prefs.contrast = 'default';
+    if (!['compact', 'normal', 'relaxed', 'xrelaxed'].includes(prefs.lineSpacing)) prefs.lineSpacing = 'normal';
+    if (!['default', 'slight', 'wide'].includes(prefs.letterSpacing)) prefs.letterSpacing = 'default';
+    if (!['left', 'justify'].includes(prefs.textAlign)) prefs.textAlign = 'left';
+    if (!['normal', 'narrow'].includes(prefs.readingWidth)) prefs.readingWidth = 'normal';
+
+    // Build floating FAB, Reading Ruler, Live Region & Accessibility Center Modal dynamically (works on all pages)
+    const liveRegion = document.createElement('div');
+    liveRegion.id = 'a11yLiveRegion';
+    liveRegion.className = 'sr-only';
+    liveRegion.setAttribute('aria-live', 'polite');
+    liveRegion.setAttribute('aria-atomic', 'true');
+
+    const ruler = document.createElement('div');
+    ruler.id = 'a11yReadingRuler';
+    ruler.className = 'a11y-reading-ruler';
+    ruler.hidden = true;
+    ruler.setAttribute('aria-hidden', 'true');
+
+    const fab = document.createElement('button');
+    fab.type = 'button';
+    fab.id = 'a11yFabBtn';
+    fab.className = 'a11y-fab-btn';
+    fab.setAttribute('aria-label', 'Open Accessibility Center');
+    fab.setAttribute('aria-haspopup', 'dialog');
+    fab.setAttribute('aria-controls', 'a11yCenterModal');
+    fab.title = 'Accessibility Settings';
+    fab.innerHTML = '<i data-lucide="accessibility" aria-hidden="true"></i>';
+
+    const modal = document.createElement('div');
+    modal.id = 'a11yCenterModal';
+    modal.className = 'modal-backdrop';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'a11yCenterTitle');
+    modal.hidden = true;
+
+    const card = document.createElement('div');
+    card.className = 'a11y-modal-card';
+
+    const header = document.createElement('div');
+    header.className = 'a11y-modal-header';
+    header.innerHTML = `
+      <div class="a11y-modal-title-wrap">
+        <span class="a11y-modal-icon"><i data-lucide="accessibility" aria-hidden="true"></i></span>
+        <div>
+          <h2 id="a11yCenterTitle" class="modal-title">Accessibility Center</h2>
+          <p class="a11y-modal-subtitle">Customize visual, reading, and navigation preferences locally across VoiceCraftX.</p>
+        </div>
+      </div>
+      <div class="a11y-header-actions">
+        <button type="button" id="a11yResetAllBtn" class="btn btn-outline btn-xs">Reset All Settings</button>
+        <button type="button" id="a11yCloseModalBtn" class="btn btn-ghost btn-xs" aria-label="Close Accessibility Center" title="Close (Esc)">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+    `;
+    card.appendChild(header);
+
+    // Presets Section
+    const presetSec = document.createElement('section');
+    presetSec.className = 'a11y-section';
+    const presetTitle = document.createElement('h3');
+    presetTitle.className = 'a11y-section-title';
+    presetTitle.textContent = 'Accessibility Presets';
+    const presetGrid = document.createElement('div');
+    presetGrid.className = 'a11y-presets-grid';
+
+    const presetDefs = [
+      { id: 'standard', label: 'Standard', icon: 'rotate-ccw' },
+      { id: 'low-vision', label: 'Low Vision', icon: 'scan-eye' },
+      { id: 'reading-friendly', label: 'Reading Friendly', icon: 'book-open' },
+      { id: 'high-contrast', label: 'High Contrast', icon: 'contrast' },
+      { id: 'reduced-motion', label: 'Reduced Motion', icon: 'accessibility' },
+      { id: 'keyboard-nav', label: 'Keyboard Navigation', icon: 'keyboard' },
+    ];
+    const presetBtns = {};
+    presetDefs.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'a11y-preset-btn';
+      btn.setAttribute('data-a11y-preset', p.id);
+      btn.innerHTML = `<i data-lucide="${p.icon}" aria-hidden="true"></i><span>${p.label}</span>`;
+      btn.addEventListener('click', () => {
+        prefs = { ...PRESET_MAP[p.id] };
+        applyAll(`Applied ${p.label} accessibility preset.`);
+      });
+      presetBtns[p.id] = btn;
+      presetGrid.appendChild(btn);
+    });
+    presetSec.appendChild(presetTitle);
+    presetSec.appendChild(presetGrid);
+    card.appendChild(presetSec);
+
+    function createSelectCard({ id, label, icon, hint, options, getVal, onChange }) {
+      const box = document.createElement('div');
+      box.className = 'a11y-tool-card';
+      const head = document.createElement('div');
+      head.className = 'a11y-tool-head';
+      const lbl = document.createElement('label');
+      lbl.className = 'a11y-tool-label';
+      lbl.setAttribute('for', id);
+      lbl.innerHTML = `<i data-lucide="${icon}" aria-hidden="true"></i><span>${label}</span>`;
+      const sel = document.createElement('select');
+      sel.id = id;
+      sel.className = 'select-input select-xs';
+      options.forEach((o) => {
+        const opt = document.createElement('option');
+        opt.value = o.value;
+        opt.textContent = o.label;
+        sel.appendChild(opt);
+      });
+      sel.value = getVal();
+      sel.addEventListener('change', (e) => {
+        prefs.preset = '';
+        onChange(e.target.value);
+        applyAll(`${label} updated.`);
+      });
+      head.appendChild(lbl);
+      head.appendChild(sel);
+      const p = document.createElement('p');
+      p.className = 'a11y-tool-hint';
+      p.textContent = hint;
+      box.appendChild(head);
+      box.appendChild(p);
+      return { box, sync: () => { sel.value = getVal(); } };
     }
 
-    applyA11y(saved);
-
-    if (el.a11yToggleBtn && el.a11yMenu) {
-      el.a11yToggleBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const open = !el.a11yMenu.hidden;
-        el.a11yMenu.hidden = open;
-        el.a11yToggleBtn.setAttribute('aria-expanded', String(!open));
+    function createToggleCard({ id, label, icon, hint, getVal, onToggle }) {
+      const box = document.createElement('div');
+      box.className = 'a11y-tool-card';
+      const head = document.createElement('div');
+      head.className = 'a11y-tool-head';
+      const lbl = document.createElement('span');
+      lbl.className = 'a11y-tool-label';
+      lbl.innerHTML = `<i data-lucide="${icon}" aria-hidden="true"></i><span>${label}</span>`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = id;
+      btn.className = 'a11y-toggle-btn';
+      btn.setAttribute('aria-label', label);
+      btn.addEventListener('click', () => {
+        prefs.preset = '';
+        onToggle(!getVal());
+        applyAll(`${label} ${getVal() ? 'enabled' : 'disabled'}.`);
       });
-      document.addEventListener('click', (e) => {
-        if (!el.a11yMenu.hidden && !el.a11yMenu.contains(e.target) && !el.a11yToggleBtn.contains(e.target)) {
-          el.a11yMenu.hidden = true;
-          el.a11yToggleBtn.setAttribute('aria-expanded', 'false');
+      head.appendChild(lbl);
+      head.appendChild(btn);
+      const p = document.createElement('p');
+      p.className = 'a11y-tool-hint';
+      p.textContent = hint;
+      box.appendChild(head);
+      box.appendChild(p);
+      return {
+        box,
+        sync: () => {
+          const on = Boolean(getVal());
+          btn.setAttribute('aria-pressed', String(on));
+          btn.textContent = on ? 'On' : 'Off';
+        },
+      };
+    }
+
+    const syncers = [];
+
+    // Visual Accessibility Section
+    const visSec = document.createElement('section');
+    visSec.className = 'a11y-section';
+    visSec.innerHTML = '<h3 class="a11y-section-title">Visual Accessibility</h3>';
+    const visGrid = document.createElement('div');
+    visGrid.className = 'a11y-tools-grid';
+
+    const visualControls = [
+      createSelectCard({
+        id: 'a11yFontSizeCtrl',
+        label: 'Text Size',
+        icon: 'type',
+        hint: 'Scale base interface text without breaking layout.',
+        options: [
+          { value: 'small', label: 'Decrease (90%)' },
+          { value: 'default', label: 'Default (100%)' },
+          { value: 'large', label: 'Increase (112%)' },
+          { value: 'xlarge', label: 'Extra Large (125%)' },
+        ],
+        getVal: () => prefs.fontSize,
+        onChange: (v) => { prefs.fontSize = v; },
+      }),
+      createSelectCard({
+        id: 'a11yContrastCtrl',
+        label: 'Contrast Controls',
+        icon: 'contrast',
+        hint: 'Choose Default, High, Dark, or Light contrast.',
+        options: [
+          { value: 'default', label: 'Default Contrast' },
+          { value: 'high', label: 'High Contrast' },
+          { value: 'dark', label: 'Dark Contrast' },
+          { value: 'light', label: 'Light Contrast' },
+        ],
+        getVal: () => prefs.contrast,
+        onChange: (v) => { prefs.contrast = v; },
+      }),
+      createToggleCard({
+        id: 'a11yDyslexiaBtn',
+        label: 'Dyslexia-Friendly Reading',
+        icon: 'book-open',
+        hint: 'Optional readable font stack and wider word/paragraph spacing.',
+        getVal: () => prefs.dyslexia,
+        onToggle: (v) => { prefs.dyslexia = v; },
+      }),
+      createSelectCard({
+        id: 'a11yLineSpaceCtrl',
+        label: 'Line Spacing',
+        icon: 'align-justify',
+        hint: 'Adjust vertical spacing between lines of text.',
+        options: [
+          { value: 'compact', label: 'Compact' },
+          { value: 'normal', label: 'Normal' },
+          { value: 'relaxed', label: 'Relaxed' },
+          { value: 'xrelaxed', label: 'Extra Relaxed' },
+        ],
+        getVal: () => prefs.lineSpacing,
+        onChange: (v) => { prefs.lineSpacing = v; },
+      }),
+      createSelectCard({
+        id: 'a11yLetterSpaceCtrl',
+        label: 'Letter Spacing',
+        icon: 'between-horizontal-start',
+        hint: 'Adjust horizontal spacing between characters.',
+        options: [
+          { value: 'default', label: 'Default' },
+          { value: 'slight', label: 'Slightly Increased' },
+          { value: 'wide', label: 'Increased' },
+        ],
+        getVal: () => prefs.letterSpacing,
+        onChange: (v) => { prefs.letterSpacing = v; },
+      }),
+      createToggleCard({
+        id: 'a11yFocusHighlightBtn',
+        label: 'Focus Highlight',
+        icon: 'focus',
+        hint: 'Show a high-visibility outline on the focused control.',
+        getVal: () => prefs.focusHighlight,
+        onToggle: (v) => { prefs.focusHighlight = v; },
+      }),
+      createToggleCard({
+        id: 'a11yRulerBtn',
+        label: 'Reading Ruler',
+        icon: 'ruler',
+        hint: 'Non-blocking horizontal guide that follows pointer and focus.',
+        getVal: () => prefs.readingRuler,
+        onToggle: (v) => { prefs.readingRuler = v; },
+      }),
+      createToggleCard({
+        id: 'a11yHideImagesBtn',
+        label: 'Hide Decorative Images',
+        icon: 'image-off',
+        hint: 'Hide decorative graphics while preserving essential icons.',
+        getVal: () => prefs.hideImages,
+        onToggle: (v) => { prefs.hideImages = v; },
+      }),
+      createToggleCard({
+        id: 'a11yDistractionsBtn',
+        label: 'Reduce Distractions',
+        icon: 'eye-off',
+        hint: 'Tone down decorative animations and waveform motion.',
+        getVal: () => prefs.reduceDistractions,
+        onToggle: (v) => { prefs.reduceDistractions = v; },
+      }),
+      createToggleCard({
+        id: 'a11yMotionBtn',
+        label: 'Reduced Motion',
+        icon: 'accessibility',
+        hint: 'Disable transitions and animations across the interface.',
+        getVal: () => prefs.reducedMotion,
+        onToggle: (v) => { prefs.reducedMotion = v; },
+      }),
+    ];
+    visualControls.forEach((c) => { visGrid.appendChild(c.box); syncers.push(c.sync); });
+    visSec.appendChild(visGrid);
+    card.appendChild(visSec);
+
+    // Navigation & Reading Accessibility Section
+    const navSec = document.createElement('section');
+    navSec.className = 'a11y-section';
+    navSec.innerHTML = '<h3 class="a11y-section-title">Navigation &amp; Reading Accessibility</h3>';
+    const navGrid = document.createElement('div');
+    navGrid.className = 'a11y-tools-grid';
+
+    const navControls = [
+      createToggleCard({
+        id: 'a11yHighlightLinksBtn',
+        label: 'Highlight Links',
+        icon: 'link',
+        hint: 'Add clear underlines and contrast tint to links.',
+        getVal: () => prefs.highlightLinks,
+        onToggle: (v) => { prefs.highlightLinks = v; },
+      }),
+      createToggleCard({
+        id: 'a11yHighlightBtnsBtn',
+        label: 'Highlight Buttons',
+        icon: 'mouse-pointer-click',
+        hint: 'Make interactive buttons easier to distinguish.',
+        getVal: () => prefs.highlightButtons,
+        onToggle: (v) => { prefs.highlightButtons = v; },
+      }),
+      createToggleCard({
+        id: 'a11yFocusModeBtn',
+        label: 'Focus Mode',
+        icon: 'scan-eye',
+        hint: 'Emphasize the active workspace and dim secondary chrome.',
+        getVal: () => prefs.focusMode,
+        onToggle: (v) => {
+          prefs.focusMode = v;
+          if (el.workbenchGrid && el.focusModeBtn) {
+            toggleFocusMode(v);
+          }
+        },
+      }),
+      createSelectCard({
+        id: 'a11yAlignCtrl',
+        label: 'Text Alignment',
+        icon: 'align-left',
+        hint: 'Choose Left or Justified reading alignment.',
+        options: [
+          { value: 'left', label: 'Left Aligned' },
+          { value: 'justify', label: 'Justified' },
+        ],
+        getVal: () => prefs.textAlign,
+        onChange: (v) => { prefs.textAlign = v; },
+      }),
+      createSelectCard({
+        id: 'a11yWidthCtrl',
+        label: 'Reading Width',
+        icon: 'maximize',
+        hint: 'Switch between standard and narrow reading columns.',
+        options: [
+          { value: 'normal', label: 'Standard Width' },
+          { value: 'narrow', label: 'Narrow Reading Column' },
+        ],
+        getVal: () => prefs.readingWidth,
+        onChange: (v) => { prefs.readingWidth = v; },
+      }),
+      createToggleCard({
+        id: 'a11yLinkDescBtn',
+        label: 'Link Descriptions',
+        icon: 'info',
+        hint: 'Display accessible link titles inline where provided.',
+        getVal: () => prefs.linkDescriptions,
+        onToggle: (v) => { prefs.linkDescriptions = v; },
+      }),
+    ];
+    navControls.forEach((c) => { navGrid.appendChild(c.box); syncers.push(c.sync); });
+
+    // Skip to Main Content & Keyboard Help Cards
+    const skipCard = document.createElement('div');
+    skipCard.className = 'a11y-tool-card';
+    skipCard.innerHTML = `
+      <div class="a11y-tool-head">
+        <span class="a11y-tool-label"><i data-lucide="corner-down-right" aria-hidden="true"></i><span>Skip to Main Content</span></span>
+        <button type="button" id="a11ySkipMainBtn" class="btn btn-outline btn-xs">Jump Now</button>
+      </div>
+      <p class="a11y-tool-hint">Move keyboard focus directly to the primary page content.</p>
+    `;
+    navGrid.appendChild(skipCard);
+
+    const kbdCard = document.createElement('div');
+    kbdCard.className = 'a11y-tool-card';
+    kbdCard.innerHTML = `
+      <div class="a11y-tool-head">
+        <span class="a11y-tool-label"><i data-lucide="keyboard" aria-hidden="true"></i><span>Keyboard Navigation</span></span>
+        <button type="button" id="a11yKbdHelpToggle" class="btn btn-outline btn-xs" aria-expanded="false" aria-controls="a11yKbdHelpBox">View Keys</button>
+      </div>
+      <p class="a11y-tool-hint">Inspect supported shortcuts and keyboard navigation tips.</p>
+    `;
+    navGrid.appendChild(kbdCard);
+
+    navSec.appendChild(navGrid);
+
+    const kbdBox = document.createElement('div');
+    kbdBox.id = 'a11yKbdHelpBox';
+    kbdBox.className = 'a11y-kbd-box';
+    kbdBox.hidden = true;
+    kbdBox.innerHTML = `
+      <div><strong>Tab / Shift+Tab:</strong> Move between interactive controls</div>
+      <div><strong>Escape:</strong> Close active dialog or stop speech</div>
+      <div><strong>Space:</strong> Play/Pause (when converter is active)</div>
+      <div><strong>Ctrl/Cmd + Enter:</strong> Start speech playback</div>
+      <div><strong>Ctrl/Cmd + S:</strong> Save active local script</div>
+      <div><strong>Ctrl/Cmd + Shift + C:</strong> Clear editor (with confirm)</div>
+    `;
+    navSec.appendChild(kbdBox);
+    card.appendChild(navSec);
+
+    modal.appendChild(card);
+    document.body.appendChild(liveRegion);
+    document.body.appendChild(ruler);
+    document.body.appendChild(fab);
+    document.body.appendChild(modal);
+
+    el.a11yFabBtn = fab;
+    el.a11yCenterModal = modal;
+
+    let a11yTrigger = null;
+
+    function announce(msg) {
+      if (!msg) return;
+      liveRegion.textContent = '';
+      setTimeout(() => { liveRegion.textContent = msg; }, 30);
+    }
+
+    function applyAll(announcement) {
+      const root = document.documentElement;
+      root.classList.toggle('a11y-font-small', prefs.fontSize === 'small');
+      root.classList.toggle('a11y-font-large', prefs.fontSize === 'large');
+      root.classList.toggle('a11y-font-xlarge', prefs.fontSize === 'xlarge');
+
+      root.classList.toggle('a11y-high-contrast', prefs.contrast === 'high');
+      root.classList.toggle('a11y-contrast-dark', prefs.contrast === 'dark');
+      root.classList.toggle('a11y-contrast-light', prefs.contrast === 'light');
+
+      root.classList.toggle('a11y-dyslexia', Boolean(prefs.dyslexia));
+
+      root.classList.toggle('a11y-line-compact', prefs.lineSpacing === 'compact');
+      root.classList.toggle('a11y-line-relaxed', prefs.lineSpacing === 'relaxed');
+      root.classList.toggle('a11y-line-xrelaxed', prefs.lineSpacing === 'xrelaxed');
+
+      root.classList.toggle('a11y-letter-slight', prefs.letterSpacing === 'slight');
+      root.classList.toggle('a11y-letter-wide', prefs.letterSpacing === 'wide');
+
+      root.classList.toggle('a11y-focus-highlight', Boolean(prefs.focusHighlight));
+      root.classList.toggle('a11y-hide-images', Boolean(prefs.hideImages));
+      root.classList.toggle('a11y-reduce-distractions', Boolean(prefs.reduceDistractions));
+      root.classList.toggle('a11y-reduced-motion', Boolean(prefs.reducedMotion));
+      root.classList.toggle('a11y-highlight-links', Boolean(prefs.highlightLinks));
+      root.classList.toggle('a11y-highlight-buttons', Boolean(prefs.highlightButtons));
+      root.classList.toggle('a11y-focus-mode', Boolean(prefs.focusMode));
+      root.classList.toggle('a11y-align-justify', prefs.textAlign === 'justify');
+      root.classList.toggle('a11y-width-narrow', prefs.readingWidth === 'narrow');
+      root.classList.toggle('a11y-link-desc', Boolean(prefs.linkDescriptions));
+
+      ruler.hidden = !prefs.readingRuler;
+
+      Object.keys(presetBtns).forEach((k) => {
+        presetBtns[k].classList.toggle('is-active', prefs.preset === k);
+      });
+
+      const hasCustom =
+        prefs.fontSize !== 'default' ||
+        prefs.contrast !== 'default' ||
+        prefs.dyslexia ||
+        prefs.lineSpacing !== 'normal' ||
+        prefs.letterSpacing !== 'default' ||
+        prefs.focusHighlight ||
+        prefs.readingRuler ||
+        prefs.hideImages ||
+        prefs.reduceDistractions ||
+        prefs.reducedMotion ||
+        prefs.highlightLinks ||
+        prefs.highlightButtons ||
+        prefs.focusMode ||
+        prefs.textAlign !== 'left' ||
+        prefs.readingWidth !== 'normal' ||
+        prefs.linkDescriptions;
+
+      fab.classList.toggle('has-active-a11y', hasCustom);
+      syncers.forEach((fn) => fn());
+      safeWriteJSON(STORAGE_KEYS.a11y, prefs);
+      if (announcement) {
+        announce(announcement);
+      }
+    }
+
+    function openA11yModal(trigger) {
+      a11yTrigger = trigger || document.activeElement;
+      modal.hidden = false;
+      document.body.classList.add('modal-open');
+      refreshIcons();
+      const closeBtn = document.getElementById('a11yCloseModalBtn');
+      if (closeBtn) closeBtn.focus();
+    }
+
+    closeA11yCenterModal = function () {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      document.body.classList.remove('modal-open');
+      if (a11yTrigger && typeof a11yTrigger.focus === 'function') {
+        a11yTrigger.focus();
+        a11yTrigger = null;
+      }
+    };
+
+    fab.addEventListener('click', () => openA11yModal(fab));
+    if (el.a11yToggleBtn) {
+      el.a11yToggleBtn.addEventListener('click', () => openA11yModal(el.a11yToggleBtn));
+    }
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeA11yCenterModal();
+    });
+
+    const closeBtn = document.getElementById('a11yCloseModalBtn');
+    if (closeBtn) closeBtn.addEventListener('click', closeA11yCenterModal);
+
+    const resetBtn = document.getElementById('a11yResetAllBtn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        prefs = { ...PRESET_MAP.standard };
+        applyAll('All accessibility settings reset to default.');
+        showToast('Accessibility settings reset.', 'info');
+      });
+    }
+
+    const skipBtn = document.getElementById('a11ySkipMainBtn');
+    if (skipBtn) {
+      skipBtn.addEventListener('click', () => {
+        closeA11yCenterModal();
+        const mainEl = document.getElementById('mainContent') || document.querySelector('main');
+        if (mainEl) {
+          mainEl.focus({ preventScroll: false });
+          mainEl.scrollIntoView({ behavior: prefs.reducedMotion ? 'auto' : 'smooth' });
         }
       });
     }
-    if (el.a11yFontSizeSelect) {
-      el.a11yFontSizeSelect.addEventListener('change', (e) => {
-        saved.fontSize = e.target.value;
-        applyA11y(saved);
+
+    const kbdToggle = document.getElementById('a11yKbdHelpToggle');
+    if (kbdToggle) {
+      kbdToggle.addEventListener('click', () => {
+        const nextOpen = kbdBox.hidden;
+        kbdBox.hidden = !nextOpen;
+        kbdToggle.setAttribute('aria-expanded', String(nextOpen));
       });
     }
-    if (el.a11yContrastToggle) {
-      el.a11yContrastToggle.addEventListener('change', (e) => {
-        saved.contrast = e.target.checked;
-        applyA11y(saved);
-      });
-    }
-    if (el.a11yMotionToggle) {
-      el.a11yMotionToggle.addEventListener('change', (e) => {
-        saved.reducedMotion = e.target.checked;
-        applyA11y(saved);
-      });
-    }
+
+    // Reading Ruler follows pointer and keyboard focus
+    window.addEventListener('mousemove', (e) => {
+      if (prefs.readingRuler && !ruler.hidden) {
+        const top = Math.max(0, Math.min(window.innerHeight - 36, e.clientY - 18));
+        ruler.style.top = `${top}px`;
+      }
+    }, { passive: true });
+
+    document.addEventListener('focusin', (e) => {
+      if (prefs.readingRuler && !ruler.hidden && e.target && typeof e.target.getBoundingClientRect === 'function') {
+        const rect = e.target.getBoundingClientRect();
+        if (rect.height > 0 && rect.top >= 0 && rect.top <= window.innerHeight) {
+          ruler.style.top = `${Math.max(0, Math.min(window.innerHeight - 36, rect.top - 4))}px`;
+        }
+      }
+    });
+
+    applyAll('');
+    refreshIcons();
   }
 
   function bindSharedEvents() {
@@ -3355,6 +3935,10 @@
     // Escape & Tab Focus Trap for Share & Developer Profile Modals globally on all pages
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Tab') {
+        if (el.a11yCenterModal && !el.a11yCenterModal.hidden) {
+          trapModalFocus(el.a11yCenterModal, e);
+          return;
+        }
         if (el.confirmModal && !el.confirmModal.hidden) {
           trapModalFocus(el.confirmModal, e);
           return;
@@ -3369,9 +3953,8 @@
         }
       }
       if (e.key !== 'Escape') return;
-      if (el.a11yMenu && !el.a11yMenu.hidden) {
-        el.a11yMenu.hidden = true;
-        if (el.a11yToggleBtn) el.a11yToggleBtn.setAttribute('aria-expanded', 'false');
+      if (el.a11yCenterModal && !el.a11yCenterModal.hidden) {
+        closeA11yCenterModal();
         return;
       }
       if (el.shareModal && !el.shareModal.hidden) {
@@ -4122,12 +4705,11 @@
     // Global Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (el.a11yMenu && !el.a11yMenu.hidden) {
-        el.a11yMenu.hidden = true;
-        if (el.a11yToggleBtn) el.a11yToggleBtn.setAttribute('aria-expanded', 'false');
-        return;
-      }
-      if (el.shareModal && !el.shareModal.hidden) {
+        if (el.a11yCenterModal && !el.a11yCenterModal.hidden) {
+          closeA11yCenterModal();
+          return;
+        }
+        if (el.shareModal && !el.shareModal.hidden) {
           closeShareModal();
           return;
         }

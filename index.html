@@ -160,7 +160,7 @@
     <script src="script.js" defer></script>
   </head>
   <body>
-    <a href="#/text-to-speech" class="skip-link">Skip to Text to Speech converter</a>
+    <a href="#mainContent" class="skip-link">Skip to main content</a>
 
     <!-- Top Navigation Bar (3-zone layout) -->
     <header class="site-header" id="top">
@@ -204,39 +204,18 @@
             <i data-lucide="download" aria-hidden="true"></i>
             <span>Install App</span>
           </button>
-          <div class="a11y-menu-wrap">
-            <button
-              type="button"
-              id="a11yToggleBtn"
-              class="btn btn-ghost btn-icon-label"
-              aria-label="Accessibility settings"
-              aria-expanded="false"
-              aria-controls="a11yMenu"
-              title="Accessibility tools (Font size, High contrast, Reduced motion)"
-            >
-              <i data-lucide="accessibility" aria-hidden="true"></i>
-              <span class="a11y-btn-label">A11y</span>
-            </button>
-            <div id="a11yMenu" class="a11y-popover" role="region" aria-label="Accessibility preferences" hidden>
-              <div class="a11y-popover-title">Accessibility Tools</div>
-              <div class="a11y-control-row">
-                <label for="a11yFontSizeSelect" class="field-label">Text Size</label>
-                <select id="a11yFontSizeSelect" class="select-input select-xs">
-                  <option value="default">Default (100%)</option>
-                  <option value="large">Large (112%)</option>
-                  <option value="xlarge">Extra Large (125%)</option>
-                </select>
-              </div>
-              <label class="a11y-check-row">
-                <input type="checkbox" id="a11yContrastToggle" />
-                <span>High Contrast Mode</span>
-              </label>
-              <label class="a11y-check-row">
-                <input type="checkbox" id="a11yMotionToggle" />
-                <span>Reduce Motion</span>
-              </label>
-            </div>
-          </div>
+          <button
+            type="button"
+            id="a11yToggleBtn"
+            class="btn btn-ghost btn-icon-label"
+            aria-label="Open Accessibility Center"
+            aria-haspopup="dialog"
+            aria-controls="a11yCenterModal"
+            title="Accessibility Settings"
+          >
+            <i data-lucide="accessibility" aria-hidden="true"></i>
+            <span class="a11y-btn-label">A11y</span>
+          </button>
           <button
             type="button"
             id="themeToggleBtn"
@@ -272,7 +251,7 @@
       </nav>
     </header>
 
-    <main>
+    <main id="mainContent" tabindex="-1">
       <!-- Global Browser Compatibility Alert Banner (shown only when needed) -->
       <div class="container">
         <div id="globalAlertBanner" class="alert-banner" role="alert" hidden>
