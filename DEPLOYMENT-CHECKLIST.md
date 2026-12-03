@@ -11,7 +11,7 @@
 - [x] All CSS, JS, icon, and image paths are relative and resolve without 404s.
 - [x] All 7 public pages in `pages/` (`about.html`, `privacy-policy.html`, `terms-of-service.html`, `disclaimer.html`, `acceptable-use.html`, `accessibility.html`, `contact.html`) are present and linked.
 - [x] No backend, database, or mandatory `npm` build step is required.
-- [x] Netlify-specific files (`netlify.toml`, `_headers`, `_redirects`) and unused Vite/React template files removed.
+- [x] Legacy hosting config files and unused Vite/React template files removed.
 - [x] `.surgeignore` excludes `.git`, `.gitignore`, `.surge`, `README.md`, `AUDIT-REPORT.md`, `BUG-FIX-REPORT.md`, `TEST-RESULTS.md`, `DEPLOYMENT-CHECKLIST.md`, `walkthrough.md`, and `LICENSE`.
 - [x] No unnecessary `200.html` SPA fallback added (multipage static site).
 - [x] `robots.txt`, `sitemap.xml`, `index.html`, `pages/*.html`, and `script.js` updated to `https://voicecraftx.surge.sh/`.

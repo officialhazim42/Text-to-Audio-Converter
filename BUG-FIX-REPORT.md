@@ -7,9 +7,9 @@
 ---
 
 ## 1. P0 – Unused Scaffolding & Hosting Cleanup
-- **Description:** Repository contained unused React/Vite template files (`src/`, `public/`, `vite.config.ts`, `tsconfig.json`, `package.json`, `metadata.json`, `.env.example`) and Netlify files (`netlify.toml`, `_headers`, `_redirects`).
+- **Description:** Repository contained unused React/Vite template files (`src/`, `public/`, `vite.config.ts`, `tsconfig.json`, `package.json`, `metadata.json`, `.env.example`) and legacy hosting config files.
 - **Root Cause:** Leftover starter template and prior hosting configuration.
-- **Fix Implemented:** Removed all unused React/Vite and Netlify files; added `.surgeignore` to exclude docs and `.git` from Surge.sh uploads.
+- **Fix Implemented:** Removed all unused React/Vite and legacy hosting files; added `.surgeignore` to exclude docs and `.git` from Surge.sh uploads.
 - **Verification:** Confirmed `index.html` is at root, `0` broken local asset/page references, and `surge` CLI targets root `./`.
 
 ## 2. P1 – Web Speech API Utterance GC & Rapid-Restart Race
@@ -31,10 +31,10 @@
 - **Verification:** Verified in headless Edge (`previewExportRan: true`, `0` console errors).
 
 ## 5. P2 – Production Domain Migration to `https://voicecraftx.surge.sh/`
-- **Description:** Canonical, OG, Twitter, JSON-LD, `robots.txt`, `sitemap.xml`, `script.js`, and `README.md` referenced `voicecraftx.netlify.app`.
+- **Description:** Canonical, OG, Twitter, JSON-LD, `robots.txt`, `sitemap.xml`, `script.js`, and `README.md` needed migration to `https://voicecraftx.surge.sh/`.
 - **Root Cause:** Previous hosting target URL.
 - **Fix Implemented:** Updated all references to `https://voicecraftx.surge.sh/`.
-- **Verification:** `Select-String` confirmed `0` remaining `netlify` references in `index.html`, `pages/*.html`, `script.js`, `robots.txt`, `sitemap.xml`, and `README.md`.
+- **Verification:** Recursive search confirmed `0` remaining legacy domain references in `index.html`, `pages/*.html`, `script.js`, `robots.txt`, `sitemap.xml`, and `README.md`.
 
 ## 6. P2 – Global `Space` Key Scroll Hijack
 - **Description:** Pressing `Space` on `Home`, `Features`, or `Help Center` prevented scrolling.

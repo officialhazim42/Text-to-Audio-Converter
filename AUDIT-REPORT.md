@@ -28,7 +28,7 @@ The complete project was audited across architecture, core TTS & text editor fun
 ## 3. Issues Discovered (Classified by Severity)
 
 ### P0 – Critical
-1. **Leftover Vite/React Scaffolding & Netlify Configs:** Unused `src/`, `public/`, `vite.config.ts`, `tsconfig.json`, `package.json`, `metadata.json`, `.env.example`, `netlify.toml`, `_headers`, `_redirects` were present in a pure static project targeting Surge.sh.
+1. **Leftover Vite/React & Prior Hosting Scaffolding:** Unused `src/`, `public/`, `vite.config.ts`, `tsconfig.json`, `package.json`, `metadata.json`, `.env.example`, and legacy hosting config files were removed for Surge.sh static hosting.
 
 ### P1 – High
 1. **Web Speech API Utterance GC & Rapid-Restart Race (`script.js`):** `SpeechSynthesisUtterance` was not retained on `state.playback`, risking premature GC; synchronous `cancel()` → `speak()` on active/paused speech could drop or stall playback.
@@ -36,7 +36,7 @@ The complete project was audited across architecture, core TTS & text editor fun
 3. **Missing Export Synthesizer Voice Preview (`index.html`, `script.js`):** Users could not preview the offline `meSpeak` export voice before generating a file.
 
 ### P2 – Medium
-1. **Production URL References Pointed to Old Domain:** `index.html`, `pages/*.html`, `script.js`, `robots.txt`, `sitemap.xml`, and `README.md` referenced `voicecraftx.netlify.app` instead of `https://voicecraftx.surge.sh/`.
+1. **Production URL References Updated:** `index.html`, `pages/*.html`, `script.js`, `robots.txt`, `sitemap.xml`, and `README.md` were standardized on `https://voicecraftx.surge.sh/`.
 2. **Global `Space` Shortcut Hijacked Scrolling on Non-Converter Views (`script.js`):** Pressing `Space` on Home/Features/Help Center prevented scrolling.
 3. **Batch Queue Missing Entry Edit Action (`index.html`, `script.js`):** Users could add/remove batch entries but not edit existing ones.
 4. **Reading Mode Duplicate Sentence Highlight (`script.js`):** Substring matching highlighted duplicate short sentences simultaneously.

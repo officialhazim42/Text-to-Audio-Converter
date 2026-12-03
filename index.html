@@ -91,6 +91,55 @@
         }
       }
     </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "VoiceCraftX",
+        "url": "https://voicecraftx.surge.sh/",
+        "description": "Free online browser-based Text-to-Speech studio and client-side audio converter."
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is VoiceCraftX?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "VoiceCraftX is a free, privacy-conscious online Text-to-Speech studio that runs directly in your browser using the Web Speech API for live playback and client-side meSpeak/lamejs encoders for downloadable WAV, MP3, and WebM audio."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is VoiceCraftX free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. VoiceCraftX is completely free to use with no subscriptions, no paywalls, and no account required."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my text uploaded?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "VoiceCraftX has no backend server and never uploads your text. Local OS voices and offline audio exports stay on your device; if you select a browser-vendor cloud/network voice, your browser sends speech text to that vendor's speech service."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I download MP3 files?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. VoiceCraftX synthesizes downloadable WAV, MP3 (via lamejs), and WebM (via MediaRecorder where supported) files directly in your browser."
+            }
+          }
+        ]
+      }
+    </script>
 
     <!-- Typography: Plus Jakarta Sans (Display), DM Sans (Body), JetBrains Mono (Tabular Metrics) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -141,6 +190,7 @@
           <a href="#/batch-queue" class="nav-link" data-route="batch-queue">Batch Queue</a>
           <a href="#/features" class="nav-link" data-route="features">Features</a>
           <a href="#/help-center" class="nav-link" data-route="help-center">Help / Guide</a>
+          <a href="pages/about.html" class="nav-link">About</a>
         </nav>
 
         <div class="header-actions">
@@ -154,6 +204,39 @@
             <i data-lucide="download" aria-hidden="true"></i>
             <span>Install App</span>
           </button>
+          <div class="a11y-menu-wrap">
+            <button
+              type="button"
+              id="a11yToggleBtn"
+              class="btn btn-ghost btn-icon-label"
+              aria-label="Accessibility settings"
+              aria-expanded="false"
+              aria-controls="a11yMenu"
+              title="Accessibility tools (Font size, High contrast, Reduced motion)"
+            >
+              <i data-lucide="accessibility" aria-hidden="true"></i>
+              <span class="a11y-btn-label">A11y</span>
+            </button>
+            <div id="a11yMenu" class="a11y-popover" role="region" aria-label="Accessibility preferences" hidden>
+              <div class="a11y-popover-title">Accessibility Tools</div>
+              <div class="a11y-control-row">
+                <label for="a11yFontSizeSelect" class="field-label">Text Size</label>
+                <select id="a11yFontSizeSelect" class="select-input select-xs">
+                  <option value="default">Default (100%)</option>
+                  <option value="large">Large (112%)</option>
+                  <option value="xlarge">Extra Large (125%)</option>
+                </select>
+              </div>
+              <label class="a11y-check-row">
+                <input type="checkbox" id="a11yContrastToggle" />
+                <span>High Contrast Mode</span>
+              </label>
+              <label class="a11y-check-row">
+                <input type="checkbox" id="a11yMotionToggle" />
+                <span>Reduce Motion</span>
+              </label>
+            </div>
+          </div>
           <button
             type="button"
             id="themeToggleBtn"
@@ -185,6 +268,7 @@
         <a href="#/batch-queue" class="mobile-nav-link" data-route="batch-queue">Batch Queue</a>
         <a href="#/features" class="mobile-nav-link" data-route="features">Features</a>
         <a href="#/help-center" class="mobile-nav-link" data-route="help-center">Help / Guide</a>
+        <a href="pages/about.html" class="mobile-nav-link">About VoiceCraftX</a>
       </nav>
     </header>
 
@@ -206,19 +290,22 @@
           <div class="hero-grid">
             <div class="hero-content">
               <p class="hero-kicker">Free Online Text-to-Speech Studio · Zero Accounts</p>
-              <h1 class="hero-title">Give Your Text a Voice.</h1>
+              <h1 class="hero-title">Turn Your Words Into Natural Speech.</h1>
               <p class="hero-subtitle">
-                VoiceCraftX is a modern text-to-speech platform that transforms written text into
-                speech using available browser-based speech technologies. Customize speed, pitch,
-                and volume in real time, follow live word highlighting, and export local WAV, MP3,
-                or WebM files.
+                Convert text into speech, explore available voices, and create audio using a simple,
+                powerful and privacy-conscious workspace. Customize speed and pitch, follow live
+                word highlighting, and export WAV, MP3, or WebM directly in your browser.
               </p>
               <div class="hero-actions">
                 <a href="#/text-to-speech" id="heroStartBtn" class="btn btn-primary">
                   <i data-lucide="play" aria-hidden="true"></i>
-                  <span>Open Converter</span>
+                  <span>Start Converting</span>
                 </a>
-                <button type="button" id="heroSampleBtn" class="btn btn-secondary">
+                <a href="#/features" class="btn btn-secondary">
+                  <i data-lucide="sparkles" aria-hidden="true"></i>
+                  <span>Explore Features</span>
+                </a>
+                <button type="button" id="heroSampleBtn" class="btn btn-outline">
                   <i data-lucide="file-text" aria-hidden="true"></i>
                   <span>Load Sample Script</span>
                 </button>
@@ -310,6 +397,63 @@
               </a>
             </div>
           </div>
+
+          <!-- How It Works Section -->
+          <div class="home-pages-section" id="how-it-works" aria-label="How VoiceCraftX works">
+            <div class="home-pages-head">
+              <h2 class="home-pages-title">How It Works</h2>
+              <p class="home-pages-subtitle">From written script to natural playback and downloadable audio in five clear steps.</p>
+            </div>
+            <ol class="how-it-works-grid">
+              <li class="how-step-card">
+                <span class="how-step-num" aria-hidden="true">01</span>
+                <h3>Enter or Import Text</h3>
+                <p>Type, paste, or drag-and-drop a <code>.txt</code> file. Clean spaces and formatting with the Writing Assistant.</p>
+              </li>
+              <li class="how-step-card">
+                <span class="how-step-num" aria-hidden="true">02</span>
+                <h3>Select an Available Voice</h3>
+                <p>Filter real browser and OS voices by language, search by name, or star your favorites.</p>
+              </li>
+              <li class="how-step-card">
+                <span class="how-step-num" aria-hidden="true">03</span>
+                <h3>Customize Speech Settings</h3>
+                <p>Apply a preset like <em>Natural Reading</em> or <em>Storytelling</em>, or fine-tune speed, pitch, and volume.</p>
+              </li>
+              <li class="how-step-card">
+                <span class="how-step-num" aria-hidden="true">04</span>
+                <h3>Preview the Speech</h3>
+                <p>Listen with automatic long-text chunking, Reading Mode, and live word-by-word highlighting.</p>
+              </li>
+              <li class="how-step-card">
+                <span class="how-step-num" aria-hidden="true">05</span>
+                <h3>Generate &amp; Download</h3>
+                <p>Audition the offline synthesizer and export playable WAV, MP3, or WebM files stored in your Audio Library.</p>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Home Quick FAQ Preview -->
+          <div class="home-pages-section" id="home-faq" aria-label="Frequently Asked Questions">
+            <div class="home-pages-head">
+              <h2 class="home-pages-title">Common Questions</h2>
+              <p class="home-pages-subtitle">Honest answers about voices, offline exports, and privacy. <a href="#/troubleshooting-faq">View all 12 FAQs</a></p>
+            </div>
+            <div class="faq-list">
+              <details class="faq-item">
+                <summary>What is VoiceCraftX and is it free?</summary>
+                <p>VoiceCraftX is a free online Text-to-Speech studio with no accounts, no subscriptions, and no usage limits. Live playback uses your browser's Web Speech API, while downloadable files are synthesized locally via meSpeak and lamejs.</p>
+              </details>
+              <details class="faq-item">
+                <summary>Is my text uploaded to any server?</summary>
+                <p>VoiceCraftX has no backend server. Your scripts, document library, and offline audio exports stay on your device. Note that if you choose a browser-vendor cloud/network voice (labeled <em>Network</em> in Voice Library), your browser sends spoken text to that vendor's speech service.</p>
+              </details>
+              <details class="faq-item">
+                <summary>Why does my downloaded audio sound different from live playback?</summary>
+                <p>Browsers intentionally prevent JavaScript from recording <code>window.speechSynthesis</code> audio directly. To deliver real WAV, MP3, and WebM downloads without servers, VoiceCraftX uses the client-side meSpeak synthesizer—which you can preview beforehand using <em>Preview Export Voice</em>.</p>
+              </details>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -394,6 +538,10 @@
                       <i data-lucide="file-plus-2" aria-hidden="true"></i>
                       <span>New</span>
                     </button>
+                    <button type="button" id="duplicateDocBtn" class="btn btn-ghost btn-xs" title="Duplicate active script">
+                      <i data-lucide="copy-plus" aria-hidden="true"></i>
+                      <span>Duplicate</span>
+                    </button>
                     <button type="button" id="renameDocBtn" class="btn btn-ghost btn-xs" title="Rename active script">
                       <i data-lucide="pencil" aria-hidden="true"></i>
                       <span>Rename</span>
@@ -407,6 +555,25 @@
                       <span>Delete</span>
                     </button>
                   </div>
+                </div>
+
+                <!-- Document Library Search & Sort Bar -->
+                <div class="doc-library-filter-bar">
+                  <div class="doc-search-wrap">
+                    <i data-lucide="search" aria-hidden="true"></i>
+                    <label for="docSearchInput" class="sr-only">Search saved documents</label>
+                    <input
+                      type="search"
+                      id="docSearchInput"
+                      class="text-input text-input-xs"
+                      placeholder="Filter saved scripts..."
+                    />
+                  </div>
+                  <label for="docSortSelect" class="sr-only">Sort saved documents</label>
+                  <select id="docSortSelect" class="select-input select-xs doc-sort-select" aria-label="Sort saved documents">
+                    <option value="recent">Sort: Most Recent</option>
+                    <option value="title">Sort: Title (A–Z)</option>
+                  </select>
                 </div>
 
                 <!-- Inline Rename Script Bar -->
@@ -565,6 +732,48 @@
                     <option value="upper">UPPERCASE</option>
                     <option value="lower">lowercase</option>
                   </select>
+                  <button
+                    type="button"
+                    id="toggleWritingAssistantBtn"
+                    class="cleanup-tool-btn cleanup-tool-accent"
+                    aria-expanded="false"
+                    aria-controls="writingAssistantBar"
+                    title="Open client-side Writing Assistant & Speech Preparation tools"
+                  >
+                    Writing &amp; Speech Prep
+                  </button>
+                </div>
+
+                <!-- Client-Side Writing Assistant & Speech Preparation Panel -->
+                <div class="writing-assistant-bar" id="writingAssistantBar" hidden>
+                  <div class="wa-header">
+                    <span class="wa-title">Client-Side Writing Assistant &amp; Speech Prep</span>
+                    <span class="wa-note">Runs 100% locally in your browser (rule-based cleanup, no external AI API)</span>
+                  </div>
+                  <div class="wa-actions">
+                    <button type="button" id="waPrepareSpeechBtn" class="btn btn-outline btn-xs">
+                      Prepare for Natural Speech
+                    </button>
+                    <button type="button" id="waInsertPauseBtn" class="btn btn-ghost btn-xs" title="Insert a short spoken pause (...) at cursor">
+                      + Insert Pause
+                    </button>
+                    <button type="button" id="waPronunciationBtn" class="btn btn-ghost btn-xs" title="Expand common abbreviations (Dr., Mr., e.g., etc.) for clearer speech">
+                      Expand Abbreviations
+                    </button>
+                    <button type="button" id="waPreviewChunksBtn" class="btn btn-ghost btn-xs">
+                      Preview Speech Chunks
+                    </button>
+                  </div>
+                  <div id="waPreviewBox" class="wa-preview-box" hidden>
+                    <div class="wa-preview-head">
+                      <strong id="waPreviewTitle">Clean-Text Preview</strong>
+                      <div class="wa-preview-btns">
+                        <button type="button" id="waApplyPreviewBtn" class="btn btn-primary btn-xs">Apply to Editor</button>
+                        <button type="button" id="waDismissPreviewBtn" class="btn btn-ghost btn-xs">Dismiss</button>
+                      </div>
+                    </div>
+                    <pre id="waPreviewText" class="wa-preview-text"></pre>
+                  </div>
                 </div>
 
                 <!-- Inline Find & Replace Panel -->
@@ -722,11 +931,35 @@
                     </p>
                   </div>
                   <div class="reading-controls">
+                    <button type="button" id="readingPlayBtn" class="btn btn-primary btn-xs" title="Start reading from beginning">
+                      <i data-lucide="play" aria-hidden="true"></i>
+                      <span>Play</span>
+                    </button>
+                    <button type="button" id="readingPauseBtn" class="btn btn-outline btn-xs" title="Pause or resume" disabled>
+                      <span>Pause</span>
+                    </button>
+                    <button type="button" id="readingStopBtn" class="btn btn-ghost btn-xs" title="Stop" disabled>
+                      <span>Stop</span>
+                    </button>
                     <label for="sectionSizeSelect" class="sr-only">Section grouping</label>
                     <select id="sectionSizeSelect" class="select-input select-xs" aria-label="Section grouping">
                       <option value="sentence">By Sentence</option>
                       <option value="paragraph">By Paragraph</option>
                     </select>
+                    <label for="readingFontSizeSelect" class="sr-only">Reading font size</label>
+                    <select id="readingFontSizeSelect" class="select-input select-xs" aria-label="Reading font size">
+                      <option value="normal">Text: Normal</option>
+                      <option value="large">Text: Large</option>
+                      <option value="xlarge">Text: XL</option>
+                    </select>
+                    <label for="readingLineSpaceSelect" class="sr-only">Reading line spacing</label>
+                    <select id="readingLineSpaceSelect" class="select-input select-xs" aria-label="Reading line spacing">
+                      <option value="normal">Spacing: Standard</option>
+                      <option value="relaxed">Spacing: Relaxed</option>
+                    </select>
+                    <button type="button" id="readingDarkToggleBtn" class="btn btn-outline btn-xs" aria-pressed="false" title="Toggle dark reading surface">
+                      Dark Reader
+                    </button>
                     <button type="button" id="closeReadingModeBtn" class="btn btn-ghost btn-xs">
                       Close
                     </button>
@@ -859,6 +1092,21 @@
                 </div>
 
                 <div class="form-stack">
+                  <div class="form-field">
+                    <label for="ttsPresetSelect" class="field-label">Speech Preset</label>
+                    <select id="ttsPresetSelect" class="select-input">
+                      <option value="">Custom Settings</option>
+                      <option value="natural">Natural Reading (1.0x · Pitch 1.00)</option>
+                      <option value="narration">Professional Narration (0.95x · Pitch 0.95)</option>
+                      <option value="educational">Educational Reading (0.90x · Pitch 1.02)</option>
+                      <option value="storytelling">Storytelling (0.92x · Pitch 1.05)</option>
+                      <option value="fast">Fast Reading (1.35x · Pitch 1.00)</option>
+                      <option value="slow">Slow Reading (0.75x · Pitch 0.98)</option>
+                      <option value="presentation">Presentation (1.05x · Pitch 1.04)</option>
+                      <option value="accessibility">Accessibility Reading (0.80x · Pitch 1.00)</option>
+                    </select>
+                  </div>
+
                   <div class="form-field">
                     <label for="quickLangSelect" class="field-label">Language Filter</label>
                     <select id="quickLangSelect" class="select-input">
@@ -1039,10 +1287,10 @@
                 </div>
               </div>
 
-              <!-- History & Saved Configurations Panel -->
+              <!-- History, Saved Configurations & Audio Library Panel -->
               <div class="panel history-panel">
                 <div class="panel-header">
-                  <div class="segmented-tabs" role="tablist" aria-label="History and saved presets">
+                  <div class="segmented-tabs" role="tablist" aria-label="History, saved presets, and audio library">
                     <button
                       type="button"
                       role="tab"
@@ -1061,7 +1309,17 @@
                       aria-selected="false"
                       aria-controls="presetsTabPanel"
                     >
-                      Saved Configs
+                      Configs
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      id="tabAudioLibraryBtn"
+                      class="seg-tab"
+                      aria-selected="false"
+                      aria-controls="audioLibraryTabPanel"
+                    >
+                      Audio Library
                     </button>
                   </div>
                   <button type="button" id="clearHistoryBtn" class="btn btn-ghost btn-xs btn-danger-text">
@@ -1080,6 +1338,13 @@
                   <ul id="presetsList" class="compact-list"></ul>
                   <div id="presetsEmptyState" class="empty-state">
                     <p>No saved voice configurations yet. Save your favorite speed, pitch, and voice setup above.</p>
+                  </div>
+                </div>
+
+                <div id="audioLibraryTabPanel" role="tabpanel" aria-labelledby="tabAudioLibraryBtn" hidden>
+                  <ul id="audioLibraryList" class="compact-list"></ul>
+                  <div id="audioLibraryEmptyState" class="empty-state">
+                    <p>No exported audio files saved yet. Generated WAV, MP3, and WebM files appear here for replay and download.</p>
                   </div>
                 </div>
               </div>
@@ -1163,6 +1428,15 @@
               <span class="library-note">
                 Gender is shown only when reliably indicated by voice metadata.
               </span>
+            </div>
+
+            <!-- Voice Comparison Panel -->
+            <div id="voiceComparePanel" class="voice-compare-panel" hidden>
+              <div class="panel-header">
+                <h3 class="panel-title">Side-by-Side Voice Comparison</h3>
+                <button type="button" id="clearVoiceCompareBtn" class="btn btn-ghost btn-xs">Clear Comparison</button>
+              </div>
+              <div id="voiceCompareGrid" class="voice-compare-grid"></div>
             </div>
 
             <!-- Voice Grid / List -->
@@ -1818,47 +2092,52 @@
               <h3 class="panel-title">Frequently Asked Questions</h3>
               <div class="faq-list">
                 <details class="faq-item" open>
-                  <summary>Why is a language or voice missing from the list?</summary>
-                  <p>
-                    VoiceCraftX only displays real voices exposed by your browser and OS. On
-                    Windows, macOS, Linux, Android, or iOS, install extra language voices in your
-                    system's Accessibility / Speech settings and click <em>Refresh Voices</em> in
-                    the <a href="#/voice-library">Voice Library</a>.
-                  </p>
+                  <summary>1. What is VoiceCraftX?</summary>
+                  <p>VoiceCraftX is a free, browser-based Text-to-Speech studio and client-side audio converter designed for writers, students, creators, and accessibility users.</p>
                 </details>
                 <details class="faq-item" open>
-                  <summary>Why does Export use a different voice engine than Play?</summary>
-                  <p>
-                    Browser Web Speech API sends audio directly to your speakers and blocks raw PCM
-                    capture for privacy/OS reasons. To produce genuine downloadable WAV, MP3, and WebM
-                    files offline without servers, VoiceCraftX uses the client-side meSpeak
-                    synthesizer and Web Audio encoders.
-                  </p>
+                  <summary>2. Is VoiceCraftX free?</summary>
+                  <p>Yes. VoiceCraftX is 100% free with no paid plans, subscriptions, or word-count paywalls.</p>
                 </details>
                 <details class="faq-item">
-                  <summary>Why might WebM export be unavailable in Safari?</summary>
-                  <p>
-                    WebM relies on <code>MediaRecorder</code> with Opus/WebM support. Safari and some
-                    iOS browsers prefer MP4/AAC over WebM; in those browsers, choose WAV or MP3
-                    instead.
-                  </p>
+                  <summary>3. Do I need to create an account?</summary>
+                  <p>No. Every feature—including the editor, Document Library, Voice Library, Batch Queue, and audio exports—works immediately without registration or sign-in.</p>
                 </details>
                 <details class="faq-item">
-                  <summary>How is my text data handled?</summary>
-                  <p>
-                    All editing, speech playback, and audio encoding execute locally inside your
-                    browser. Nothing is uploaded to any server. Review our
-                    <a href="#/privacy-policy">Privacy Policy</a> for complete details.
-                  </p>
+                  <summary>4. How do I convert text into speech?</summary>
+                  <p>Open the <a href="#/text-to-speech">Text to Speech</a> studio, type or import a <code>.txt</code> file, select a voice and speed/pitch preset, and click <em>Convert to Speech</em>.</p>
                 </details>
                 <details class="faq-item">
-                  <summary>What should I do if playback pauses or stops on very long text?</summary>
-                  <p>
-                    VoiceCraftX automatically splits long text at sentence boundaries into
-                    safe chunks. If a browser speech engine stalls on a specific network voice, click
-                    <em>Stop</em>, switch to a <em>Local</em> OS voice in the Voice Library, and
-                    press <em>Play</em> again.
-                  </p>
+                  <summary>5. Which voices are available?</summary>
+                  <p>VoiceCraftX displays every real voice exposed by your browser and operating system via <code>window.speechSynthesis</code>. Never synthetic or fake entries.</p>
+                </details>
+                <details class="faq-item">
+                  <summary>6. Can I download MP3 files?</summary>
+                  <p>Yes. VoiceCraftX encodes genuine downloadable WAV, MP3 (via client-side <code>lamejs</code>), and WebM (via <code>MediaRecorder</code> where supported) files directly in your browser.</p>
+                </details>
+                <details class="faq-item">
+                  <summary>7. Can I use VoiceCraftX offline?</summary>
+                  <p>Once cached by the Service Worker, the app shell and local OS voices work offline. Browser-vendor cloud/network voices and first-time CDN codec loads require an internet connection.</p>
+                </details>
+                <details class="faq-item">
+                  <summary>8. Is my text uploaded?</summary>
+                  <p>VoiceCraftX has no backend server and never uploads your text. Local OS voices and offline exports run on your device; if you select a browser-vendor <em>Network</em> voice, your browser sends spoken text to that vendor's speech service.</p>
+                </details>
+                <details class="faq-item">
+                  <summary>9. Which browsers are supported?</summary>
+                  <p>Modern versions of Google Chrome, Microsoft Edge, Mozilla Firefox, and Apple Safari on desktop and mobile.</p>
+                </details>
+                <details class="faq-item">
+                  <summary>10. Why does my downloaded audio sound different from live playback?</summary>
+                  <p>Browsers prohibit JavaScript from capturing raw audio from <code>window.speechSynthesis</code>. To create real downloadable files offline without servers, VoiceCraftX uses the client-side meSpeak synthesizer—which you can audition via <em>Preview Export Voice</em>.</p>
+                </details>
+                <details class="faq-item">
+                  <summary>11. Why is a voice unavailable?</summary>
+                  <p>Voice availability depends on your OS and browser language packs. Install additional voices in your system's Speech/Accessibility settings and click <em>Refresh Voices</em> in the <a href="#/voice-library">Voice Library</a>.</p>
+                </details>
+                <details class="faq-item">
+                  <summary>12. How can I fix audio export errors?</summary>
+                  <p>Ensure you are online the first time you load an export voice language, keep scripts under 50,000 characters, or switch from WebM to WAV/MP3 if your browser (such as Safari) does not support WebM Opus recording.</p>
                 </details>
               </div>
             </div>
@@ -1910,8 +2189,10 @@
               <li><a href="#/voice-library" data-route="voice-library">Voice Library</a></li>
               <li><a href="#/batch-queue" data-route="batch-queue">Batch Queue</a></li>
               <li><a href="#/features" data-route="features">Features</a></li>
+              <li><a href="#/home" data-route="home">How It Works</a></li>
               <li><a href="#/help-center" data-route="help-center">Help Center</a></li>
               <li><a href="pages/about.html">About VoiceCraftX</a></li>
+              <li><button type="button" class="footer-link-btn" data-open-dev-profile>About Developer</button></li>
             </ul>
           </nav>
 
