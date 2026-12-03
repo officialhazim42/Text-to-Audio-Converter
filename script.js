@@ -326,6 +326,16 @@
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   }
 
+  function announceStatus(message) {
+    if (!message) return;
+    const region = document.getElementById('a11yLiveRegion');
+    if (!region) return;
+    region.textContent = '';
+    setTimeout(() => {
+      region.textContent = message;
+    }, 30);
+  }
+
   function showToast(message, type = 'info') {
     if (!el.toastContainer) return;
 
@@ -1193,6 +1203,7 @@
     state.voicesLoaded = true;
     el.kpiSpeechStatus.textContent = 'Web Speech API Ready';
     el.kpiVoiceCount.textContent = `${state.voices.length} ${state.voices.length === 1 ? 'voice' : 'voices'}`;
+    announceStatus(`${state.voices.length} browser speech ${state.voices.length === 1 ? 'voice' : 'voices'} loaded.`);
 
     if (state.voices.length === 0) {
       showGlobalAlert(
@@ -1764,6 +1775,7 @@
     }
 
     setPlayerStatus('speaking', 'Speaking');
+    announceStatus('Speech playback started.');
     startPlaybackTimer();
     updatePlaybackProgressUI();
 
@@ -1860,6 +1872,7 @@
         state.playback.accumulatedMs += Date.now() - state.playback.startTimeMs;
         clearPlaybackTimer();
         setPlayerStatus('paused', 'Paused');
+        announceStatus('Speech playback paused.');
       } catch (err) {
         showToast('Pause is not supported by this voice engine.', 'warning');
       }
@@ -1868,6 +1881,7 @@
         window.speechSynthesis.resume();
         startPlaybackTimer();
         setPlayerStatus('speaking', 'Speaking');
+        announceStatus('Speech playback resumed.');
       } catch (err) {
         showToast('Could not resume playback.', 'warning');
       }
@@ -1893,6 +1907,7 @@
     state.playback.accumulatedMs = 0;
     renderActiveTranscript('');
     setPlayerStatus('idle', silent ? 'Ready' : 'Stopped');
+    if (!silent) announceStatus('Speech playback stopped.');
     updatePlaybackProgressUI();
     if (state.readingMode) renderReadingMode();
   }
@@ -2311,6 +2326,7 @@
 
     state.exportState.busy = true;
     state.exportState.cancelled = false;
+    announceStatus('Audio export started.');
     if (el.previewExportVoiceBtn) el.previewExportVoiceBtn.disabled = true;
     if (el.generateAudioBtn) el.generateAudioBtn.disabled = true;
 
@@ -2358,6 +2374,7 @@
 
     state.exportState.busy = true;
     state.exportState.cancelled = false;
+    announceStatus('Audio export started.');
     if (el.previewExportVoiceBtn) el.previewExportVoiceBtn.disabled = true;
     el.generateAudioBtn.disabled = true;
     el.exportProgressWrap.hidden = false;
@@ -2403,12 +2420,15 @@
         blob: result.blob,
       });
       showToast(`Generated playable ${result.ext.toUpperCase()} audio (${formatBytes(result.blob.size)}).`, 'success');
+      announceStatus(`Audio export completed: ${filename}.`);
     } catch (err) {
       const msg = err && err.message ? err.message : 'Audio generation failed.';
       if (msg !== 'Export cancelled.') {
         showToast(msg, 'error');
+        announceStatus(`Audio export failed: ${msg}`);
       } else {
         showToast('Audio export cancelled.', 'info');
+        announceStatus('Audio export cancelled.');
       }
     } finally {
       state.exportState.busy = false;
@@ -2600,6 +2620,7 @@
     const [moved] = state.batchItems.splice(index, 1);
     state.batchItems.splice(target, 0, moved);
     renderBatchTable();
+    announceStatus(`Moved ${moved.title} to position ${target + 1} of ${state.batchItems.length}.`);
   }
 
   function startEditBatchItem(item) {
@@ -3095,6 +3116,7 @@
      ------------------------------------------------------------------------ */
   function syncControlsFromSettings() {
     el.speedRange.value = String(state.settings.rate);
+    el.speedRange.setAttribute('aria-valuetext', `${state.settings.rate.toFixed(2)}x speed`);
     el.speedValue.textContent = `${state.settings.rate.toFixed(2)}x`;
 
     document.querySelectorAll('[data-speed-preset]').forEach((btn) => {
@@ -3103,12 +3125,15 @@
     });
 
     el.pitchRange.value = String(state.settings.pitch);
+    el.pitchRange.setAttribute('aria-valuetext', `Pitch ${state.settings.pitch.toFixed(2)}`);
     el.pitchValue.textContent = state.settings.pitch.toFixed(2);
 
     const volPct = Math.round((state.muted ? 0 : state.settings.volume) * 100);
     el.volumeRange.value = String(volPct);
+    el.volumeRange.setAttribute('aria-valuetext', `${volPct}% volume`);
     el.volumeValue.textContent = `${volPct}%`;
     el.playerVolumeRange.value = String(volPct);
+    el.playerVolumeRange.setAttribute('aria-valuetext', `${volPct}% volume`);
     el.playerVolumeValue.textContent = `${volPct}%`;
     if (el.muteToggleBtn) {
       el.muteToggleBtn.setAttribute('aria-pressed', String(state.muted || volPct === 0));
@@ -3931,6 +3956,25 @@
     }
 
     initShareModal();
+
+    // Arrow-key navigation for all ARIA tablists
+    document.querySelectorAll('[role="tablist"]').forEach((tablist) => {
+      tablist.addEventListener('keydown', (e) => {
+        const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+        const idx = tabs.indexOf(document.activeElement);
+        if (idx === -1) return;
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabs.length - 1;
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          tabs[nextIdx].focus();
+          tabs[nextIdx].click();
+        }
+      });
+    });
 
     // Escape & Tab Focus Trap for Share & Developer Profile Modals globally on all pages
     document.addEventListener('keydown', (e) => {
