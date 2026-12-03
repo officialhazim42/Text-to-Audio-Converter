@@ -2802,6 +2802,7 @@
         r.onsuccess = () => res(r.result || []);
         r.onerror = () => rej(r.error);
       });
+      db.close();
       state.audioLibrary = all.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       renderAudioLibraryList();
     } catch (err) {
@@ -2820,6 +2821,7 @@
         tx.oncomplete = res;
         tx.onerror = () => rej(tx.error);
       });
+      db.close();
       await loadAudioLibrary();
       // Cap at 15 most recent items to keep storage lean
       if (state.audioLibrary.length > 15) {
@@ -2842,6 +2844,7 @@
         tx.oncomplete = res;
         tx.onerror = () => rej(tx.error);
       });
+      db.close();
       await loadAudioLibrary();
       if (!silent) showToast('Removed audio file from Audio Library.', 'info');
     } catch (err) {
@@ -2858,6 +2861,7 @@
         tx.oncomplete = res;
         tx.onerror = () => rej(tx.error);
       });
+      db.close();
       state.audioLibrary = [];
       renderAudioLibraryList();
       showToast('Audio Library cleared.', 'info');
@@ -3248,6 +3252,23 @@
     }
   }
 
+  function trapModalFocus(modalEl, e) {
+    if (!modalEl || modalEl.hidden || e.key !== 'Tab') return;
+    const focusables = Array.from(
+      modalEl.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter((node) => node.offsetParent !== null);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
   function initA11yTools() {
     const saved = safeReadJSON(STORAGE_KEYS.a11y, {
       fontSize: 'default',
@@ -3331,8 +3352,22 @@
 
     initShareModal();
 
-    // Escape closes Share & Developer Profile Modals globally on all pages
+    // Escape & Tab Focus Trap for Share & Developer Profile Modals globally on all pages
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        if (el.confirmModal && !el.confirmModal.hidden) {
+          trapModalFocus(el.confirmModal, e);
+          return;
+        }
+        if (el.shareModal && !el.shareModal.hidden) {
+          trapModalFocus(el.shareModal, e);
+          return;
+        }
+        if (el.devProfileModal && !el.devProfileModal.hidden) {
+          trapModalFocus(el.devProfileModal, e);
+          return;
+        }
+      }
       if (e.key !== 'Escape') return;
       if (el.a11yMenu && !el.a11yMenu.hidden) {
         el.a11yMenu.hidden = true;
