@@ -1,6 +1,0 @@
-{
-  "name": "VoiceCraft Studio",
-  "description": "Transform your text into speech directly in your browser with live voice selection, audio customization, batch conversion, and client-side WAV, MP3, and WebM export.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

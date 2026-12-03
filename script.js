@@ -166,6 +166,7 @@
       chunks: [],
       currentIndex: -1,
       activeCharIndex: -1,
+      currentUtterance: null,
       startTimeMs: 0,
       accumulatedMs: 0,
       timerHandle: null,
@@ -667,7 +668,12 @@
           : `Permanently remove "${active.title}" from your local browser scripts?`,
       confirmLabel: state.documents.length <= 1 ? 'Reset' : 'Delete',
       onConfirm: () => {
-        stopSpeechPlayback({ silent: true });
+        const wasActiveEngine =
+      window.speechSynthesis.speaking ||
+      window.speechSynthesis.pending ||
+      window.speechSynthesis.paused;
+
+    stopSpeechPlayback({ silent: true });
         if (state.documents.length <= 1) {
           active.title = 'Untitled Script';
           active.content = '';
@@ -1011,8 +1017,11 @@
       btn.className = 'reading-section-item';
       if (
         state.playback.status === 'speaking' &&
+        state.playback.mode === 'editor' &&
         activeChunkText &&
-        (sectionText === activeChunkText || sectionText.includes(activeChunkText))
+        (state.readingGrouping === 'paragraph'
+          ? sectionText === activeChunkText || sectionText.includes(activeChunkText)
+          : idx === state.playback.currentIndex && sectionText === activeChunkText)
       ) {
         btn.classList.add('is-speaking');
       }
@@ -1419,6 +1428,11 @@
       return;
     }
 
+    const wasActiveEngine =
+      window.speechSynthesis.speaking ||
+      window.speechSynthesis.pending ||
+      window.speechSynthesis.paused;
+
     stopSpeechPlayback({ silent: true });
     recordRecentVoice(voice.voiceURI);
 
@@ -1564,6 +1578,11 @@
       return Promise.resolve(false);
     }
 
+    const wasActiveEngine =
+      window.speechSynthesis.speaking ||
+      window.speechSynthesis.pending ||
+      window.speechSynthesis.paused;
+
     stopSpeechPlayback({ silent: true });
 
     const chunks = splitIntoSpeakableChunks(rawText, 190);
@@ -1633,11 +1652,13 @@
 
           utt.onend = () => {
             if (sessionId !== state.playback.sessionId) return;
+            state.playback.currentUtterance = null;
             speakChunkAt(index + 1);
           };
 
           utt.onerror = (event) => {
             if (sessionId !== state.playback.sessionId) return;
+            state.playback.currentUtterance = null;
             if (event.error === 'interrupted' || event.error === 'canceled') {
               resolve(false);
               return;
@@ -1648,8 +1669,10 @@
             resolve(false);
           };
 
+          state.playback.currentUtterance = utt;
           window.speechSynthesis.speak(utt);
         } catch (err) {
+          state.playback.currentUtterance = null;
           clearPlaybackTimer();
           setPlayerStatus('error', 'Playback Error');
           showToast('Unable to start speech synthesis.', 'error');
@@ -1657,7 +1680,17 @@
         }
       }
 
-      speakChunkAt(0);
+      if (wasActiveEngine) {
+        setTimeout(() => {
+          if (sessionId !== state.playback.sessionId) {
+            resolve(false);
+            return;
+          }
+          speakChunkAt(0);
+        }, 35);
+      } else {
+        speakChunkAt(0);
+      }
     });
   }
 
@@ -1685,9 +1718,13 @@
 
   function stopSpeechPlayback({ silent = false } = {}) {
     state.playback.sessionId++;
+    state.playback.currentUtterance = null;
     clearPlaybackTimer();
     if (state.speechSupported) {
       try {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
         window.speechSynthesis.cancel();
       } catch (err) {
         // Ignore browser cancel quirk
@@ -1715,16 +1752,23 @@
     });
   }
 
+  function getSuggestedExportVoice(bcp47Lang) {
+    if (!bcp47Lang) return null;
+    const norm = bcp47Lang.toLowerCase().replace('_', '-');
+    const base = norm.split('-')[0];
+    return (
+      MESPEAK_VOICES.find((v) => v.langPrefixes.includes(norm)) ||
+      MESPEAK_VOICES.find((v) => v.langPrefixes.includes(base)) ||
+      null
+    );
+  }
+
   function syncSuggestedExportVoice(bcp47Lang) {
     if (!bcp47Lang) {
       el.exportCompatHint.textContent = '';
       return;
     }
-    const norm = bcp47Lang.toLowerCase().replace('_', '-');
-    const base = norm.split('-')[0];
-    const match =
-      MESPEAK_VOICES.find((v) => v.langPrefixes.includes(norm)) ||
-      MESPEAK_VOICES.find((v) => v.langPrefixes.includes(base));
+    const match = getSuggestedExportVoice(bcp47Lang);
 
     if (match) {
       el.exportVoiceSelect.value = match.id;
@@ -2247,6 +2291,7 @@
               ? 'status-text-error'
               : 'status-text-queued';
       statusSpan.className = `status-text ${statusClass}`;
+      statusSpan.setAttribute('data-batch-status-id', item.id);
       statusSpan.textContent = item.statusLabel;
       tdStatus.appendChild(statusSpan);
 
@@ -2316,15 +2361,30 @@
   }
 
   async function exportSingleBatchItem(item) {
+    if (state.exportState.busy) {
+      showToast('An audio export is already in progress.', 'warning');
+      return;
+    }
+
+    state.exportState.busy = true;
     item.status = 'exporting';
     item.statusLabel = 'Synthesizing...';
     renderBatchTable();
 
     state.exportState.cancelled = false;
     try {
+      const voiceObj =
+        item.voiceURI && item.voiceURI !== 'current'
+          ? getSelectedVoice(item.voiceURI)
+          : getSelectedVoice();
+      const matchedExportVoice = voiceObj ? getSuggestedExportVoice(voiceObj.lang) : null;
+
       const result = await synthesizeTextToAudioBlob(item.text, {
+        voiceId: matchedExportVoice ? matchedExportVoice.id : undefined,
         onProgress: (msg) => {
           item.statusLabel = msg;
+          const liveCell = el.batchTableBody.querySelector(`[data-batch-status-id="${item.id}"]`);
+          if (liveCell) liveCell.textContent = msg;
         },
       });
       const url = URL.createObjectURL(result.blob);
@@ -2344,6 +2404,8 @@
       item.status = 'error';
       item.statusLabel = 'Failed';
       showToast(err.message || `Export failed for "${item.title}".`, 'error');
+    } finally {
+      state.exportState.busy = false;
     }
     renderBatchTable();
   }
@@ -2407,6 +2469,11 @@
     state.batchAbort = true;
     state.exportState.cancelled = true;
     state.batchRunning = false;
+    const wasActiveEngine =
+      window.speechSynthesis.speaking ||
+      window.speechSynthesis.pending ||
+      window.speechSynthesis.paused;
+
     stopSpeechPlayback({ silent: true });
     renderBatchTable();
     showToast('Batch processing stopped.', 'info');
@@ -2886,7 +2953,12 @@
         message: 'This will remove all text currently in the editor. You can still undo immediately afterward.',
         confirmLabel: 'Clear Editor',
         onConfirm: () => {
-          stopSpeechPlayback({ silent: true });
+          const wasActiveEngine =
+      window.speechSynthesis.speaking ||
+      window.speechSynthesis.pending ||
+      window.speechSynthesis.paused;
+
+    stopSpeechPlayback({ silent: true });
           setEditorText('', { recordUndo: true });
           el.sampleTextSelect.value = '';
           showToast('Editor cleared.', 'info');
@@ -3341,7 +3413,7 @@
         return;
       }
 
-      if (e.code === 'Space') {
+      if (e.code === 'Space' && (inConverterView || state.playback.status === 'speaking' || state.playback.status === 'paused')) {
         const tag = (document.activeElement && document.activeElement.tagName) || '';
         const interactiveTags = ['TEXTAREA', 'INPUT', 'SELECT', 'BUTTON', 'A'];
         if (!interactiveTags.includes(tag) && !document.activeElement?.isContentEditable) {
