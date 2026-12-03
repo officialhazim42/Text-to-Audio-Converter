@@ -1,8 +1,0 @@
-# VoiceCraftX — Netlify Static Site Configuration
-# Publishes the root directory directly so index.html, script.js, style.css,
-# pages/*.html, assets/*, _headers, _redirects, robots.txt, sitemap.xml, and sw.js
-# are served as-is without a Vite/React build step.
-
-[build]
-  publish = "."
-  command = "echo 'VoiceCraftX static site ready'"

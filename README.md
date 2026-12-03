@@ -74,15 +74,15 @@ Because all speech playback, preferences, and local audio generation run directl
 
 ## Live Demo & Hosting
 
-- **Target Production URL**: `https://voicecraftx.netlify.app/` *(live availability subject to Netlify site rename completion)*
+- **Target Production URL**: `https://voicecraftx.surge.sh/`
 
-VoiceCraftX is distributed as a static website package ready for immediate deployment on Netlify, GitHub Pages, Cloudflare Pages, Vercel, or any standard static web host. Canonical, Open Graph, and Twitter Card metadata along with `robots.txt` and `sitemap.xml` are statically configured in initial HTML for `https://voicecraftx.netlify.app/` so social crawlers and search bots read complete link previews without executing JavaScript.
+VoiceCraftX is distributed as a static website package ready for immediate deployment on **Surge.sh** (or any standard static web host). Canonical, Open Graph, and Twitter Card metadata along with `robots.txt` and `sitemap.xml` are statically configured in initial HTML for `https://voicecraftx.surge.sh/` so social crawlers and search bots read complete link previews without executing JavaScript.
 
 ---
 
 ## Screenshots
 
-A dedicated `1200×630` Open Graph & Twitter/X social preview banner is included at [`assets/voicecraftx-social-preview.png`](assets/voicecraftx-social-preview.png) alongside [`assets/og-image.png`](assets/og-image.png) and the standalone brand mark [`assets/logo.png`](assets/logo.png).
+A dedicated `1200×630` Open Graph & Twitter/X social preview banner is included at [`assets/voicecraftx-social-preview.png`](assets/voicecraftx-social-preview.png) alongside the standalone brand mark [`assets/logo.png`](assets/logo.png).
 
 <p align="center">
   <img src="assets/voicecraftx-social-preview.png" alt="VoiceCraftX Social Media Preview Card (1200x630)" width="760" />
@@ -121,15 +121,13 @@ VoiceCraftX/
 ├── apple-touch-icon.png         # 180×180 iOS touch icon
 ├── robots.txt                   # Search engine crawl directives & sitemap reference
 ├── sitemap.xml                  # XML sitemap covering index.html & pages/*.html
-├── _headers                     # Strict CSP & HTTP security/caching headers (Cloudflare Pages / Netlify)
-├── _redirects                   # Clean route redirects (Cloudflare Pages / Netlify)
+├── .surgeignore                 # Excludes docs/repo metadata from Surge.sh publish
 ├── LICENSE                      # MIT License
 ├── README.md                    # Project & deployment documentation
 ├── assets/
 │   ├── logo.png                      # VoiceCraftX primary brand emblem (512×512)
 │   ├── logo-compact.svg              # VoiceCraftX compact navbar/footer vector emblem
 │   ├── voicecraftx-social-preview.png# Primary Open Graph & Twitter/X preview card (1200×630)
-│   ├── og-image.png                  # Secondary OG preview asset (1200×630)
 │   ├── hazim-bashir-dev.png          # Official Developer logo used in global About Developer UI
 │   └── icons/
 │       ├── icon-192.png         # PWA icon (192×192)
@@ -191,19 +189,19 @@ No `npm install`, transpiler, or environment variables are required to run **Voi
 
 ## SEO & Social Preview Configuration
 
-**VoiceCraftX** ships pre-configured for `https://voicecraftx.netlify.app/`:
+**VoiceCraftX** ships pre-configured for `https://voicecraftx.surge.sh/`:
 
-1. [`robots.txt`](robots.txt) points search crawlers to `Sitemap: https://voicecraftx.netlify.app/sitemap.xml`.
-2. [`sitemap.xml`](sitemap.xml) lists `https://voicecraftx.netlify.app/` and all 7 static routes under `pages/*.html`.
-3. [`index.html`](index.html) and [`pages/*.html`](pages/) define unique `<title>`, `<meta name="description">`, `<link rel="canonical">`, full static Open Graph tags (`og:type`, `og:title`, `og:description`, `og:image`, `og:image:secure_url`, `og:image:type="image/png"`, `og:image:width="1200"`, `og:image:height="630"`, `og:image:alt`, `og:url`, `og:site_name`, `og:locale="en_US"`) pointing to `https://voicecraftx.netlify.app/assets/voicecraftx-social-preview.png`, full Twitter/X summary large-image tags (`twitter:card="summary_large_image"`), and JSON-LD `WebApplication` structured data on `index.html`.
-4. If you deploy to a different custom domain, update `https://voicecraftx.netlify.app` across `robots.txt`, `sitemap.xml`, `index.html`, and `pages/*.html`.
+1. [`robots.txt`](robots.txt) points search crawlers to `Sitemap: https://voicecraftx.surge.sh/sitemap.xml`.
+2. [`sitemap.xml`](sitemap.xml) lists `https://voicecraftx.surge.sh/` and all 7 static routes under `pages/*.html`.
+3. [`index.html`](index.html) and [`pages/*.html`](pages/) define unique `<title>`, `<meta name="description">`, `<link rel="canonical">`, full static Open Graph tags (`og:type`, `og:title`, `og:description`, `og:image`, `og:image:secure_url`, `og:image:type="image/png"`, `og:image:width="1200"`, `og:image:height="630"`, `og:image:alt`, `og:url`, `og:site_name`, `og:locale="en_US"`) pointing to `https://voicecraftx.surge.sh/assets/voicecraftx-social-preview.png`, full Twitter/X summary large-image tags (`twitter:card="summary_large_image"`), and JSON-LD `WebApplication` structured data on `index.html`.
+4. If you deploy to a different custom domain, update `https://voicecraftx.surge.sh` across `robots.txt`, `sitemap.xml`, `index.html`, `script.js`, and `pages/*.html`.
 
 ### Social Media Link Preview Testing & Cache Refresh
 
 Social messaging apps and link crawlers do not execute client-side JavaScript and cache previews aggressively. After deploying or updating `assets/voicecraftx-social-preview.png`:
 
-1. **Verify public HTTPS image delivery**: Open `https://voicecraftx.netlify.app/assets/voicecraftx-social-preview.png` directly in an incognito browser tab and confirm HTTP `200 OK` with `Content-Type: image/png` (no authentication wall or redirect).
-2. **Facebook / WhatsApp**: Open [Meta Sharing Debugger](https://developers.facebook.com/tools/debug/), enter `https://voicecraftx.netlify.app/`, click **Debug**, and click **Scrape Again** to purge cached previews (WhatsApp shares Meta's Open Graph scraper cache).
+1. **Verify public HTTPS image delivery**: Open `https://voicecraftx.surge.sh/assets/voicecraftx-social-preview.png` directly in an incognito browser tab and confirm HTTP `200 OK` with `Content-Type: image/png` (no authentication wall or redirect).
+2. **Facebook / WhatsApp**: Open [Meta Sharing Debugger](https://developers.facebook.com/tools/debug/), enter `https://voicecraftx.surge.sh/`, click **Debug**, and click **Scrape Again** to purge cached previews (WhatsApp shares Meta's Open Graph scraper cache).
 3. **LinkedIn**: Open [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/), paste your live HTTPS URL, and click **Inspect** to force a fresh preview fetch.
 4. **Telegram**: Message Telegram's official `@WebpageBot` with your URL to trigger an instant preview cache refresh across Telegram chats.
 5. **X (Twitter) & Discord**: Paste your live URL into a draft post or test channel (Discord respects `og:image` + `twitter:card="summary_large_image"` on first fetch; append a one-time query check if testing rapid updates).
@@ -212,50 +210,60 @@ Social messaging apps and link crawlers do not execute client-side JavaScript an
 
 ## Google Search Console Setup Guide
 
-Follow these steps once your site is deployed to `https://voicecraftx.netlify.app/` or your custom HTTPS domain:
+Follow these steps once your site is deployed to `https://voicecraftx.surge.sh/` or your custom HTTPS domain:
 
 1. **Open Google Search Console**: Visit [https://search.google.com/search-console](https://search.google.com/search-console) and sign in with your Google account.
-2. **Add Your Property**: Choose **URL prefix** (`https://voicecraftx.netlify.app/`) or **Domain** (for a custom root domain via DNS TXT verification).
+2. **Add Your Property**: Choose **URL prefix** (`https://voicecraftx.surge.sh/`) or **Domain** (for a custom root domain via DNS TXT verification).
 3. **Verify Ownership**:
    - **HTML File or Meta Tag Method**: Upload Google's verification HTML file to the root directory or paste Google's `<meta name="google-site-verification" content="..." />` tag inside `index.html` `<head>` (do not leave placeholder tokens).
    - **DNS TXT Method (for custom domains)**: Add the verification TXT record to your DNS provider.
 4. **Confirm Verification**: Click **Verify** inside Search Console after deployment or DNS propagation completes.
 5. **Submit `sitemap.xml`**: Open **Indexing → Sitemaps**, enter `sitemap.xml`, and click **Submit**. Verify that Google reports a **Success** status and discovers `/` along with `pages/*.html`.
-6. **Inspect Key URLs**: Use the **URL Inspection** bar to test `https://voicecraftx.netlify.app/` and `https://voicecraftx.netlify.app/pages/about.html` and click **Request Indexing** if needed.
+6. **Inspect Key URLs**: Use the **URL Inspection** bar to test `https://voicecraftx.surge.sh/` and `https://voicecraftx.surge.sh/pages/about.html` and click **Request Indexing** if needed.
 7. **Monitor Coverage & Core Web Vitals**: Periodically review **Pages**, **Enhancements**, and **Experience** reports to catch crawl or mobile usability warnings.
 
 ---
 
-## Deployment Instructions
+## Deployment Instructions (Surge.sh)
 
-### Netlify (Primary Target: `https://voicecraftx.netlify.app/`)
-1. Connect your repository or drag-and-drop the project folder into Netlify.
-2. Set **Build command** to empty and **Publish directory** to `.`.
-3. Rename your Netlify site subdomain to `voicecraftx` under **Site configuration → General → Site details → Change site name** so it serves at `https://voicecraftx.netlify.app/`.
-4. Netlify automatically honors [`_headers`](_headers) and [`_redirects`](_redirects).
+**VoiceCraftX** requires no build step — `index.html` sits directly at the project root alongside `style.css`, `script.js`, `assets/`, and `pages/`.
 
-### GitHub Pages
-1. Push all root files, `assets/`, and `pages/` to a GitHub repository.
-2. Go to **Settings → Pages**, select the branch (`main`) and folder (`/ (root)`), and save.
-3. Update `robots.txt`, `sitemap.xml`, and canonical links to match your GitHub Pages URL (note: GitHub Pages ignores `_headers` and `_redirects`, while relative links and `#/` routes work automatically).
+### 1. Installation
 
-### Cloudflare Pages
-1. Connect your repository in **Workers & Pages → Create → Pages**.
-2. Leave **Build command** empty and set **Build output directory** to `/`.
-3. Cloudflare Pages automatically applies [`_headers`](_headers) (CSP, security headers, cache rules) and [`_redirects`](_redirects) (clean routes like `/privacy` and `/about`).
+```bash
+npm install --global surge
+```
 
-### Vercel
-1. Import the project in Vercel with **Framework Preset: Other** and empty build command / output directory `.`.
-2. Optionally mirror headers from `_headers` in `vercel.json` if deploying with Vercel edge routing.
+### 2. Login
+
+```bash
+surge login
+```
+
+### 3. Deployment
+
+From the project root directory (containing `index.html`):
+
+```bash
+surge ./ voicecraftx.surge.sh
+```
+
+> **Note on Surge.sh Configuration:**
+> - [`.surgeignore`](.surgeignore) automatically excludes documentation and repository metadata (`README.md`, `AUDIT-REPORT.md`, `walkthrough.md`, `LICENSE`, `.git`) from the published webroot.
+> - Because VoiceCraftX is a multipage static site (`index.html` + `pages/*.html`), no `200.html` SPA fallback file is needed or included.
+> - Surge.sh's free tier does not support custom HTTP response headers (`Content-Security-Policy`, `HSTS`, `X-Content-Type-Options`) or server-side `_redirects`; Surge serves static files over HTTPS automatically.
+
+### Alternative Static Hosts
+
+You can also deploy the root folder directly to **GitHub Pages**, **Cloudflare Pages**, or **Vercel** with no build command and output directory `.`.
 
 ---
 
 ## Security & Privacy
 
 - **100% Client-Side Processing**: Text entered in the editor or batch queue stays in memory and your own browser's `localStorage` unless you choose to open an external link or use a browser network voice provided by your OS/browser vendor.
-- **Strict Content Security Policy & Headers**: Configured in [`_headers`](_headers) (`default-src 'self'`, strict `script-src` with hash verification for the early pre-paint inline script, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'self'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and restrictive `Permissions-Policy`).
 - **Hardened Local File Import**: Uploaded `.txt` files are validated strictly by `.txt` filename extension, `text/plain` MIME check, 2 MB ceiling, and binary NUL-byte rejection before entering the editor via safe DOM properties (`textContent` / `textarea.value`).
-- **CSP-Clean Markup**: No inline event handler attributes (`onerror`, `onclick`) and external `target="_blank"` links enforce `rel="noopener noreferrer"`.
+- **CSP-Clean Markup**: No inline event handler attributes (`onerror`, `onclick`) and external `target="_blank"` links enforce `rel="noopener noreferrer"`. *(Note: custom HTTP response headers such as `Content-Security-Policy` and `Strict-Transport-Security` require host-level header support not available on Surge.sh's free tier.)*
 - **Vulnerability Disclosure**: Report potential security issues privately via email (`hazimbashir.dev@gmail.com`) or review [`pages/contact.html`](pages/contact.html).
 
 ---

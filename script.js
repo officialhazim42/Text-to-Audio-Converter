@@ -2685,7 +2685,7 @@
     ) {
       return `${loc.origin}/`;
     }
-    return 'https://voicecraftx.netlify.app/';
+    return 'https://voicecraftx.surge.sh/';
   }
 
   function initShareModal() {

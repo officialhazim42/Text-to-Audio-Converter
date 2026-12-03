@@ -1,5 +1,5 @@
 /* VoiceCraftX — Safe Static-Shell Service Worker */
-const CACHE_NAME = 'voicecraftx-static-v5';
+const CACHE_NAME = 'voicecraftx-static-v6';
 
 const CORE_ASSETS = [
   './',
@@ -13,7 +13,6 @@ const CORE_ASSETS = [
   './assets/logo.png',
   './assets/logo-compact.svg',
   './assets/voicecraftx-social-preview.png',
-  './assets/og-image.png',
   './assets/hazim-bashir-dev.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',

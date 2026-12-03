@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://voicecraftx.netlify.app/sitemap.xml
+Sitemap: https://voicecraftx.surge.sh/sitemap.xml
