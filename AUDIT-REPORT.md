@@ -1,8 +1,8 @@
-# VoiceCraftX — Audit & Surge.sh Deployment Readiness Report
+# VoiceCraftX — Complete Production Audit Report
 
 **Project:** VoiceCraftX  
 **Target Production URL:** `https://voicecraftx.surge.sh/`  
-**Hosting Target:** Surge.sh (Static Hosting)  
+**Hosting Platform:** Surge.sh (Static Hosting)  
 **Developer:** Hazim Bashir (`@officialhazim42` · `hazimbashir.dev@gmail.com`)  
 **Audit Date:** 2026-12-03
 
@@ -10,51 +10,45 @@
 
 ## 1. Executive Summary
 
-VoiceCraftX is a pure static HTML5, CSS3, and Vanilla ES6+ JavaScript Text-to-Speech studio using the Web Speech API (`window.speechSynthesis`), Web Audio API, `MediaRecorder` API, and client-side `meSpeak` + `lamejs` for WAV, MP3, and WebM export.
+VoiceCraftX is a client-side HTML5, CSS3, and Vanilla ES6+ JavaScript Text-to-Speech studio using the Web Speech API (`window.speechSynthesis`), Web Audio API, `MediaRecorder` API, and client-side `meSpeak` + `lamejs` for downloadable WAV, MP3, and WebM audio files.
 
-The project was audited end-to-end, cleaned of unused React/Vite/Netlify scaffolding, updated across all metadata/SEO/social URLs to `https://voicecraftx.surge.sh/`, and verified locally in headless Microsoft Edge.
-
----
-
-## 2. Issues Discovered & Fixes Applied
-
-### Unused Scaffolding & Hosting Cleanup
-- **Removed unused React/Vite template files:** `src/`, `public/`, `vite.config.ts`, `tsconfig.json`, `package.json`, `metadata.json`, `.env.example`.
-- **Removed Netlify-specific configuration:** `netlify.toml`, `_headers`, `_redirects`.
-- **Removed duplicate asset:** `assets/og-image.png` (500,298-byte exact duplicate of `assets/voicecraftx-social-preview.png`) and removed its entry from `sw.js` (bumped `CACHE_NAME` to `voicecraftx-static-v6`).
-- **Added `.surgeignore`:** Excludes `.git`, `.gitignore`, `README.md`, `AUDIT-REPORT.md`, `walkthrough.md`, and `LICENSE` from the Surge.sh publish bundle.
-- **No `200.html` SPA fallback added:** VoiceCraftX is a multipage static site (`index.html` + `pages/*.html`), so `200.html` is unnecessary.
-
-### Domain & Metadata Migration (`https://voicecraftx.surge.sh/`)
-- Updated Canonical URLs, Open Graph (`og:url`, `og:image`, `og:image:secure_url`), Twitter/X (`twitter:image`), and share preview links across `index.html` and all 7 pages in `pages/*.html`.
-- Updated JSON-LD `WebApplication` `url` and `image` in `index.html`.
-- Updated `getCanonicalShareUrl()` fallback in `script.js`.
-- Updated `robots.txt` and `sitemap.xml` to `https://voicecraftx.surge.sh/`.
-- Updated `README.md` with Surge.sh installation, login, and deployment instructions.
-
-### JavaScript & Functional Fixes (`script.js`)
-1. **Web Speech API Utterance GC & Rapid-Restart Fix:** Retained `state.playback.currentUtterance`, resumed paused speech before `cancel()`, and added a `35ms` session-guarded yield when interrupting active/pending/paused speech.
-2. **Batch Queue Export Voice Mapping & Guard:** Added `getSuggestedExportVoice()` to map each batch item's assigned voice language to a `meSpeak` export voice, added a `state.exportState.busy` concurrency guard, and updated the row status cell (`data-batch-status-id`) with live progress.
-3. **Global `Space` Shortcut Scoping:** Restricted `Space` play/pause to `inConverterView` or active playback so `Space` scrolls normally on other pages.
-4. **Reading Mode Active Highlight:** Matched sentence-level Reading Mode items by chunk index (`idx === state.playback.currentIndex`) when `state.playback.mode === 'editor'`.
+The complete project was audited across architecture, core TTS & text editor functionality, genuine audio export, batch queue, privacy & security, responsive design (`320px`–`1920px`), accessibility, SEO/social metadata, and Surge.sh deployment readiness.
 
 ---
 
-## 3. Local Verification & Testing Performed
+## 2. Architecture & Asset Inventory
 
-| Check / Test | Environment | Result | Notes |
-| :--- | :--- | :--- | :--- |
-| `node --check script.js` & `sw.js` | Local Node v24.21.0 | **PASS** | Exit code 0 |
-| Python HTML/ID/Ref/PNG audit | Local workspace | **PASS** | 0 missing DOM IDs, 0 broken local refs, `voicecraftx-social-preview.png` (`1200×630`) & `hazim-bashir-dev.png` (`1254×1254`) verified |
-| Responsive viewport overflow (`320px`–`1920px`) | Headless Edge (`127.0.0.1`) | **PASS** | `scrollWidth <= clientWidth` across `home`, `text-to-speech`, `voice-library`, `batch-queue` |
-| Audio Export (WAV & MP3) | Headless Edge (`127.0.0.1`) | **PASS** | Generated `blob:` WAV (`86.2 KB`, `0:02`) and MP3 (`32.2 KB`, `0:02`) |
-| Smoke Suite (Editor stats, Undo/Redo, Find & Replace, `.txt` drop, Settings, History, Theme, Dev modal, Share modal, `pages/about.html`, Assets) | Headless Edge (`127.0.0.1`) | **PASS** | 0 JS exceptions, 0 HTTP `>= 400` responses |
-| Surge CLI & Domain Check | `surge v0.57.1` | **PASS** | Authenticated as `hazimbashirfaqeer@gmail.com` (Free); `https://voicecraftx.surge.sh/` currently returns `404` (unclaimed/not live) |
+- **Core App:** `index.html`, `style.css`, `script.js`, `sw.js`, `manifest.webmanifest`, `browserconfig.xml`, `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`
+- **Public Subpages (`pages/`):** `about.html`, `privacy-policy.html`, `terms-of-service.html`, `disclaimer.html`, `acceptable-use.html`, `accessibility.html`, `contact.html`
+- **Assets (`assets/`):** `logo.png` (`512×512`), `logo-compact.svg`, `voicecraftx-social-preview.png` (`1200×630`), `hazim-bashir-dev.png` (`1254×1254`), `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-512.png`
+- **SEO & Surge Config:** `robots.txt`, `sitemap.xml`, `.surgeignore`, `CNAME`
 
 ---
 
-## 4. Surge.sh Limitations & Remaining Manual Steps
+## 3. Issues Discovered (Classified by Severity)
 
-1. **Custom HTTP Headers Not Supported on Surge.sh Free Tier:** Surge.sh does not honor `_headers` or `_redirects`, and free Surge hosting does not allow custom `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, or `Permissions-Policy` response headers. Client-side XSS hygiene (`textContent` / `.value`), strict `.txt` upload validation, and `rel="noopener noreferrer"` remain active in markup and JavaScript.
-2. **Browser-Native `SpeechSynthesis` Export Limitation:** Browsers do not expose raw audio from `window.speechSynthesis`. WAV/MP3/WebM downloads use client-side `meSpeak` + `lamejs` / `MediaRecorder`.
-3. **Deployment Confirmation:** `surge ./ voicecraftx.surge.sh` is ready to run once you confirm publishing to `https://voicecraftx.surge.sh/`.
+### P0 – Critical
+1. **Leftover Vite/React Scaffolding & Netlify Configs:** Unused `src/`, `public/`, `vite.config.ts`, `tsconfig.json`, `package.json`, `metadata.json`, `.env.example`, `netlify.toml`, `_headers`, `_redirects` were present in a pure static project targeting Surge.sh.
+
+### P1 – High
+1. **Web Speech API Utterance GC & Rapid-Restart Race (`script.js`):** `SpeechSynthesisUtterance` was not retained on `state.playback`, risking premature GC; synchronous `cancel()` → `speak()` on active/paused speech could drop or stall playback.
+2. **Batch Queue Export Ignored Per-Item Voice & Lacked Concurrency Guard (`script.js`):** `exportSingleBatchItem()` ignored `item.voiceURI` and lacked `state.exportState.busy` protection.
+3. **Missing Export Synthesizer Voice Preview (`index.html`, `script.js`):** Users could not preview the offline `meSpeak` export voice before generating a file.
+
+### P2 – Medium
+1. **Production URL References Pointed to Old Domain:** `index.html`, `pages/*.html`, `script.js`, `robots.txt`, `sitemap.xml`, and `README.md` referenced `voicecraftx.netlify.app` instead of `https://voicecraftx.surge.sh/`.
+2. **Global `Space` Shortcut Hijacked Scrolling on Non-Converter Views (`script.js`):** Pressing `Space` on Home/Features/Help Center prevented scrolling.
+3. **Batch Queue Missing Entry Edit Action (`index.html`, `script.js`):** Users could add/remove batch entries but not edit existing ones.
+4. **Reading Mode Duplicate Sentence Highlight (`script.js`):** Substring matching highlighted duplicate short sentences simultaneously.
+5. **Duplicate `assets/og-image.png` (`500,298` bytes):** Exact duplicate of `assets/voicecraftx-social-preview.png`.
+
+### P3 – Low
+1. **Service Worker Cache Version (`sw.js`):** Bumped to `voicecraftx-static-v6` after asset/script updates.
+
+---
+
+## 4. Privacy, Security & Surge.sh Limitations
+
+- **Client-Side Privacy:** All text editing, `.txt` imports (strict `.txt` + `text/plain` + 2 MB + NUL-byte guard), and audio exports run locally in the browser; `localStorage` stores only user preferences/scripts/history.
+- **Voice Distinction:** `pages/privacy-policy.html` clearly distinguishes offline OS voices, browser-vendor cloud/network voices, offline `meSpeak` audio exports, and static CDN libraries (`fonts.googleapis.com`, `cdn.jsdelivr.net`).
+- **Surge.sh Hosting Limitation:** Surge.sh free tier does not support custom HTTP response headers (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`) or server-side `_redirects`. Client-side XSS hygiene (`textContent`/`.value`), safe URL handling, and `rel="noopener noreferrer"` remain enforced.

@@ -996,6 +996,11 @@
                     <p class="field-hint" id="exportCompatHint"></p>
                   </div>
 
+                  <button type="button" id="previewExportVoiceBtn" class="btn btn-outline btn-full">
+                    <i data-lucide="volume-2" aria-hidden="true"></i>
+                    <span>Preview Export Voice (meSpeak)</span>
+                  </button>
+
                   <button type="button" id="generateAudioBtn" class="btn btn-primary btn-full">
                     <i data-lucide="download" aria-hidden="true"></i>
                     <span>Generate &amp; Prepare Audio File</span>
@@ -1245,9 +1250,12 @@
                     <option value="current">Use Current Studio Voice</option>
                   </select>
                 </div>
-                <button type="submit" class="btn btn-primary btn-full">
+                <button type="submit" id="batchSubmitBtn" class="btn btn-primary btn-full">
                   <i data-lucide="plus" aria-hidden="true"></i>
-                  <span>Add to Batch Queue</span>
+                  <span id="batchSubmitLabel">Add to Batch Queue</span>
+                </button>
+                <button type="button" id="batchCancelEditBtn" class="btn btn-ghost btn-full" hidden>
+                  Cancel Edit
                 </button>
               </form>
             </div>

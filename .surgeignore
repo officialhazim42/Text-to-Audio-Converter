@@ -1,7 +1,11 @@
 # Surge.sh ignore list (keeps documentation and git metadata out of the live webroot)
 .git
 .gitignore
+.surge
 README.md
 AUDIT-REPORT.md
+BUG-FIX-REPORT.md
+TEST-RESULTS.md
+DEPLOYMENT-CHECKLIST.md
 walkthrough.md
 LICENSE

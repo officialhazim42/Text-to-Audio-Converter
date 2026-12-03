@@ -175,6 +175,7 @@
     },
 
     batchItems: [],
+    editingBatchId: null,
     batchRunning: false,
     batchAbort: false,
 
@@ -185,6 +186,8 @@
       configLoaded: false,
       loadedVoices: new Set(),
       lastObjectUrl: null,
+      previewObjectUrl: null,
+      previewAudio: null,
       mediaRecorder: null,
       audioCtx: null,
     },
@@ -223,7 +226,7 @@
       'speedRange', 'speedValue', 'pitchRange', 'pitchValue', 'volumeRange', 'volumeValue',
       'savePresetBtn',
       'exportFormatSelect', 'exportVariantSelect', 'exportVoiceSelect', 'exportCompatHint',
-      'generateAudioBtn', 'exportProgressWrap', 'exportProgressText', 'cancelExportBtn', 'exportProgressFill',
+      'previewExportVoiceBtn', 'generateAudioBtn', 'exportProgressWrap', 'exportProgressText', 'cancelExportBtn', 'exportProgressFill',
       'exportResultCard', 'exportResultFilename', 'exportResultDetails', 'exportPreviewAudio',
       'exportDownloadLink', 'exportDownloadLabel',
       'tabHistoryBtn', 'tabPresetsBtn', 'clearHistoryBtn',
@@ -233,7 +236,7 @@
       'voiceFilterSummary', 'voiceLibraryGrid', 'voiceLibraryEmpty',
       'voiceEmptyTitle', 'voiceEmptyDesc', 'resetVoiceFiltersBtn',
       'batchTxtImport', 'clearBatchBtn', 'batchAddForm', 'batchTitleInput', 'batchTextInput',
-      'batchVoiceSelect', 'batchQueueStatus', 'batchPlayAllBtn', 'batchStopBtn', 'batchExportAllBtn',
+      'batchVoiceSelect', 'batchSubmitBtn', 'batchSubmitLabel', 'batchCancelEditBtn', 'batchQueueStatus', 'batchPlayAllBtn', 'batchStopBtn', 'batchExportAllBtn',
       'batchTableBody', 'batchEmptyState',
       'shareModal', 'closeShareModalBtn', 'shareUrlInput', 'shareCopyLinkBtn', 'shareCopyLabel',
       'shareNativeBtn', 'shareWhatsAppLink', 'shareTelegramLink', 'shareFacebookLink', 'shareXLink',
@@ -2138,6 +2141,56 @@
     throw new Error(`Unsupported export format: ${format}`);
   }
 
+  async function previewExportVoice() {
+    if (state.exportState.busy) {
+      showToast('Wait for the current export operation to finish.', 'warning');
+      return;
+    }
+
+    if (state.exportState.previewAudio) {
+      try {
+        state.exportState.previewAudio.pause();
+      } catch (e) {}
+      state.exportState.previewAudio = null;
+    }
+
+    state.exportState.busy = true;
+    state.exportState.cancelled = false;
+    if (el.previewExportVoiceBtn) el.previewExportVoiceBtn.disabled = true;
+    if (el.generateAudioBtn) el.generateAudioBtn.disabled = true;
+
+    try {
+      const voiceId = el.exportVoiceSelect ? el.exportVoiceSelect.value || 'en/en-us' : 'en/en-us';
+      const sampleText = 'Hello! This is a preview of the offline export synthesizer voice.';
+      const result = await synthesizeTextToAudioBlob(sampleText, {
+        format: 'wav',
+        voiceId,
+      });
+
+      if (state.exportState.previewObjectUrl) {
+        URL.revokeObjectURL(state.exportState.previewObjectUrl);
+      }
+      const url = URL.createObjectURL(result.blob);
+      state.exportState.previewObjectUrl = url;
+
+      const audio = new Audio(url);
+      state.exportState.previewAudio = audio;
+      audio.addEventListener('ended', () => {
+        state.exportState.previewAudio = null;
+      });
+      await audio.play();
+      showToast('Playing offline export voice preview.', 'info');
+    } catch (err) {
+      const msg = err && err.message ? err.message : 'Could not preview export voice.';
+      showToast(msg, 'error');
+    } finally {
+      state.exportState.busy = false;
+      state.exportState.cancelled = false;
+      if (el.previewExportVoiceBtn) el.previewExportVoiceBtn.disabled = false;
+      if (el.generateAudioBtn) el.generateAudioBtn.disabled = false;
+    }
+  }
+
   async function handleGenerateAudioClick() {
     const text = el.ttsTextInput.value.trim();
     if (!text) {
@@ -2150,6 +2203,7 @@
 
     state.exportState.busy = true;
     state.exportState.cancelled = false;
+    if (el.previewExportVoiceBtn) el.previewExportVoiceBtn.disabled = true;
     el.generateAudioBtn.disabled = true;
     el.exportProgressWrap.hidden = false;
     el.exportProgressFill.style.width = '5%';
@@ -2164,6 +2218,9 @@
 
       if (state.exportState.lastObjectUrl) {
         URL.revokeObjectURL(state.exportState.lastObjectUrl);
+      }
+      if (state.exportState.previewObjectUrl) {
+        URL.revokeObjectURL(state.exportState.previewObjectUrl);
       }
 
       const url = URL.createObjectURL(result.blob);
@@ -2192,6 +2249,7 @@
     } finally {
       state.exportState.busy = false;
       state.exportState.cancelled = false;
+      if (el.previewExportVoiceBtn) el.previewExportVoiceBtn.disabled = false;
       el.generateAudioBtn.disabled = false;
       el.exportProgressWrap.hidden = true;
       el.exportProgressFill.style.width = '0%';
@@ -2307,6 +2365,13 @@
       playBtn.disabled = state.batchRunning;
       playBtn.addEventListener('click', () => playSingleBatchItem(item));
 
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn btn-outline btn-xs';
+      editBtn.textContent = 'Edit';
+      editBtn.disabled = state.batchRunning;
+      editBtn.addEventListener('click', () => startEditBatchItem(item));
+
       const exportBtn = document.createElement('button');
       exportBtn.type = 'button';
       exportBtn.className = 'btn btn-outline btn-xs';
@@ -2321,11 +2386,15 @@
       removeBtn.innerHTML = '<i data-lucide="x" aria-hidden="true"></i>';
       removeBtn.disabled = state.batchRunning;
       removeBtn.addEventListener('click', () => {
+        if (state.editingBatchId === item.id) {
+          cancelEditBatchItem();
+        }
         state.batchItems = state.batchItems.filter((b) => b.id !== item.id);
         renderBatchTable();
       });
 
       actionWrap.appendChild(playBtn);
+      actionWrap.appendChild(editBtn);
       actionWrap.appendChild(exportBtn);
       actionWrap.appendChild(removeBtn);
       tdActions.appendChild(actionWrap);
@@ -2340,6 +2409,35 @@
 
     el.batchTableBody.appendChild(fragment);
     refreshIcons();
+  }
+
+  function startEditBatchItem(item) {
+    if (!item || !el.batchAddForm) return;
+    state.editingBatchId = item.id;
+    el.batchTitleInput.value = item.title;
+    el.batchTextInput.value = item.text;
+    if (el.batchVoiceSelect) {
+      const hasOpt = Array.from(el.batchVoiceSelect.options).some((o) => o.value === item.voiceURI);
+      el.batchVoiceSelect.value = hasOpt ? item.voiceURI : 'current';
+    }
+    if (el.batchSubmitLabel) {
+      el.batchSubmitLabel.textContent = 'Save Batch Changes';
+    }
+    if (el.batchCancelEditBtn) {
+      el.batchCancelEditBtn.hidden = false;
+    }
+    el.batchTitleInput.focus();
+  }
+
+  function cancelEditBatchItem() {
+    state.editingBatchId = null;
+    if (el.batchAddForm) el.batchAddForm.reset();
+    if (el.batchSubmitLabel) {
+      el.batchSubmitLabel.textContent = 'Add to Batch Queue';
+    }
+    if (el.batchCancelEditBtn) {
+      el.batchCancelEditBtn.hidden = true;
+    }
   }
 
   async function playSingleBatchItem(item) {
@@ -3186,6 +3284,9 @@
     });
 
     // Export Studio
+    if (el.previewExportVoiceBtn) {
+      el.previewExportVoiceBtn.addEventListener('click', previewExportVoice);
+    }
     el.generateAudioBtn.addEventListener('click', handleGenerateAudioClick);
     el.cancelExportBtn.addEventListener('click', () => {
       state.exportState.cancelled = true;
@@ -3284,11 +3385,28 @@
         showToast('Provide both an entry name and script text.', 'warning');
         return;
       }
-      state.batchItems.push(createBatchItem(title, text, el.batchVoiceSelect.value));
-      el.batchAddForm.reset();
+      if (state.editingBatchId) {
+        const target = state.batchItems.find((b) => b.id === state.editingBatchId);
+        if (target) {
+          target.title = title;
+          target.text = text;
+          target.voiceURI = el.batchVoiceSelect.value;
+          target.status = 'queued';
+          target.statusLabel = 'Queued';
+          showToast(`Updated "${title}" in batch queue.`, 'success');
+        }
+        cancelEditBatchItem();
+      } else {
+        state.batchItems.push(createBatchItem(title, text, el.batchVoiceSelect.value));
+        el.batchAddForm.reset();
+        showToast(`Added "${title}" to batch queue.`, 'success');
+      }
       renderBatchTable();
-      showToast(`Added "${title}" to batch queue.`, 'success');
     });
+
+    if (el.batchCancelEditBtn) {
+      el.batchCancelEditBtn.addEventListener('click', cancelEditBatchItem);
+    }
 
     el.batchTxtImport.addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []);
@@ -3325,6 +3443,7 @@
         confirmLabel: 'Clear Batch',
         onConfirm: () => {
           stopBatchRun();
+          cancelEditBatchItem();
           state.batchItems = [];
           renderBatchTable();
           showToast('Batch queue cleared.', 'info');
@@ -3436,6 +3555,9 @@
       }
       if (state.exportState.lastObjectUrl) {
         URL.revokeObjectURL(state.exportState.lastObjectUrl);
+      }
+      if (state.exportState.previewObjectUrl) {
+        URL.revokeObjectURL(state.exportState.previewObjectUrl);
       }
     });
   }
