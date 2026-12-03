@@ -26,15 +26,18 @@
     <link rel="canonical" id="canonicalLink" href="https://voicecraftx.netlify.app/" />
 
     <!-- Open Graph / Social Media Preview -->
-    <meta property="og:title" content="VoiceCraftX – Free Online Text to Speech Converter" />
+    <meta property="og:title" content="VoiceCraftX – Free Online Text-to-Speech Studio" />
     <meta
       property="og:description"
-      content="Transform your text into speech with VoiceCraftX. Choose available voices, customize speech speed and pitch, listen instantly, and explore a modern free text-to-speech studio."
+      content="Give Your Text a Voice. Transform written text into speech online, customize speed and pitch, organize scripts, and export WAV, MP3, or WebM audio directly in your browser."
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="VoiceCraftX" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://voicecraftx.netlify.app/" />
-    <meta property="og:image" content="https://voicecraftx.netlify.app/assets/og-image.png" />
+    <meta property="og:image" content="https://voicecraftx.netlify.app/assets/voicecraftx-social-preview.png" />
+    <meta property="og:image:secure_url" content="https://voicecraftx.netlify.app/assets/voicecraftx-social-preview.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
@@ -44,12 +47,12 @@
 
     <!-- Twitter / X Social Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="VoiceCraftX – Free Online Text to Speech Converter" />
+    <meta name="twitter:title" content="VoiceCraftX – Free Online Text-to-Speech Studio" />
     <meta
       name="twitter:description"
-      content="Transform your text into speech with VoiceCraftX. Choose available voices, customize speech speed and pitch, listen instantly, and explore a modern free text-to-speech studio."
+      content="Give Your Text a Voice. Free online browser Text-to-Speech studio with live word highlighting, voice library, and client-side WAV, MP3, or WebM export."
     />
-    <meta name="twitter:image" content="https://voicecraftx.netlify.app/assets/og-image.png" />
+    <meta name="twitter:image" content="https://voicecraftx.netlify.app/assets/voicecraftx-social-preview.png" />
     <meta
       name="twitter:image:alt"
       content="VoiceCraftX — Give Your Text a Voice. Browser-native text-to-speech workstation"
@@ -69,6 +72,7 @@
         "name": "VoiceCraftX",
         "alternateName": "VOICECRAFTX",
         "url": "https://voicecraftx.netlify.app/",
+        "image": "https://voicecraftx.netlify.app/assets/voicecraftx-social-preview.png",
         "description": "VoiceCraftX is a modern text-to-speech platform that transforms written text into speech using available browser-based speech technologies.",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "All",
@@ -96,8 +100,8 @@
       rel="stylesheet"
     />
 
-    <!-- Early theme & canonical URL initialization (CSP-hashed) -->
-    <script>(function(){try{var s=localStorage.getItem('voicecraft_theme_v1')||'system';var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(s==='system'&&d))document.documentElement.classList.add('dark');if(window.location&&/^https?:$/i.test(window.location.protocol)){var p=window.location.pathname;var b=window.location.origin+p.replace(/pages\/[^/]+$/,'').replace(/[^/]*$/,'');var u=window.location.origin+p;var c=document.getElementById('canonicalLink');if(c)c.setAttribute('href',u);var ou=document.querySelector('meta[property="og:url"]');if(ou)ou.setAttribute('content',u);var oi=document.querySelector('meta[property="og:image"]');if(oi)oi.setAttribute('content',b+'assets/og-image.png');var ti=document.querySelector('meta[name="twitter:image"]');if(ti)ti.setAttribute('content',b+'assets/og-image.png');}}catch(e){}})();</script>
+    <!-- Early theme initialization (CSP-hashed) -->
+    <script>(function(){try{var s=localStorage.getItem('voicecraft_theme_v1')||'system';var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(s==='system'&&d))document.documentElement.classList.add('dark');}catch(e){}})();</script>
 
     <link rel="stylesheet" href="style.css" />
 
@@ -218,6 +222,10 @@
                   <i data-lucide="file-text" aria-hidden="true"></i>
                   <span>Load Sample Script</span>
                 </button>
+                <button type="button" id="shareWebsiteBtn" class="btn btn-outline" data-share-trigger>
+                  <i data-lucide="share-2" aria-hidden="true"></i>
+                  <span>Share Website</span>
+                </button>
               </div>
             </div>
 
@@ -324,6 +332,16 @@
             <div class="section-actions">
               <button
                 type="button"
+                id="focusModeBtn"
+                class="btn btn-outline btn-sm"
+                aria-pressed="false"
+                title="Expand editor into distraction-free Focus Mode (Ctrl+Shift+F)"
+              >
+                <i data-lucide="maximize-2" aria-hidden="true"></i>
+                <span>Focus Mode</span>
+              </button>
+              <button
+                type="button"
                 id="readingModeToggleBtn"
                 class="btn btn-secondary btn-sm"
                 aria-pressed="false"
@@ -334,6 +352,10 @@
               <button type="button" id="addToBatchFromEditorBtn" class="btn btn-secondary btn-sm">
                 <i data-lucide="list-plus" aria-hidden="true"></i>
                 <span>Add to Batch</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" data-share-trigger title="Share VoiceCraftX">
+                <i data-lucide="share-2" aria-hidden="true"></i>
+                <span>Share</span>
               </button>
             </div>
           </div>
@@ -354,16 +376,59 @@
             </li>
           </ol>
 
-          <div class="workbench-grid">
-            <!-- Left Column: Editor + Text Tools + Reading View + Audio Player -->
+          <div class="workbench-grid" id="workbenchGrid">
+            <!-- Left Column: Redesigned Text Editor Workspace + Reading View + Audio Player -->
             <div class="workbench-main">
               <!-- Text Editor Panel -->
               <div class="panel editor-panel" id="editorDropZone">
-                <div class="panel-toolbar">
+                <!-- Document Organization Bar -->
+                <div class="editor-doc-bar">
+                  <div class="editor-doc-left">
+                    <i data-lucide="file-audio" class="doc-bar-icon" aria-hidden="true"></i>
+                    <label for="docSelect" class="sr-only">Saved scripts</label>
+                    <select id="docSelect" class="select-input select-xs doc-select" aria-label="Saved local scripts"></select>
+                    <span class="doc-save-status" id="docSaveStatus" aria-live="polite">Saved locally</span>
+                  </div>
+                  <div class="editor-doc-actions">
+                    <button type="button" id="newDocBtn" class="btn btn-ghost btn-xs" title="Create new local script">
+                      <i data-lucide="file-plus-2" aria-hidden="true"></i>
+                      <span>New</span>
+                    </button>
+                    <button type="button" id="renameDocBtn" class="btn btn-ghost btn-xs" title="Rename active script">
+                      <i data-lucide="pencil" aria-hidden="true"></i>
+                      <span>Rename</span>
+                    </button>
+                    <button type="button" id="saveDocBtn" class="btn btn-outline btn-xs" title="Save script locally (Ctrl+S)">
+                      <i data-lucide="save" aria-hidden="true"></i>
+                      <span>Save</span>
+                    </button>
+                    <button type="button" id="deleteDocBtn" class="btn btn-ghost btn-xs btn-danger-text" title="Delete saved script">
+                      <i data-lucide="trash" aria-hidden="true"></i>
+                      <span>Delete</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Inline Rename Script Bar -->
+                <div class="doc-rename-bar" id="docRenameBar" hidden>
+                  <label for="docTitleInput" class="sr-only">Script title</label>
+                  <input
+                    type="text"
+                    id="docTitleInput"
+                    class="text-input text-input-xs"
+                    maxlength="80"
+                    placeholder="Enter script title..."
+                  />
+                  <button type="button" id="confirmRenameDocBtn" class="btn btn-primary btn-xs">Apply</button>
+                  <button type="button" id="cancelRenameDocBtn" class="btn btn-ghost btn-xs">Cancel</button>
+                </div>
+
+                <!-- Primary Editing Toolbar -->
+                <div class="panel-toolbar editor-primary-toolbar">
                   <div class="toolbar-group">
-                    <label for="sampleTextSelect" class="sr-only">Load sample text</label>
-                    <select id="sampleTextSelect" class="select-input select-sm" aria-label="Sample text presets">
-                      <option value="">Load sample text...</option>
+                    <label for="sampleTextSelect" class="sr-only">Load sample script</label>
+                    <select id="sampleTextSelect" class="select-input select-xs" aria-label="Sample text presets">
+                      <option value="">Sample scripts...</option>
                       <option value="editorial">Editorial Narration</option>
                       <option value="walkthrough">Product Walkthrough</option>
                       <option value="numbers">Numbers &amp; Punctuation Test</option>
@@ -371,7 +436,7 @@
                       <option value="multilingual">Multilingual Phrases</option>
                     </select>
 
-                    <label class="btn btn-ghost btn-sm file-upload-label" for="txtFileInput">
+                    <label class="btn btn-outline btn-xs file-upload-label" for="txtFileInput" title="Import local .txt file">
                       <i data-lucide="upload" aria-hidden="true"></i>
                       <span>Import TXT</span>
                     </label>
@@ -382,14 +447,14 @@
                       class="sr-only"
                       aria-label="Import plain text file"
                     />
-                  </div>
 
-                  <div class="toolbar-group">
+                    <span class="toolbar-divider" aria-hidden="true"></span>
+
                     <button
                       type="button"
                       id="undoBtn"
-                      class="btn btn-ghost btn-sm"
-                      title="Undo text edit"
+                      class="btn btn-ghost btn-xs"
+                      title="Undo text edit (Ctrl+Z)"
                       aria-label="Undo"
                       disabled
                     >
@@ -398,40 +463,160 @@
                     <button
                       type="button"
                       id="redoBtn"
-                      class="btn btn-ghost btn-sm"
-                      title="Redo text edit"
+                      class="btn btn-ghost btn-xs"
+                      title="Redo text edit (Ctrl+Y)"
                       aria-label="Redo"
                       disabled
                     >
                       <i data-lucide="redo-2" aria-hidden="true"></i>
                     </button>
+                  </div>
+
+                  <div class="toolbar-group">
+                    <button
+                      type="button"
+                      id="selectAllBtn"
+                      class="btn btn-ghost btn-xs"
+                      title="Select all text in editor"
+                    >
+                      <i data-lucide="check-square" aria-hidden="true"></i>
+                      <span class="toolbar-btn-label">Select All</span>
+                    </button>
                     <button
                       type="button"
                       id="pasteBtn"
-                      class="btn btn-ghost btn-sm"
+                      class="btn btn-ghost btn-xs"
                       title="Paste from clipboard"
                     >
                       <i data-lucide="clipboard-paste" aria-hidden="true"></i>
-                      <span>Paste</span>
+                      <span class="toolbar-btn-label">Paste</span>
                     </button>
                     <button
                       type="button"
                       id="copyBtn"
-                      class="btn btn-ghost btn-sm"
+                      class="btn btn-ghost btn-xs"
                       title="Copy text to clipboard"
                     >
                       <i data-lucide="copy" aria-hidden="true"></i>
-                      <span>Copy</span>
+                      <span class="toolbar-btn-label">Copy</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="toggleFindBtn"
+                      class="btn btn-ghost btn-xs"
+                      aria-expanded="false"
+                      aria-controls="findReplaceBar"
+                      title="Find text (Ctrl+F)"
+                    >
+                      <i data-lucide="search" aria-hidden="true"></i>
+                      <span class="toolbar-btn-label">Find</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="toggleReplaceBtn"
+                      class="btn btn-ghost btn-xs"
+                      aria-expanded="false"
+                      aria-controls="findReplaceBar"
+                      title="Find & Replace (Ctrl+H)"
+                    >
+                      <i data-lucide="replace" aria-hidden="true"></i>
+                      <span class="toolbar-btn-label">Replace</span>
                     </button>
                     <button
                       type="button"
                       id="clearTextBtn"
-                      class="btn btn-ghost btn-sm btn-danger-text"
-                      title="Clear text (Ctrl + Backspace)"
+                      class="btn btn-ghost btn-xs btn-danger-text"
+                      title="Clear text (Ctrl+Backspace)"
                     >
                       <i data-lucide="trash-2" aria-hidden="true"></i>
-                      <span>Clear</span>
+                      <span class="toolbar-btn-label">Clear</span>
                     </button>
+                  </div>
+                </div>
+
+                <!-- Quick Cleanup & Formatting Strip -->
+                <div class="editor-cleanup-strip" aria-label="Text cleanup and formatting tools">
+                  <button type="button" class="cleanup-tool-btn" data-text-tool="spaces" title="Collapse extra spaces">
+                    Extra Spaces
+                  </button>
+                  <button type="button" class="cleanup-tool-btn" data-text-tool="empty-lines" title="Remove blank empty lines">
+                    Empty Lines
+                  </button>
+                  <button type="button" class="cleanup-tool-btn" data-text-tool="breaks" title="Join broken line breaks into smooth flow">
+                    Line Breaks
+                  </button>
+                  <button type="button" class="cleanup-tool-btn" data-text-tool="clean" title="Normalize quotes, tabs, and whitespace">
+                    Clean Text
+                  </button>
+                  <button type="button" class="cleanup-tool-btn" data-text-tool="punctuation" title="Fix spacing around punctuation">
+                    Smart Punctuation
+                  </button>
+                  <button type="button" class="cleanup-tool-btn" data-text-tool="sentences" title="Place each sentence on its own line">
+                    Split Sentences
+                  </button>
+                  <button type="button" class="cleanup-tool-btn" data-text-tool="paragraphs" title="Format clean double-spaced paragraphs">
+                    Paragraphs
+                  </button>
+                  <label for="caseConvertSelect" class="sr-only">Convert text case</label>
+                  <select id="caseConvertSelect" class="select-input select-xs cleanup-case-select" aria-label="Convert text case">
+                    <option value="">Convert Case...</option>
+                    <option value="sentence">Sentence case</option>
+                    <option value="title">Title Case</option>
+                    <option value="upper">UPPERCASE</option>
+                    <option value="lower">lowercase</option>
+                  </select>
+                </div>
+
+                <!-- Inline Find & Replace Panel -->
+                <div class="find-replace-bar" id="findReplaceBar" hidden>
+                  <div class="find-replace-row">
+                    <div class="find-input-wrap">
+                      <i data-lucide="search" aria-hidden="true"></i>
+                      <label for="findInput" class="sr-only">Find text</label>
+                      <input
+                        type="text"
+                        id="findInput"
+                        class="text-input text-input-xs"
+                        placeholder="Find in script..."
+                      />
+                      <button
+                        type="button"
+                        id="findMatchCaseBtn"
+                        class="btn btn-ghost btn-xs find-case-btn"
+                        aria-pressed="false"
+                        title="Match exact letter case"
+                      >
+                        Aa
+                      </button>
+                    </div>
+                    <span class="find-match-count tabular-nums" id="findMatchCount">0 of 0</span>
+                    <div class="find-nav-btns">
+                      <button type="button" id="findPrevBtn" class="btn btn-outline btn-xs" title="Previous match" aria-label="Previous match">
+                        <i data-lucide="chevron-up" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" id="findNextBtn" class="btn btn-outline btn-xs" title="Next match" aria-label="Next match">
+                        <i data-lucide="chevron-down" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" id="closeFindBarBtn" class="btn btn-ghost btn-xs" title="Close Find & Replace (Esc)" aria-label="Close Find & Replace">
+                        <i data-lucide="x" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="find-replace-row" id="replaceInputRow">
+                    <div class="find-input-wrap">
+                      <i data-lucide="replace" aria-hidden="true"></i>
+                      <label for="replaceInput" class="sr-only">Replace with</label>
+                      <input
+                        type="text"
+                        id="replaceInput"
+                        class="text-input text-input-xs"
+                        placeholder="Replace with..."
+                      />
+                    </div>
+                    <div class="find-nav-btns">
+                      <button type="button" id="replaceOneBtn" class="btn btn-secondary btn-xs">Replace</button>
+                      <button type="button" id="replaceAllBtn" class="btn btn-outline btn-xs">Replace All</button>
+                    </div>
                   </div>
                 </div>
 
@@ -441,14 +626,15 @@
                   <p>Drop your .txt file here to load it into the editor</p>
                 </div>
 
+                <!-- Focused Writing Canvas -->
                 <div class="editor-wrapper">
                   <label for="ttsTextInput" class="sr-only">Text to convert to speech</label>
                   <textarea
                     id="ttsTextInput"
                     class="tts-textarea"
-                    rows="10"
+                    rows="11"
                     aria-describedby="charLimitText"
-                    placeholder="Start typing or paste your text here, or drag and drop a .txt file.&#10;&#10;Quick tips: Use periods and commas for natural pauses, press Ctrl + Enter to start speaking, or pick a sample script above."
+                    placeholder="Start typing or paste your script here, pick a sample script, or drag and drop a .txt file...&#10;&#10;Writing tips: Use periods and commas for natural breathing pauses, organize multiple scripts locally above, or press Ctrl + Enter anytime to convert your text to speech."
                     spellcheck="true"
                   ></textarea>
                 </div>
@@ -466,7 +652,7 @@
                   <span class="editor-validation-msg" id="editorValidationMsg" role="status"></span>
                 </div>
 
-                <!-- Text Statistics Dashboard -->
+                <!-- 7-Metric Text Statistics Dashboard -->
                 <div class="stats-bar" aria-label="Text statistics">
                   <div class="stat-cell">
                     <span class="stat-label">Characters</span>
@@ -489,48 +675,41 @@
                     <span class="stat-value tabular-nums" id="statParagraphs">0</span>
                   </div>
                   <div class="stat-cell">
-                    <span class="stat-label">Est. Duration</span>
+                    <span class="stat-label">Reading Time</span>
+                    <span class="stat-value tabular-nums" id="statReadTime">0:00</span>
+                  </div>
+                  <div class="stat-cell">
+                    <span class="stat-label">Speaking Time</span>
                     <span class="stat-value tabular-nums" id="statDuration">0:00</span>
                   </div>
                 </div>
 
-                <!-- Advanced Text Processing Utilities (Collapsible for a calmer interface) -->
-                <details class="text-tools-details">
-                  <summary class="text-tools-summary">
-                    <span>Text Formatting &amp; Cleanup Tools</span>
-                    <span class="text-tools-hint">Spaces, line breaks, punctuation &amp; case</span>
-                  </summary>
-                  <div class="text-tools-bar" aria-label="Text formatting utilities">
-                    <div class="tools-buttons">
-                      <button type="button" class="btn btn-outline btn-xs" data-text-tool="spaces">
-                        Remove Extra Spaces
-                      </button>
-                      <button type="button" class="btn btn-outline btn-xs" data-text-tool="breaks">
-                        Remove Line Breaks
-                      </button>
-                      <button type="button" class="btn btn-outline btn-xs" data-text-tool="clean">
-                        Clean Formatting
-                      </button>
-                      <button type="button" class="btn btn-outline btn-xs" data-text-tool="punctuation">
-                        Smart Punctuation
-                      </button>
-                      <button type="button" class="btn btn-outline btn-xs" data-text-tool="sentences">
-                        Split Sentences
-                      </button>
-                      <button type="button" class="btn btn-outline btn-xs" data-text-tool="paragraphs">
-                        Format Paragraphs
-                      </button>
-                      <label for="caseConvertSelect" class="sr-only">Convert text case</label>
-                      <select id="caseConvertSelect" class="select-input select-xs" aria-label="Convert text case">
-                        <option value="">Convert Case...</option>
-                        <option value="sentence">Sentence case</option>
-                        <option value="title">Title Case</option>
-                        <option value="upper">UPPERCASE</option>
-                        <option value="lower">lowercase</option>
-                      </select>
-                    </div>
+                <!-- Primary Conversion CTA & Secondary Action Bar -->
+                <div class="editor-conversion-bar">
+                  <button
+                    type="button"
+                    id="playBtn"
+                    class="btn btn-primary convert-primary-btn"
+                    title="Convert editor text to speech (Ctrl+Enter)"
+                  >
+                    <i data-lucide="play" aria-hidden="true"></i>
+                    <span id="playBtnLabel">CONVERT TO SPEECH</span>
+                  </button>
+                  <div class="editor-secondary-ctas">
+                    <button type="button" id="editorPreviewBtn" class="btn btn-secondary btn-sm" title="Preview selected voice sample">
+                      <i data-lucide="volume-2" aria-hidden="true"></i>
+                      <span>Preview Voice</span>
+                    </button>
+                    <button type="button" id="editorSaveBtn" class="btn btn-outline btn-sm" title="Save script locally">
+                      <i data-lucide="bookmark-check" aria-hidden="true"></i>
+                      <span>Save Text</span>
+                    </button>
+                    <button type="button" id="editorClearQuickBtn" class="btn btn-ghost btn-sm btn-danger-text" title="Clear editor text">
+                      <i data-lucide="eraser" aria-hidden="true"></i>
+                      <span>Clear</span>
+                    </button>
                   </div>
-                </details>
+                </div>
               </div>
 
               <!-- Reading Mode / Live Speech Highlight Panel -->
@@ -605,15 +784,6 @@
                 <!-- Transport Controls -->
                 <div class="player-controls-row">
                   <div class="transport-buttons">
-                    <button
-                      type="button"
-                      id="playBtn"
-                      class="btn btn-primary"
-                      title="Play speech (Ctrl + Enter)"
-                    >
-                      <i data-lucide="play" aria-hidden="true"></i>
-                      <span>Play</span>
-                    </button>
                     <button
                       type="button"
                       id="pauseResumeBtn"
@@ -1570,6 +1740,18 @@
                   <dt><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd></dt>
                   <dd>Undo or redo text edits</dd>
                 </div>
+                <div class="shortcut-row">
+                  <dt><kbd>Ctrl</kbd> + <kbd>F</kbd> / <kbd>H</kbd></dt>
+                  <dd>Open Find or Find &amp; Replace inside the editor</dd>
+                </div>
+                <div class="shortcut-row">
+                  <dt><kbd>Ctrl</kbd> + <kbd>S</kbd></dt>
+                  <dd>Save the active script locally to your browser</dd>
+                </div>
+                <div class="shortcut-row">
+                  <dt><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd></dt>
+                  <dd>Toggle distraction-free editor Focus Mode</dd>
+                </div>
               </dl>
             </div>
 
@@ -1704,6 +1886,12 @@
               VoiceCraftX is a modern text-to-speech platform that transforms written text into
               speech using available browser-based speech technologies.
             </p>
+            <div class="footer-share-wrap">
+              <button type="button" class="btn btn-outline btn-xs" data-share-trigger>
+                <i data-lucide="share-2" aria-hidden="true"></i>
+                <span>Share VoiceCraftX</span>
+              </button>
+            </div>
           </div>
 
           <nav class="footer-nav-col" aria-label="Quick links">
@@ -1753,6 +1941,67 @@
           <button type="button" id="confirmModalAcceptBtn" class="btn btn-danger btn-sm">
             Confirm
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Social Share Modal -->
+    <div id="shareModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle" hidden>
+      <div class="modal-card share-modal-card">
+        <div class="modal-header-row">
+          <h3 id="shareModalTitle" class="modal-title">Share VoiceCraftX</h3>
+          <button type="button" id="closeShareModalBtn" class="btn btn-ghost btn-xs share-modal-close" aria-label="Close share dialog" title="Close (Esc)">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="share-preview-card">
+          <img
+            src="assets/voicecraftx-social-preview.png"
+            alt="VoiceCraftX — Give Your Text a Voice. Social media preview card"
+            class="share-preview-img"
+            width="1200"
+            height="630"
+            loading="lazy"
+          />
+          <div class="share-preview-body">
+            <span class="share-preview-domain">voicecraftx.netlify.app</span>
+            <h4 class="share-preview-title">VoiceCraftX – Free Online Text-to-Speech Studio</h4>
+            <p class="share-preview-desc">Give Your Text a Voice. Convert text into speech locally with speed/pitch tuning and WAV/MP3/WebM export.</p>
+          </div>
+        </div>
+
+        <div class="share-url-row">
+          <label for="shareUrlInput" class="sr-only">Shareable VoiceCraftX URL</label>
+          <input type="url" id="shareUrlInput" class="text-input text-input-xs" readonly value="https://voicecraftx.netlify.app/" />
+          <button type="button" id="shareCopyLinkBtn" class="btn btn-primary btn-sm">
+            <i data-lucide="copy" aria-hidden="true"></i>
+            <span id="shareCopyLabel">Copy Link</span>
+          </button>
+        </div>
+
+        <button type="button" id="shareNativeBtn" class="btn btn-secondary btn-sm btn-full" hidden>
+          <i data-lucide="share" aria-hidden="true"></i>
+          <span>Share via Device Sheet</span>
+        </button>
+
+        <div class="share-platforms-grid" aria-label="Share on social platforms">
+          <a id="shareWhatsAppLink" href="https://api.whatsapp.com/send?text=VoiceCraftX%20%E2%80%93%20Give%20Your%20Text%20a%20Voice.%20https%3A%2F%2Fvoicecraftx.netlify.app%2F" target="_blank" rel="noopener noreferrer" class="share-platform-btn">
+            <i data-lucide="message-circle" aria-hidden="true"></i>
+            <span>WhatsApp</span>
+          </a>
+          <a id="shareTelegramLink" href="https://t.me/share/url?url=https%3A%2F%2Fvoicecraftx.netlify.app%2F&amp;text=VoiceCraftX%20%E2%80%93%20Give%20Your%20Text%20a%20Voice." target="_blank" rel="noopener noreferrer" class="share-platform-btn">
+            <i data-lucide="send" aria-hidden="true"></i>
+            <span>Telegram</span>
+          </a>
+          <a id="shareFacebookLink" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fvoicecraftx.netlify.app%2F" target="_blank" rel="noopener noreferrer" class="share-platform-btn">
+            <i data-lucide="globe" aria-hidden="true"></i>
+            <span>Facebook</span>
+          </a>
+          <a id="shareXLink" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fvoicecraftx.netlify.app%2F&amp;text=VoiceCraftX%20%E2%80%93%20Give%20Your%20Text%20a%20Voice." target="_blank" rel="noopener noreferrer" class="share-platform-btn">
+            <i data-lucide="at-sign" aria-hidden="true"></i>
+            <span>X (Twitter)</span>
+          </a>
         </div>
       </div>
     </div>

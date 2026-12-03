@@ -57,9 +57,12 @@ Because all speech playback, preferences, and local audio generation run directl
 - **Real-Time Browser Speech Playback**: Uses `window.speechSynthesis` with Play, Pause, Resume, Stop, Skip Forward, Skip Backward, Loop, live elapsed/estimated timing, interactive progress scrubbing, and active word highlighting.
 - **Voice Library & Filters**: Discovers all browser and OS-installed voices with filters for language/locale, inferred voice style, search query, Favorites, and Recently Used voices.
 - **Speech Tuning & Presets**: Real-time sliders for Rate (`0.5x–2.0x`), Pitch (`0.5x–2.0x`), Volume (`0%–100%`), configurable punctuation pause durations, and built-in presets (*Standard Narration*, *Fast Podcast*, *Calm Storytelling*, *High Clarity*, *Accessibility Slow*).
-- **Text Studio Tools**:
-  - Smart `.txt` plain-text file upload and drag-and-drop import (validated for `.txt` extension, `text/plain` MIME type, binary NUL-byte rejection, and 2 MB size limit)
-  - Live word count, character count, sentence counter, estimated reading time, Undo/Redo history, Find & Replace, text normalization, and auto-saved draft/history via `localStorage`
+- **Redesigned Text Studio Workspace**:
+  - **Local Document Workspace**: Create, switch, rename, save (`Ctrl/Cmd+S`), and delete multiple scripts stored locally in `localStorage`, with live *Saved locally* / *Unsaved changes* status
+  - **Dual-Tier Toolbar & Quick Cleanup Strip**: Sample Scripts, `.txt` file upload/drag-and-drop import (`.txt` extension, `text/plain` MIME, binary NUL-byte rejection, 2 MB limit), Undo/Redo, Select All, Paste, Copy, Find (`Ctrl/Cmd+F`), Replace (`Ctrl/Cmd+H`), Clear, plus one-click cleanup buttons (`Extra Spaces`, `Empty Lines`, `Line Breaks`, `Clean Text`, `Smart Punctuation`, `Split Sentences`, `Paragraphs`, `Convert Case`)
+  - **Inline Find & Replace**: Real-time match counting (`X of Y`), `Match Case` toggle, Previous/Next selection navigation inside the editor, single Replace, and Replace All with Undo support
+  - **Focus Mode & 7-Metric Statistics Dashboard**: Distraction-free writing mode (`Ctrl/Cmd+Shift+F`), live Characters, No Spaces, Words, Sentences, Paragraphs, Reading Time, and Speaking Time metrics, plus a prominent `CONVERT TO SPEECH` action bar
+- **Built-In Social Share Modal**: Accessible **Share Website** trigger across the Hero, Studio header, and Footer supporting native `navigator.share` (where available), Copy Link with instant confirmation, and direct WhatsApp, Telegram, Facebook, and X share links
 - **Multi-Format Audio Export**: Synthesizes downloadable **WAV** (PCM), **MP3** (via client-side `lamejs`), and **WebM** (via `MediaRecorder` where supported) alongside an interactive **Web Audio API** waveform visualizer.
 - **Batch Text-to-Speech Queue**: Queue multiple scripts from pasted lines or `.txt` files, assign per-entry voices, play sequentially, or export sequentially as separate audio files.
 - **Dedicated Informational & Legal Pages**: Standalone static pages under `pages/` for About VoiceCraftX, Privacy Policy, Terms & Conditions, Disclaimer, Acceptable Use Policy, Accessibility Statement, and Contact, alongside in-app Keyboard Shortcuts and Troubleshooting FAQ views.
@@ -73,16 +76,16 @@ Because all speech playback, preferences, and local audio generation run directl
 
 - **Target Production URL**: `https://voicecraftx.netlify.app/` *(live availability subject to Netlify site rename completion)*
 
-VoiceCraftX is distributed as a static website package ready for immediate deployment on Netlify, GitHub Pages, Cloudflare Pages, Vercel, or any standard static web host. Canonical metadata, `robots.txt`, and `sitemap.xml` are pre-configured for `https://voicecraftx.netlify.app/`, and the early inline `<script>` dynamically reflects `window.location.origin` when served from any custom or preview HTTP/HTTPS host.
+VoiceCraftX is distributed as a static website package ready for immediate deployment on Netlify, GitHub Pages, Cloudflare Pages, Vercel, or any standard static web host. Canonical, Open Graph, and Twitter Card metadata along with `robots.txt` and `sitemap.xml` are statically configured in initial HTML for `https://voicecraftx.netlify.app/` so social crawlers and search bots read complete link previews without executing JavaScript.
 
 ---
 
 ## Screenshots
 
-A 1200×630 Open Graph preview banner is included at [`assets/og-image.png`](assets/og-image.png) alongside the standalone brand mark [`assets/logo.png`](assets/logo.png).
+A dedicated `1200×630` Open Graph & Twitter/X social preview banner is included at [`assets/voicecraftx-social-preview.png`](assets/voicecraftx-social-preview.png) alongside [`assets/og-image.png`](assets/og-image.png) and the standalone brand mark [`assets/logo.png`](assets/logo.png).
 
 <p align="center">
-  <img src="assets/og-image.png" alt="VoiceCraftX Social Preview Card" width="760" />
+  <img src="assets/voicecraftx-social-preview.png" alt="VoiceCraftX Social Media Preview Card (1200x630)" width="760" />
 </p>
 
 > Tip: Once live on your deployment domain, you can capture live desktop (`1280×800`) and mobile (`375×812`) screenshots of your running instance and add them here.
@@ -123,10 +126,11 @@ VoiceCraftX/
 ├── LICENSE                      # MIT License
 ├── README.md                    # Project & deployment documentation
 ├── assets/
-│   ├── logo.png                 # VoiceCraftX primary brand emblem (512×512)
-│   ├── logo-compact.svg         # VoiceCraftX compact navbar/footer vector emblem
-│   ├── og-image.png             # VoiceCraftX Open Graph social share preview (1200×630)
-│   ├── hazim-bashir-dev.png     # Official Developer logo used in global About Developer UI
+│   ├── logo.png                      # VoiceCraftX primary brand emblem (512×512)
+│   ├── logo-compact.svg              # VoiceCraftX compact navbar/footer vector emblem
+│   ├── voicecraftx-social-preview.png# Primary Open Graph & Twitter/X preview card (1200×630)
+│   ├── og-image.png                  # Secondary OG preview asset (1200×630)
+│   ├── hazim-bashir-dev.png          # Official Developer logo used in global About Developer UI
 │   └── icons/
 │       ├── icon-192.png         # PWA icon (192×192)
 │       ├── icon-512.png         # PWA icon (512×512)
@@ -191,8 +195,18 @@ No `npm install`, transpiler, or environment variables are required to run **Voi
 
 1. [`robots.txt`](robots.txt) points search crawlers to `Sitemap: https://voicecraftx.netlify.app/sitemap.xml`.
 2. [`sitemap.xml`](sitemap.xml) lists `https://voicecraftx.netlify.app/` and all 7 static routes under `pages/*.html`.
-3. [`index.html`](index.html) and [`pages/*.html`](pages/) define unique `<title>`, `<meta name="description">`, `<link rel="canonical">`, Open Graph metadata (`og:image` targeting `assets/og-image.png`), Twitter summary cards, and JSON-LD `WebApplication` structured data on `index.html`.
+3. [`index.html`](index.html) and [`pages/*.html`](pages/) define unique `<title>`, `<meta name="description">`, `<link rel="canonical">`, full static Open Graph tags (`og:type`, `og:title`, `og:description`, `og:image`, `og:image:secure_url`, `og:image:type="image/png"`, `og:image:width="1200"`, `og:image:height="630"`, `og:image:alt`, `og:url`, `og:site_name`, `og:locale="en_US"`) pointing to `https://voicecraftx.netlify.app/assets/voicecraftx-social-preview.png`, full Twitter/X summary large-image tags (`twitter:card="summary_large_image"`), and JSON-LD `WebApplication` structured data on `index.html`.
 4. If you deploy to a different custom domain, update `https://voicecraftx.netlify.app` across `robots.txt`, `sitemap.xml`, `index.html`, and `pages/*.html`.
+
+### Social Media Link Preview Testing & Cache Refresh
+
+Social messaging apps and link crawlers do not execute client-side JavaScript and cache previews aggressively. After deploying or updating `assets/voicecraftx-social-preview.png`:
+
+1. **Verify public HTTPS image delivery**: Open `https://voicecraftx.netlify.app/assets/voicecraftx-social-preview.png` directly in an incognito browser tab and confirm HTTP `200 OK` with `Content-Type: image/png` (no authentication wall or redirect).
+2. **Facebook / WhatsApp**: Open [Meta Sharing Debugger](https://developers.facebook.com/tools/debug/), enter `https://voicecraftx.netlify.app/`, click **Debug**, and click **Scrape Again** to purge cached previews (WhatsApp shares Meta's Open Graph scraper cache).
+3. **LinkedIn**: Open [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/), paste your live HTTPS URL, and click **Inspect** to force a fresh preview fetch.
+4. **Telegram**: Message Telegram's official `@WebpageBot` with your URL to trigger an instant preview cache refresh across Telegram chats.
+5. **X (Twitter) & Discord**: Paste your live URL into a draft post or test channel (Discord respects `og:image` + `twitter:card="summary_large_image"` on first fetch; append a one-time query check if testing rapid updates).
 
 ---
 

@@ -18,13 +18,20 @@
     <meta property="og:description" content="Official support and developer contact channels for VoiceCraftX." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="VoiceCraftX" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://voicecraftx.netlify.app/pages/contact.html" />
-    <meta property="og:image" content="https://voicecraftx.netlify.app/assets/og-image.png" />
+    <meta property="og:image" content="https://voicecraftx.netlify.app/assets/voicecraftx-social-preview.png" />
+    <meta property="og:image:secure_url" content="https://voicecraftx.netlify.app/assets/voicecraftx-social-preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="VoiceCraftX — Give Your Text a Voice. Free Online Text-to-Speech Studio" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Contact &amp; Support – VoiceCraftX" />
     <meta name="twitter:description" content="Get support or contact Hazim Bashir regarding VoiceCraftX." />
-    <meta name="twitter:image" content="https://voicecraftx.netlify.app/assets/og-image.png" />
+    <meta name="twitter:image" content="https://voicecraftx.netlify.app/assets/voicecraftx-social-preview.png" />
+    <meta name="twitter:image:alt" content="VoiceCraftX — Give Your Text a Voice. Free Online Text-to-Speech Studio" />
 
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="icon" type="image/x-icon" href="../favicon.ico" sizes="any" />
@@ -38,7 +45,7 @@
       rel="stylesheet"
     />
 
-    <script>(function(){try{var s=localStorage.getItem('voicecraft_theme_v1')||'system';var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(s==='system'&&d))document.documentElement.classList.add('dark');if(window.location&&/^https?:$/i.test(window.location.protocol)){var p=window.location.pathname;var b=window.location.origin+p.replace(/pages\/[^/]+$/,'').replace(/[^/]*$/,'');var u=window.location.origin+p;var c=document.getElementById('canonicalLink');if(c)c.setAttribute('href',u);var ou=document.querySelector('meta[property="og:url"]');if(ou)ou.setAttribute('content',u);var oi=document.querySelector('meta[property="og:image"]');if(oi)oi.setAttribute('content',b+'assets/og-image.png');var ti=document.querySelector('meta[name="twitter:image"]');if(ti)ti.setAttribute('content',b+'assets/og-image.png');}}catch(e){}})();</script>
+    <script>(function(){try{var s=localStorage.getItem('voicecraft_theme_v1')||'system';var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(s==='system'&&d))document.documentElement.classList.add('dark');}catch(e){}})();</script>
     <link rel="stylesheet" href="../style.css" />
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.546.0/dist/umd/lucide.min.js" defer></script>
     <script src="../script.js" defer></script>
@@ -199,6 +206,12 @@
               VoiceCraftX is a modern text-to-speech platform that transforms written text into
               speech using available browser-based speech technologies.
             </p>
+            <div class="footer-share-wrap">
+              <button type="button" class="btn btn-outline btn-xs" data-share-trigger>
+                <i data-lucide="share-2" aria-hidden="true"></i>
+                <span>Share VoiceCraftX</span>
+              </button>
+            </div>
           </div>
 
           <nav class="footer-nav-col" aria-label="Quick links">
@@ -235,6 +248,56 @@
         </div>
       </div>
     </footer>
+
+    <!-- Social Share Modal -->
+    <div id="shareModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle" hidden>
+      <div class="modal-card share-modal-card">
+        <div class="modal-header-row">
+          <h3 id="shareModalTitle" class="modal-title">Share VoiceCraftX</h3>
+          <button type="button" id="closeShareModalBtn" class="btn btn-ghost btn-xs share-modal-close" aria-label="Close share dialog" title="Close (Esc)">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="share-preview-card">
+          <img src="../assets/voicecraftx-social-preview.png" alt="VoiceCraftX — Give Your Text a Voice. Social media preview card" class="share-preview-img" width="1200" height="630" loading="lazy" />
+          <div class="share-preview-body">
+            <span class="share-preview-domain">voicecraftx.netlify.app</span>
+            <h4 class="share-preview-title">VoiceCraftX – Free Online Text-to-Speech Studio</h4>
+            <p class="share-preview-desc">Give Your Text a Voice. Convert text into speech locally with speed/pitch tuning and WAV/MP3/WebM export.</p>
+          </div>
+        </div>
+        <div class="share-url-row">
+          <label for="shareUrlInput" class="sr-only">Shareable VoiceCraftX URL</label>
+          <input type="url" id="shareUrlInput" class="text-input text-input-xs" readonly value="https://voicecraftx.netlify.app/" />
+          <button type="button" id="shareCopyLinkBtn" class="btn btn-primary btn-sm">
+            <i data-lucide="copy" aria-hidden="true"></i>
+            <span id="shareCopyLabel">Copy Link</span>
+          </button>
+        </div>
+        <button type="button" id="shareNativeBtn" class="btn btn-secondary btn-sm btn-full" hidden>
+          <i data-lucide="share" aria-hidden="true"></i>
+          <span>Share via Device Sheet</span>
+        </button>
+        <div class="share-platforms-grid" aria-label="Share on social platforms">
+          <a id="shareWhatsAppLink" href="https://api.whatsapp.com/send?text=VoiceCraftX%20%E2%80%93%20Give%20Your%20Text%20a%20Voice.%20https%3A%2F%2Fvoicecraftx.netlify.app%2F" target="_blank" rel="noopener noreferrer" class="share-platform-btn">
+            <i data-lucide="message-circle" aria-hidden="true"></i>
+            <span>WhatsApp</span>
+          </a>
+          <a id="shareTelegramLink" href="https://t.me/share/url?url=https%3A%2F%2Fvoicecraftx.netlify.app%2F&amp;text=VoiceCraftX%20%E2%80%93%20Give%20Your%20Text%20a%20Voice." target="_blank" rel="noopener noreferrer" class="share-platform-btn">
+            <i data-lucide="send" aria-hidden="true"></i>
+            <span>Telegram</span>
+          </a>
+          <a id="shareFacebookLink" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fvoicecraftx.netlify.app%2F" target="_blank" rel="noopener noreferrer" class="share-platform-btn">
+            <i data-lucide="globe" aria-hidden="true"></i>
+            <span>Facebook</span>
+          </a>
+          <a id="shareXLink" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fvoicecraftx.netlify.app%2F&amp;text=VoiceCraftX%20%E2%80%93%20Give%20Your%20Text%20a%20Voice." target="_blank" rel="noopener noreferrer" class="share-platform-btn">
+            <i data-lucide="at-sign" aria-hidden="true"></i>
+            <span>X (Twitter)</span>
+          </a>
+        </div>
+      </div>
+    </div>
 
     <div id="devFloatingWidget" class="dev-floating-widget is-visible" aria-label="Developer attribution">
       <button type="button" id="devFabBtn" class="dev-fab-btn" aria-label="Toggle developer attribution" aria-expanded="false" aria-controls="devAttributionBar" title="About Developer — Hazim Bashir">

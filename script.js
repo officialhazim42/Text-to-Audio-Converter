@@ -17,6 +17,8 @@
     recentVoices: 'voicecraft_recent_voices_v1',
     history: 'voicecraft_history_v1',
     presets: 'voicecraft_presets_v1',
+    documents: 'voicecraft_documents_v1',
+    activeDocId: 'voicecraft_active_doc_v1',
   };
 
   const RECOMMENDED_CHAR_LIMIT = 50000;
@@ -133,6 +135,18 @@
     recentVoices: [],
     history: [],
     presets: [],
+    documents: [],
+    activeDocId: '',
+    docDirty: false,
+    focusMode: false,
+
+    findState: {
+      open: false,
+      replaceOpen: false,
+      matchCase: false,
+      matches: [],
+      activeIndex: -1,
+    },
 
     voiceTab: 'all',
     voiceSearch: '',
@@ -186,12 +200,18 @@
       'heroStartBtn', 'heroSampleBtn', 'heroWaveform',
       'kpiVoiceCount', 'kpiSpeechStatus', 'kpiExportSupport', 'kpiStorageStatus',
       'globalAlertBanner', 'globalAlertTitle', 'globalAlertMessage',
-      'readingModeToggleBtn', 'addToBatchFromEditorBtn',
+      'workbenchGrid', 'focusModeBtn', 'readingModeToggleBtn', 'addToBatchFromEditorBtn',
+      'docSelect', 'docSaveStatus', 'newDocBtn', 'renameDocBtn', 'saveDocBtn', 'deleteDocBtn',
+      'docRenameBar', 'docTitleInput', 'confirmRenameDocBtn', 'cancelRenameDocBtn',
       'editorDropZone', 'dropOverlay', 'sampleTextSelect', 'txtFileInput',
-      'undoBtn', 'redoBtn', 'pasteBtn', 'copyBtn', 'clearTextBtn', 'ttsTextInput',
+      'undoBtn', 'redoBtn', 'selectAllBtn', 'pasteBtn', 'copyBtn',
+      'toggleFindBtn', 'toggleReplaceBtn', 'clearTextBtn', 'ttsTextInput',
+      'findReplaceBar', 'findInput', 'findMatchCaseBtn', 'findMatchCount',
+      'findPrevBtn', 'findNextBtn', 'closeFindBarBtn',
+      'replaceInputRow', 'replaceInput', 'replaceOneBtn', 'replaceAllBtn',
       'charLimitFill', 'charLimitText', 'editorValidationMsg',
-      'statChars', 'statCharsNoSpaces', 'statWords', 'statSentences', 'statParagraphs', 'statDuration',
-      'caseConvertSelect',
+      'statChars', 'statCharsNoSpaces', 'statWords', 'statSentences', 'statParagraphs', 'statReadTime', 'statDuration',
+      'caseConvertSelect', 'playBtnLabel', 'editorPreviewBtn', 'editorSaveBtn', 'editorClearQuickBtn',
       'readingPanel', 'sectionSizeSelect', 'closeReadingModeBtn', 'readingContent',
       'playerStatusIndicator', 'playerStatusText', 'playerVoiceMeta', 'playerVisualizer',
       'liveTranscriptBox', 'transcriptPlaceholder', 'transcriptActive',
@@ -214,6 +234,8 @@
       'batchTxtImport', 'clearBatchBtn', 'batchAddForm', 'batchTitleInput', 'batchTextInput',
       'batchVoiceSelect', 'batchQueueStatus', 'batchPlayAllBtn', 'batchStopBtn', 'batchExportAllBtn',
       'batchTableBody', 'batchEmptyState',
+      'shareModal', 'closeShareModalBtn', 'shareUrlInput', 'shareCopyLinkBtn', 'shareCopyLabel',
+      'shareNativeBtn', 'shareWhatsAppLink', 'shareTelegramLink', 'shareFacebookLink', 'shareXLink',
       'devFloatingWidget', 'devFabBtn', 'devAttributionBar',
       'devOpenProfileBtn', 'devCollapseBtn', 'backToTopBtn',
       'devProfileModal', 'closeDevProfileBtn', 'devCopyDiscordBtn',
@@ -394,10 +416,12 @@
     const paragraphs = trimmed
       ? trimmed.split(/\n\s*\n/).filter((p) => p.trim().length > 0).length
       : 0;
-    const baseWpm = 155;
-    const estSeconds = words > 0 ? Math.max(1, Math.round((words / (baseWpm * state.settings.rate)) * 60)) : 0;
+    const readWpm = 200;
+    const speakBaseWpm = 155;
+    const readSeconds = words > 0 ? Math.max(1, Math.round((words / readWpm) * 60)) : 0;
+    const estSeconds = words > 0 ? Math.max(1, Math.round((words / (speakBaseWpm * state.settings.rate)) * 60)) : 0;
 
-    return { chars, charsNoSpaces, words, sentences, paragraphs, estSeconds };
+    return { chars, charsNoSpaces, words, sentences, paragraphs, readSeconds, estSeconds };
   }
 
   function updateEditorStats() {
@@ -409,6 +433,9 @@
     el.statWords.textContent = stats.words.toLocaleString();
     el.statSentences.textContent = stats.sentences.toLocaleString();
     el.statParagraphs.textContent = stats.paragraphs.toLocaleString();
+    if (el.statReadTime) {
+      el.statReadTime.textContent = formatTime(stats.readSeconds);
+    }
     el.statDuration.textContent = formatTime(stats.estSeconds);
 
     const ratio = Math.min(100, (stats.chars / RECOMMENDED_CHAR_LIMIT) * 100);
@@ -422,6 +449,10 @@
         'Extremely long text detected. Playback uses sentence chunking; audio export may take extra time.';
     } else {
       el.editorValidationMsg.textContent = '';
+    }
+
+    if (state.findState.open) {
+      updateFindMatches({ scrollToActive: false });
     }
 
     if (state.readingMode) {
@@ -445,12 +476,15 @@
     el.redoBtn.disabled = state.redoStack.length === 0;
   }
 
-  function setEditorText(newText, { recordUndo = true } = {}) {
+  function setEditorText(newText, { recordUndo = true, keepDirty = true } = {}) {
     el.ttsTextInput.value = newText;
     if (recordUndo) {
       pushUndoSnapshot(newText);
     }
     updateEditorStats();
+    if (keepDirty) {
+      syncDirtyStateFromEditor();
+    }
   }
 
   function performUndo() {
@@ -470,6 +504,342 @@
     updateUndoRedoButtons();
   }
 
+  /* ------------------------------------------------------------------------
+     Document Workspace Organization & Local Persistence
+     ------------------------------------------------------------------------ */
+  function getActiveDocument() {
+    return state.documents.find((d) => d.id === state.activeDocId) || null;
+  }
+
+  function setDocSaveStatus(dirty) {
+    state.docDirty = Boolean(dirty);
+    if (!el.docSaveStatus) return;
+    el.docSaveStatus.textContent = state.docDirty ? 'Unsaved changes' : 'Saved locally';
+    el.docSaveStatus.classList.toggle('is-unsaved', state.docDirty);
+  }
+
+  function syncDirtyStateFromEditor() {
+    const active = getActiveDocument();
+    if (!active) return;
+    setDocSaveStatus(el.ttsTextInput.value !== active.content);
+  }
+
+  function renderDocumentSelect() {
+    if (!el.docSelect) return;
+    el.docSelect.innerHTML = '';
+    state.documents.forEach((doc) => {
+      const opt = document.createElement('option');
+      opt.value = doc.id;
+      opt.textContent = doc.title || 'Untitled Script';
+      el.docSelect.appendChild(opt);
+    });
+    if (state.activeDocId) {
+      el.docSelect.value = state.activeDocId;
+    }
+  }
+
+  function persistDocuments() {
+    safeWriteJSON(STORAGE_KEYS.documents, state.documents);
+    try {
+      localStorage.setItem(STORAGE_KEYS.activeDocId, state.activeDocId);
+    } catch (err) {
+      // Ignore storage error
+    }
+  }
+
+  function loadDocumentIntoEditor(doc) {
+    if (!doc) return;
+    state.activeDocId = doc.id;
+    state.undoStack = [doc.content || ''];
+    state.redoStack = [];
+    updateUndoRedoButtons();
+    setEditorText(doc.content || '', { recordUndo: false, keepDirty: false });
+    setDocSaveStatus(false);
+    renderDocumentSelect();
+    persistDocuments();
+  }
+
+  function initDocumentsWorkspace() {
+    const storedDocs = safeReadJSON(STORAGE_KEYS.documents, []);
+    if (Array.isArray(storedDocs) && storedDocs.length > 0) {
+      state.documents = storedDocs.filter((d) => d && typeof d.id === 'string');
+    }
+
+    if (state.documents.length === 0) {
+      state.documents = [
+        {
+          id: `doc_${Date.now()}`,
+          title: 'Untitled Script',
+          content: '',
+          updatedAt: Date.now(),
+        },
+      ];
+    }
+
+    let savedActiveId = '';
+    try {
+      savedActiveId = localStorage.getItem(STORAGE_KEYS.activeDocId) || '';
+    } catch (err) {
+      savedActiveId = '';
+    }
+
+    const active =
+      state.documents.find((d) => d.id === savedActiveId) || state.documents[0];
+    loadDocumentIntoEditor(active);
+  }
+
+  function saveActiveDocument({ silent = false } = {}) {
+    const active = getActiveDocument();
+    if (!active) return;
+    active.content = el.ttsTextInput.value;
+    active.updatedAt = Date.now();
+    persistDocuments();
+    setDocSaveStatus(false);
+    if (!silent) {
+      showToast(`Saved "${active.title}" locally.`, 'success');
+    }
+  }
+
+  function createNewDocument() {
+    if (state.docDirty && el.ttsTextInput.value.trim()) {
+      saveActiveDocument({ silent: true });
+    }
+    let idx = state.documents.length + 1;
+    let candidate = `Untitled Script ${idx}`;
+    while (state.documents.some((d) => d.title === candidate)) {
+      idx++;
+      candidate = `Untitled Script ${idx}`;
+    }
+    const doc = {
+      id: `doc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      title: candidate,
+      content: '',
+      updatedAt: Date.now(),
+    };
+    state.documents.unshift(doc);
+    if (state.documents.length > 30) {
+      state.documents = state.documents.slice(0, 30);
+    }
+    loadDocumentIntoEditor(doc);
+    el.sampleTextSelect.value = '';
+    el.ttsTextInput.focus();
+    showToast(`Created "${doc.title}".`, 'info');
+  }
+
+  function openRenameDocumentBar() {
+    const active = getActiveDocument();
+    if (!active || !el.docRenameBar) return;
+    el.docTitleInput.value = active.title || '';
+    el.docRenameBar.hidden = false;
+    el.docTitleInput.focus();
+    el.docTitleInput.select();
+  }
+
+  function closeRenameDocumentBar() {
+    if (!el.docRenameBar) return;
+    el.docRenameBar.hidden = true;
+  }
+
+  function commitRenameDocument() {
+    const active = getActiveDocument();
+    if (!active) return;
+    const nextTitle = el.docTitleInput.value.trim();
+    if (!nextTitle) {
+      showToast('Enter a script title before applying.', 'warning');
+      return;
+    }
+    active.title = nextTitle;
+    active.updatedAt = Date.now();
+    persistDocuments();
+    renderDocumentSelect();
+    closeRenameDocumentBar();
+    showToast(`Renamed script to "${nextTitle}".`, 'success');
+  }
+
+  function deleteActiveDocument() {
+    const active = getActiveDocument();
+    if (!active) return;
+    openConfirmModal({
+      title: state.documents.length <= 1 ? 'Reset Current Script?' : 'Delete Saved Script?',
+      message:
+        state.documents.length <= 1
+          ? `Reset "${active.title}" to a blank script?`
+          : `Permanently remove "${active.title}" from your local browser scripts?`,
+      confirmLabel: state.documents.length <= 1 ? 'Reset' : 'Delete',
+      onConfirm: () => {
+        stopSpeechPlayback({ silent: true });
+        if (state.documents.length <= 1) {
+          active.title = 'Untitled Script';
+          active.content = '';
+          active.updatedAt = Date.now();
+          loadDocumentIntoEditor(active);
+          showToast('Script reset.', 'info');
+          return;
+        }
+        const idx = state.documents.findIndex((d) => d.id === active.id);
+        state.documents.splice(idx, 1);
+        const nextDoc = state.documents[Math.max(0, idx - 1)] || state.documents[0];
+        loadDocumentIntoEditor(nextDoc);
+        showToast('Saved script deleted.', 'info');
+      },
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Inline Find & Replace
+     ------------------------------------------------------------------------ */
+  function openFindReplaceBar(withReplace = false) {
+    if (!el.findReplaceBar) return;
+    state.findState.open = true;
+    state.findState.replaceOpen = Boolean(withReplace);
+    el.findReplaceBar.hidden = false;
+    if (el.replaceInputRow) {
+      el.replaceInputRow.hidden = !state.findState.replaceOpen;
+    }
+    if (el.toggleFindBtn) {
+      el.toggleFindBtn.setAttribute('aria-expanded', 'true');
+      el.toggleFindBtn.classList.toggle('btn-active-state', !state.findState.replaceOpen);
+    }
+    if (el.toggleReplaceBtn) {
+      el.toggleReplaceBtn.setAttribute('aria-expanded', String(state.findState.replaceOpen));
+      el.toggleReplaceBtn.classList.toggle('btn-active-state', state.findState.replaceOpen);
+    }
+
+    const selectedText = el.ttsTextInput.value.slice(
+      el.ttsTextInput.selectionStart || 0,
+      el.ttsTextInput.selectionEnd || 0
+    );
+    if (selectedText && !selectedText.includes('\n') && selectedText.length <= 80 && !el.findInput.value) {
+      el.findInput.value = selectedText;
+    }
+
+    updateFindMatches({ scrollToActive: false });
+    el.findInput.focus();
+    el.findInput.select();
+  }
+
+  function closeFindReplaceBar() {
+    if (!el.findReplaceBar) return;
+    state.findState.open = false;
+    state.findState.replaceOpen = false;
+    state.findState.matches = [];
+    state.findState.activeIndex = -1;
+    el.findReplaceBar.hidden = true;
+    if (el.toggleFindBtn) {
+      el.toggleFindBtn.setAttribute('aria-expanded', 'false');
+      el.toggleFindBtn.classList.remove('btn-active-state');
+    }
+    if (el.toggleReplaceBtn) {
+      el.toggleReplaceBtn.setAttribute('aria-expanded', 'false');
+      el.toggleReplaceBtn.classList.remove('btn-active-state');
+    }
+    el.ttsTextInput.focus();
+  }
+
+  function updateFindMatches({ scrollToActive = false } = {}) {
+    if (!el.findInput || !el.findMatchCount) return;
+    const query = el.findInput.value;
+    const text = el.ttsTextInput.value;
+    const matches = [];
+
+    if (query) {
+      const hay = state.findState.matchCase ? text : text.toLowerCase();
+      const needle = state.findState.matchCase ? query : query.toLowerCase();
+      let from = 0;
+      while (from <= hay.length) {
+        const pos = hay.indexOf(needle, from);
+        if (pos === -1) break;
+        matches.push({ start: pos, end: pos + query.length });
+        from = pos + Math.max(1, needle.length);
+      }
+    }
+
+    state.findState.matches = matches;
+    if (matches.length === 0) {
+      state.findState.activeIndex = -1;
+      el.findMatchCount.textContent = '0 of 0';
+      return;
+    }
+
+    if (state.findState.activeIndex < 0 || state.findState.activeIndex >= matches.length) {
+      state.findState.activeIndex = 0;
+    }
+    el.findMatchCount.textContent = `${state.findState.activeIndex + 1} of ${matches.length}`;
+
+    if (scrollToActive) {
+      selectMatchInTextarea(matches[state.findState.activeIndex]);
+    }
+  }
+
+  function selectMatchInTextarea(match) {
+    if (!match || !el.ttsTextInput) return;
+    el.ttsTextInput.focus();
+    el.ttsTextInput.setSelectionRange(match.start, match.end);
+  }
+
+  function jumpFindMatch(step) {
+    if (state.findState.matches.length === 0) {
+      updateFindMatches({ scrollToActive: true });
+      return;
+    }
+    const len = state.findState.matches.length;
+    state.findState.activeIndex = (state.findState.activeIndex + step + len) % len;
+    el.findMatchCount.textContent = `${state.findState.activeIndex + 1} of ${len}`;
+    selectMatchInTextarea(state.findState.matches[state.findState.activeIndex]);
+  }
+
+  function replaceCurrentMatch() {
+    if (state.findState.matches.length === 0) {
+      showToast('No matching text found to replace.', 'warning');
+      return;
+    }
+    const activeMatch = state.findState.matches[state.findState.activeIndex] || state.findState.matches[0];
+    const replacement = el.replaceInput ? el.replaceInput.value : '';
+    const current = el.ttsTextInput.value;
+    const nextText =
+      current.slice(0, activeMatch.start) + replacement + current.slice(activeMatch.end);
+    setEditorText(nextText, { recordUndo: true });
+    updateFindMatches({ scrollToActive: true });
+  }
+
+  function replaceAllMatches() {
+    const query = el.findInput ? el.findInput.value : '';
+    if (!query) {
+      showToast('Enter text to find before replacing.', 'warning');
+      return;
+    }
+    const matches = state.findState.matches;
+    if (matches.length === 0) {
+      showToast('No matches found.', 'info');
+      return;
+    }
+    const replacement = el.replaceInput ? el.replaceInput.value : '';
+    const raw = el.ttsTextInput.value;
+    let out = '';
+    let cursor = 0;
+    matches.forEach((m) => {
+      out += raw.slice(cursor, m.start) + replacement;
+      cursor = m.end;
+    });
+    out += raw.slice(cursor);
+
+    setEditorText(out, { recordUndo: true });
+    updateFindMatches({ scrollToActive: false });
+    showToast(`Replaced ${matches.length} ${matches.length === 1 ? 'occurrence' : 'occurrences'}.`, 'success');
+  }
+
+  /* ------------------------------------------------------------------------
+     Focus Mode
+     ------------------------------------------------------------------------ */
+  function toggleFocusMode(forceState) {
+    if (!el.workbenchGrid || !el.focusModeBtn) return;
+    state.focusMode = typeof forceState === 'boolean' ? forceState : !state.focusMode;
+    el.workbenchGrid.classList.toggle('is-focus-mode', state.focusMode);
+    el.focusModeBtn.setAttribute('aria-pressed', String(state.focusMode));
+    el.focusModeBtn.classList.toggle('btn-active-state', state.focusMode);
+    showToast(state.focusMode ? 'Focus Mode enabled.' : 'Focus Mode disabled.', 'info');
+  }
+
   function applyTextTransformation(toolName) {
     const raw = el.ttsTextInput.value;
     if (!raw.trim()) {
@@ -481,6 +851,12 @@
     switch (toolName) {
       case 'spaces':
         result = raw.replace(/[^\S\r\n]+/g, ' ').replace(/^ +| +$/gm, '');
+        break;
+      case 'empty-lines':
+        result = raw
+          .split(/\r?\n/)
+          .filter((line) => line.trim().length > 0)
+          .join('\n');
         break;
       case 'breaks':
         result = raw.replace(/\r?\n+/g, ' ').replace(/\s{2,}/g, ' ').trim();
@@ -1085,12 +1461,21 @@
     const isActive = isSpeaking || isPaused;
 
     el.playBtn.disabled = isSpeaking;
+    if (el.playBtnLabel) {
+      el.playBtnLabel.textContent = isSpeaking
+        ? 'SPEAKING...'
+        : isPaused
+          ? 'RESUME SPEECH'
+          : 'CONVERT TO SPEECH';
+    }
     el.pauseResumeBtn.disabled = !isActive;
     el.stopBtn.disabled = !isActive;
     el.pauseResumeLabel.textContent = isPaused ? 'Resume' : 'Pause';
 
     el.playerVisualizer.classList.toggle('is-active', isSpeaking);
-    el.heroWaveform.classList.toggle('is-playing', isSpeaking);
+    if (el.heroWaveform) {
+      el.heroWaveform.classList.toggle('is-playing', isSpeaking);
+    }
   }
 
   function renderActiveTranscript(chunkText, charIndex = -1) {
@@ -2219,8 +2604,127 @@
   }
 
   /* ------------------------------------------------------------------------
-     Event Binding
+     Social Share Modal & Event Binding
      ------------------------------------------------------------------------ */
+  let closeShareModal = function () {};
+
+  function getCanonicalShareUrl() {
+    const loc = window.location;
+    if (
+      loc &&
+      loc.protocol === 'https:' &&
+      loc.hostname !== 'localhost' &&
+      loc.hostname !== '127.0.0.1'
+    ) {
+      return `${loc.origin}/`;
+    }
+    return 'https://voicecraftx.netlify.app/';
+  }
+
+  function initShareModal() {
+    if (!el.shareModal) return;
+
+    let shareTrigger = null;
+    const shareUrl = getCanonicalShareUrl();
+    const shareTitle = 'VoiceCraftX – Free Online Text-to-Speech Studio';
+    const shareText = 'Give Your Text a Voice. Free browser-based Text-to-Speech studio with WAV/MP3/WebM export.';
+
+    if (el.shareUrlInput) {
+      el.shareUrlInput.value = shareUrl;
+    }
+
+    const encUrl = encodeURIComponent(shareUrl);
+    const encText = encodeURIComponent(`VoiceCraftX – Give Your Text a Voice.`);
+    if (el.shareWhatsAppLink) {
+      el.shareWhatsAppLink.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${shareTitle} ${shareUrl}`)}`;
+    }
+    if (el.shareTelegramLink) {
+      el.shareTelegramLink.href = `https://t.me/share/url?url=${encUrl}&text=${encText}`;
+    }
+    if (el.shareFacebookLink) {
+      el.shareFacebookLink.href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+    }
+    if (el.shareXLink) {
+      el.shareXLink.href = `https://twitter.com/intent/tweet?url=${encUrl}&text=${encText}`;
+    }
+
+    if (el.shareNativeBtn) {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        el.shareNativeBtn.hidden = false;
+        el.shareNativeBtn.addEventListener('click', async () => {
+          try {
+            await navigator.share({
+              title: shareTitle,
+              text: shareText,
+              url: shareUrl,
+            });
+          } catch (err) {
+            if (err && err.name !== 'AbortError') {
+              showToast('Could not open native share sheet. Use Copy Link below.', 'warning');
+            }
+          }
+        });
+      } else {
+        el.shareNativeBtn.hidden = true;
+      }
+    }
+
+    function openShareModal(triggerEl) {
+      shareTrigger = triggerEl || document.activeElement;
+      el.shareModal.hidden = false;
+      document.body.classList.add('modal-open');
+      refreshIcons();
+      if (el.shareCopyLinkBtn) {
+        el.shareCopyLinkBtn.focus();
+      }
+    }
+
+    closeShareModal = function () {
+      if (el.shareModal.hidden) return;
+      el.shareModal.hidden = true;
+      document.body.classList.remove('modal-open');
+      if (shareTrigger && typeof shareTrigger.focus === 'function') {
+        shareTrigger.focus();
+        shareTrigger = null;
+      }
+    };
+
+    document.querySelectorAll('[data-share-trigger]').forEach((btn) => {
+      btn.addEventListener('click', () => openShareModal(btn));
+    });
+
+    if (el.closeShareModalBtn) {
+      el.closeShareModalBtn.addEventListener('click', closeShareModal);
+    }
+
+    el.shareModal.addEventListener('click', (e) => {
+      if (e.target === el.shareModal) closeShareModal();
+    });
+
+    if (el.shareCopyLinkBtn) {
+      el.shareCopyLinkBtn.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(shareUrl);
+          } else if (el.shareUrlInput) {
+            el.shareUrlInput.select();
+            document.execCommand('copy');
+          }
+          if (el.shareCopyLabel) {
+            el.shareCopyLabel.textContent = 'Copied!';
+            setTimeout(() => {
+              el.shareCopyLabel.textContent = 'Copy Link';
+            }, 2000);
+          }
+          showToast('VoiceCraftX link copied to clipboard.', 'success');
+        } catch (err) {
+          if (el.shareUrlInput) el.shareUrlInput.select();
+          showToast('Select the URL above and press Ctrl+C to copy.', 'info');
+        }
+      });
+    }
+  }
+
   function bindSharedEvents() {
     // Theme Toggle
     if (el.themeToggleBtn) {
@@ -2247,9 +2751,16 @@
       });
     }
 
-    // Escape closes Developer Profile Modal globally on all pages
+    initShareModal();
+
+    // Escape closes Share & Developer Profile Modals globally on all pages
     document.addEventListener('keydown', (e) => {
-      if (el.devProfileModal && !el.devProfileModal.hidden && e.key === 'Escape') {
+      if (e.key !== 'Escape') return;
+      if (el.shareModal && !el.shareModal.hidden) {
+        closeShareModal();
+        return;
+      }
+      if (el.devProfileModal && !el.devProfileModal.hidden) {
         closeDevProfileModal();
       }
     });
@@ -2268,9 +2779,46 @@
       showToast('Loaded sample script into editor.', 'success');
     });
 
+    // Document Workspace Controls
+    if (el.docSelect) {
+      el.docSelect.addEventListener('change', (e) => {
+        if (state.docDirty && el.ttsTextInput.value.trim()) {
+          saveActiveDocument({ silent: true });
+        }
+        const target = state.documents.find((d) => d.id === e.target.value);
+        if (target) {
+          loadDocumentIntoEditor(target);
+          showToast(`Opened "${target.title}".`, 'info');
+        }
+      });
+    }
+    if (el.newDocBtn) el.newDocBtn.addEventListener('click', createNewDocument);
+    if (el.renameDocBtn) el.renameDocBtn.addEventListener('click', openRenameDocumentBar);
+    if (el.confirmRenameDocBtn) el.confirmRenameDocBtn.addEventListener('click', commitRenameDocument);
+    if (el.cancelRenameDocBtn) el.cancelRenameDocBtn.addEventListener('click', closeRenameDocumentBar);
+    if (el.docTitleInput) {
+      el.docTitleInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitRenameDocument();
+        } else if (e.key === 'Escape') {
+          closeRenameDocumentBar();
+        }
+      });
+    }
+    if (el.saveDocBtn) el.saveDocBtn.addEventListener('click', () => saveActiveDocument());
+    if (el.editorSaveBtn) el.editorSaveBtn.addEventListener('click', () => saveActiveDocument());
+    if (el.deleteDocBtn) el.deleteDocBtn.addEventListener('click', deleteActiveDocument);
+
+    // Focus Mode
+    if (el.focusModeBtn) {
+      el.focusModeBtn.addEventListener('click', () => toggleFocusMode());
+    }
+
     // Editor Typing & Undo/Redo
     el.ttsTextInput.addEventListener('input', () => {
       updateEditorStats();
+      syncDirtyStateFromEditor();
       clearTimeout(state.undoTimer);
       state.undoTimer = setTimeout(() => {
         pushUndoSnapshot(el.ttsTextInput.value);
@@ -2279,6 +2827,17 @@
 
     el.undoBtn.addEventListener('click', performUndo);
     el.redoBtn.addEventListener('click', performRedo);
+
+    if (el.selectAllBtn) {
+      el.selectAllBtn.addEventListener('click', () => {
+        if (!el.ttsTextInput.value) {
+          showToast('Editor is empty.', 'warning');
+          return;
+        }
+        el.ttsTextInput.focus();
+        el.ttsTextInput.select();
+      });
+    }
 
     el.sampleTextSelect.addEventListener('change', (e) => {
       const key = e.target.value;
@@ -2320,7 +2879,7 @@
       }
     });
 
-    el.clearTextBtn.addEventListener('click', () => {
+    function triggerClearEditorConfirm() {
       if (!el.ttsTextInput.value) return;
       openConfirmModal({
         title: 'Clear Text Editor?',
@@ -2333,7 +2892,65 @@
           showToast('Editor cleared.', 'info');
         },
       });
-    });
+    }
+
+    el.clearTextBtn.addEventListener('click', triggerClearEditorConfirm);
+    if (el.editorClearQuickBtn) {
+      el.editorClearQuickBtn.addEventListener('click', triggerClearEditorConfirm);
+    }
+    if (el.editorPreviewBtn) {
+      el.editorPreviewBtn.addEventListener('click', () => previewVoice());
+    }
+
+    // Inline Find & Replace Controls
+    if (el.toggleFindBtn) {
+      el.toggleFindBtn.addEventListener('click', () => {
+        if (state.findState.open && !state.findState.replaceOpen) {
+          closeFindReplaceBar();
+        } else {
+          openFindReplaceBar(false);
+        }
+      });
+    }
+    if (el.toggleReplaceBtn) {
+      el.toggleReplaceBtn.addEventListener('click', () => {
+        if (state.findState.open && state.findState.replaceOpen) {
+          closeFindReplaceBar();
+        } else {
+          openFindReplaceBar(true);
+        }
+      });
+    }
+    if (el.closeFindBarBtn) {
+      el.closeFindBarBtn.addEventListener('click', closeFindReplaceBar);
+    }
+    if (el.findInput) {
+      el.findInput.addEventListener('input', () => {
+        state.findState.activeIndex = 0;
+        updateFindMatches({ scrollToActive: false });
+      });
+      el.findInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          jumpFindMatch(e.shiftKey ? -1 : 1);
+        } else if (e.key === 'Escape') {
+          closeFindReplaceBar();
+        }
+      });
+    }
+    if (el.findMatchCaseBtn) {
+      el.findMatchCaseBtn.addEventListener('click', () => {
+        state.findState.matchCase = !state.findState.matchCase;
+        el.findMatchCaseBtn.setAttribute('aria-pressed', String(state.findState.matchCase));
+        el.findMatchCaseBtn.classList.toggle('btn-active-state', state.findState.matchCase);
+        state.findState.activeIndex = 0;
+        updateFindMatches({ scrollToActive: false });
+      });
+    }
+    if (el.findPrevBtn) el.findPrevBtn.addEventListener('click', () => jumpFindMatch(-1));
+    if (el.findNextBtn) el.findNextBtn.addEventListener('click', () => jumpFindMatch(1));
+    if (el.replaceOneBtn) el.replaceOneBtn.addEventListener('click', replaceCurrentMatch);
+    if (el.replaceAllBtn) el.replaceAllBtn.addEventListener('click', replaceAllMatches);
 
     // TXT Import & Drag-and-Drop
     el.txtFileInput.addEventListener('change', (e) => {
@@ -2656,16 +3273,27 @@
 
     // Global Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
-      if (!el.confirmModal.hidden && e.key === 'Escape') {
-        closeConfirmModal();
-        return;
-      }
-      if (el.devProfileModal && !el.devProfileModal.hidden && e.key === 'Escape') {
-        closeDevProfileModal();
-        return;
-      }
-
       if (e.key === 'Escape') {
+        if (el.shareModal && !el.shareModal.hidden) {
+          closeShareModal();
+          return;
+        }
+        if (!el.confirmModal.hidden) {
+          closeConfirmModal();
+          return;
+        }
+        if (el.devProfileModal && !el.devProfileModal.hidden) {
+          closeDevProfileModal();
+          return;
+        }
+        if (el.docRenameBar && !el.docRenameBar.hidden) {
+          closeRenameDocumentBar();
+          return;
+        }
+        if (state.findState.open) {
+          closeFindReplaceBar();
+          return;
+        }
         if (state.playback.status === 'speaking' || state.playback.status === 'paused') {
           stopSpeechPlayback({ silent: false });
         }
@@ -2675,6 +3303,33 @@
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
         startSpeechPlayback();
+        return;
+      }
+
+      const converterSection = document.getElementById('converter');
+      const inConverterView = converterSection && !converterSection.hidden;
+
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'f' && inConverterView) {
+        e.preventDefault();
+        toggleFocusMode();
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'f' && inConverterView) {
+        e.preventDefault();
+        openFindReplaceBar(false);
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'h' && inConverterView) {
+        e.preventDefault();
+        openFindReplaceBar(true);
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && inConverterView) {
+        e.preventDefault();
+        saveActiveDocument();
         return;
       }
 
@@ -2753,6 +3408,7 @@
     populateExportVoices();
     detectExportCodecs();
     syncControlsFromSettings();
+    initDocumentsWorkspace();
     renderHistoryList();
     renderPresetsList();
     renderBatchTable();
