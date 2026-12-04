@@ -59,33 +59,34 @@
   ];
 
   const MESPEAK_VOICES = [
-    { id: 'en/en-us', label: 'English (US)', langPrefixes: ['en-us', 'en'] },
-    { id: 'en/en-rp', label: 'English (UK)', langPrefixes: ['en-gb'] },
-    { id: 'en/en', label: 'English (Standard)', langPrefixes: ['en-in', 'en-au', 'en-ca', 'en'] },
-    { id: 'en/en-sc', label: 'English (Scottish)', langPrefixes: ['en-gb'] },
-    { id: 'fr', label: 'French', langPrefixes: ['fr'] },
-    { id: 'de', label: 'German', langPrefixes: ['de'] },
-    { id: 'es', label: 'Spanish (Spain)', langPrefixes: ['es-es', 'es'] },
-    { id: 'es-la', label: 'Spanish (Latin America)', langPrefixes: ['es-419', 'es-mx', 'es-ar'] },
-    { id: 'it', label: 'Italian', langPrefixes: ['it'] },
-    { id: 'pt', label: 'Portuguese (Brazil)', langPrefixes: ['pt-br', 'pt'] },
-    { id: 'pt-pt', label: 'Portuguese (Portugal)', langPrefixes: ['pt-pt'] },
-    { id: 'zh', label: 'Chinese (Mandarin)', langPrefixes: ['zh-cn', 'zh-hans', 'zh'] },
-    { id: 'zh-yue', label: 'Chinese (Cantonese)', langPrefixes: ['zh-hk', 'zh-yue'] },
-    { id: 'tr', label: 'Turkish', langPrefixes: ['tr'] },
-    { id: 'nl', label: 'Dutch', langPrefixes: ['nl'] },
-    { id: 'pl', label: 'Polish', langPrefixes: ['pl'] },
-    { id: 'cs', label: 'Czech', langPrefixes: ['cs'] },
-    { id: 'fi', label: 'Finnish', langPrefixes: ['fi'] },
-    { id: 'hu', label: 'Hungarian', langPrefixes: ['hu'] },
-    { id: 'ro', label: 'Romanian', langPrefixes: ['ro'] },
-    { id: 'sk', label: 'Slovak', langPrefixes: ['sk'] },
-    { id: 'sv', label: 'Swedish', langPrefixes: ['sv'] },
-    { id: 'el', label: 'Greek', langPrefixes: ['el'] },
-    { id: 'ca', label: 'Catalan', langPrefixes: ['ca'] },
-    { id: 'lv', label: 'Latvian', langPrefixes: ['lv'] },
-    { id: 'la', label: 'Latin', langPrefixes: ['la'] },
-    { id: 'eo', label: 'Esperanto', langPrefixes: ['eo'] },
+    { id: 'en/en-us', label: 'English (US)', langPrefixes: ['en-us', 'en'], sizeBytes: 114974, license: 'GPL-3.0' },
+    { id: 'en/en-rp', label: 'English (UK)', langPrefixes: ['en-gb'], sizeBytes: 114838, license: 'GPL-3.0' },
+    { id: 'en/en', label: 'English (Standard)', langPrefixes: ['en-in', 'en-au', 'en-ca', 'en'], sizeBytes: 114763, license: 'GPL-3.0' },
+    { id: 'en/en-sc', label: 'English (Scottish)', langPrefixes: ['en-gb'], sizeBytes: 114926, license: 'GPL-3.0' },
+    { id: 'en/en-n', label: 'English (Northern)', langPrefixes: ['en-gb'], sizeBytes: 114869, license: 'GPL-3.0' },
+    { id: 'fr', label: 'French', langPrefixes: ['fr'], sizeBytes: 28300, license: 'GPL-3.0' },
+    { id: 'de', label: 'German', langPrefixes: ['de'], sizeBytes: 28000, license: 'GPL-3.0' },
+    { id: 'es', label: 'Spanish (Spain)', langPrefixes: ['es-es', 'es'], sizeBytes: 8156, license: 'GPL-3.0' },
+    { id: 'es-la', label: 'Spanish (Latin America)', langPrefixes: ['es-419', 'es-mx', 'es-ar'], sizeBytes: 8303, license: 'GPL-3.0' },
+    { id: 'it', label: 'Italian', langPrefixes: ['it'], sizeBytes: 57996, license: 'GPL-3.0' },
+    { id: 'pt', label: 'Portuguese (Brazil)', langPrefixes: ['pt-br', 'pt'], sizeBytes: 19856, license: 'GPL-3.0' },
+    { id: 'pt-pt', label: 'Portuguese (Portugal)', langPrefixes: ['pt-pt'], sizeBytes: 19883, license: 'GPL-3.0' },
+    { id: 'zh', label: 'Chinese (Mandarin)', langPrefixes: ['zh-cn', 'zh-hans', 'zh'], sizeBytes: 56632, license: 'GPL-3.0' },
+    { id: 'zh-yue', label: 'Chinese (Cantonese)', langPrefixes: ['zh-hk', 'zh-yue'], sizeBytes: 56000, license: 'GPL-3.0' },
+    { id: 'tr', label: 'Turkish', langPrefixes: ['tr'], sizeBytes: 8060, license: 'GPL-3.0' },
+    { id: 'nl', label: 'Dutch', langPrefixes: ['nl'], sizeBytes: 24556, license: 'GPL-3.0' },
+    { id: 'pl', label: 'Polish', langPrefixes: ['pl'], sizeBytes: 52712, license: 'GPL-3.0' },
+    { id: 'cs', label: 'Czech', langPrefixes: ['cs'], sizeBytes: 18000, license: 'GPL-3.0' },
+    { id: 'fi', label: 'Finnish', langPrefixes: ['fi'], sizeBytes: 14000, license: 'GPL-3.0' },
+    { id: 'hu', label: 'Hungarian', langPrefixes: ['hu'], sizeBytes: 16000, license: 'GPL-3.0' },
+    { id: 'ro', label: 'Romanian', langPrefixes: ['ro'], sizeBytes: 15000, license: 'GPL-3.0' },
+    { id: 'sk', label: 'Slovak', langPrefixes: ['sk'], sizeBytes: 15000, license: 'GPL-3.0' },
+    { id: 'sv', label: 'Swedish', langPrefixes: ['sv'], sizeBytes: 12532, license: 'GPL-3.0' },
+    { id: 'el', label: 'Greek', langPrefixes: ['el'], sizeBytes: 18000, license: 'GPL-3.0' },
+    { id: 'ca', label: 'Catalan', langPrefixes: ['ca'], sizeBytes: 12000, license: 'GPL-3.0' },
+    { id: 'lv', label: 'Latvian', langPrefixes: ['lv'], sizeBytes: 14000, license: 'GPL-3.0' },
+    { id: 'la', label: 'Latin', langPrefixes: ['la'], sizeBytes: 12000, license: 'GPL-3.0' },
+    { id: 'eo', label: 'Esperanto', langPrefixes: ['eo'], sizeBytes: 12000, license: 'GPL-3.0' },
   ];
 
   const SAMPLE_TEXTS = {
@@ -100,24 +101,6 @@
     multilingual:
       'Hello! Welcome to VoiceCraftX. Bonjour et bienvenue. Hola, bienvenidos. Hallo und willkommen. Ciao e benvenuti.',
   };
-
-  const FEMALE_NAME_HINTS = [
-    'female', 'woman', 'girl', 'samantha', 'victoria', 'karen', 'moira', 'tessa',
-    'fiona', 'zira', 'hazel', 'susan', 'jenny', 'aria', 'ava', 'emma', 'sonia',
-    'libby', 'natasha', 'clara', 'helena', 'sabina', 'katja', 'hedda', 'amélie',
-    'amelie', 'aurelie', 'hortense', 'celine', 'alice', 'federica', 'paola',
-    'luciana', 'francisca', 'monica', 'paulina', 'kyoko', 'o-ren', 'mei-jia',
-    'sin-ji', 'ting-ting', 'xiaoxiao', 'yuna', 'heera', 'kalpana', 'lekha',
-    'veena', 'yelda', 'yelena', 'milena', 'irina', 'laila', 'mariam', 'salma',
-  ];
-
-  const MALE_NAME_HINTS = [
-    'male', 'man', 'boy', 'daniel', 'alex', 'fred', 'david', 'mark', 'george',
-    'ryan', 'guy', 'christopher', 'eric', 'richard', 'thomas', 'oliver', 'arthur',
-    'brian', 'stefan', 'markus', 'hans', 'diego', 'jorge', 'juan', 'carlos',
-    'luca', 'paolo', 'cosimo', 'ricardo', 'tiago', 'otoya', 'yuri', 'dmitry',
-    'ravi', 'hemant', 'prabhat', 'tarik', 'maged', 'naayf', 'yunxi', 'kangkang',
-  ];
 
   const DEFAULT_SETTINGS = {
     rate: 1.0,
@@ -170,6 +153,8 @@
     voiceSearch: '',
     voiceLangFilter: 'all',
     voiceGenderFilter: 'all',
+    voiceSourceFilter: 'all',
+    cachedOfflinePacks: new Set(),
 
     readingMode: false,
     readingGrouping: 'sentence',
@@ -218,7 +203,7 @@
 
   function cacheElements() {
     const ids = [
-      'pwaInstallBtn', 'themeToggleBtn', 'themeToggleLabel', 'mobileMenuBtn', 'mobileNavDrawer',
+      'pwaInstallBtn', 'themeMenuWrap', 'themeToggleBtn', 'themeToggleLabel', 'themeDropdownMenu', 'mobileMenuBtn', 'mobileNavDrawer',
       'a11yToggleBtn',
       'heroStartBtn', 'heroSampleBtn', 'heroWaveform',
       'kpiVoiceCount', 'kpiSpeechStatus', 'kpiExportSupport', 'kpiStorageStatus',
@@ -258,9 +243,10 @@
       'historyTabPanel', 'historyList', 'historyEmptyState',
       'presetsTabPanel', 'presetsList', 'presetsEmptyState',
       'audioLibraryTabPanel', 'audioLibraryList', 'audioLibraryEmptyState',
-      'refreshVoicesBtn', 'voiceSearchInput', 'libraryLangSelect', 'libraryGenderSelect',
-      'voiceFilterSummary', 'voiceComparePanel', 'voiceCompareGrid', 'clearVoiceCompareBtn',
+      'refreshVoicesBtn', 'voiceSearchInput', 'libraryLangSelect', 'libraryGenderSelect', 'librarySourceSelect',
+      'voiceFilterSummary', 'voiceComparePanel', 'voiceCompareSampleInput', 'voiceCompareGrid', 'clearVoiceCompareBtn',
       'voiceLibraryGrid', 'voiceLibraryEmpty',
+      'offlineVoicePacksGrid', 'offlineStorageSummary', 'clearOfflinePacksBtn',
       'voiceEmptyTitle', 'voiceEmptyDesc', 'resetVoiceFiltersBtn',
       'batchTxtImport', 'clearBatchBtn', 'batchAddForm', 'batchTitleInput', 'batchTextInput',
       'batchVoiceSelect', 'batchSubmitBtn', 'batchSubmitLabel', 'batchCancelEditBtn', 'batchQueueStatus', 'batchPlayAllBtn', 'batchStopBtn', 'batchExportAllBtn',
@@ -429,19 +415,15 @@
     if (el.themeToggleLabel) {
       el.themeToggleLabel.textContent = labelMap[themeMode] || 'System';
     }
+    document.querySelectorAll('[data-theme-option]').forEach((btn) => {
+      const isSelected = btn.getAttribute('data-theme-option') === themeMode;
+      btn.setAttribute('aria-checked', String(isSelected));
+    });
     try {
       localStorage.setItem(STORAGE_KEYS.theme, themeMode);
     } catch (err) {
       // Ignore storage errors
     }
-  }
-
-  function cycleTheme() {
-    const order = ['system', 'light', 'dark'];
-    const idx = order.indexOf(state.theme);
-    const next = order[(idx + 1) % order.length];
-    applyTheme(next);
-    showToast(`Theme set to ${next.charAt(0).toUpperCase() + next.slice(1)}`, 'info');
   }
 
   /* ------------------------------------------------------------------------
@@ -1124,18 +1106,16 @@
      Voice Detection, Language Filtering & Voice Library
      ------------------------------------------------------------------------ */
   function detectVoiceGender(voice) {
-    const nameLower = `${voice.name} ${voice.voiceURI}`.toLowerCase();
-    for (const hint of FEMALE_NAME_HINTS) {
-      if (new RegExp(`\\b${hint}\\b`, 'i').test(nameLower) || nameLower.includes(`(${hint})`)) {
-        return 'female';
-      }
+    // Only use explicit verified metadata; never guess gender from personal names.
+    const explicit = typeof voice.gender === 'string' ? voice.gender.trim().toLowerCase() : '';
+    if (explicit === 'female' || explicit === 'male' || explicit === 'neutral') {
+      return explicit;
     }
-    for (const hint of MALE_NAME_HINTS) {
-      if (new RegExp(`\\b${hint}\\b`, 'i').test(nameLower) || nameLower.includes(`(${hint})`)) {
-        return 'male';
-      }
-    }
-    return 'unspecified';
+    const meta = `${voice.name || ''} ${voice.voiceURI || ''}`.toLowerCase();
+    if (/\bfemale\b|\(female\)/i.test(meta)) return 'female';
+    if (/\bmale\b|\(male\)/i.test(meta)) return 'male';
+    if (/\bneutral\b|\(neutral\)/i.test(meta)) return 'neutral';
+    return 'unknown';
   }
 
   function getLanguageDisplayName(bcp47) {
@@ -1340,6 +1320,12 @@
       list = list.filter((v) => v.gender === state.voiceGenderFilter);
     }
 
+    if (state.voiceSourceFilter === 'offline') {
+      list = list.filter((v) => v.localService);
+    } else if (state.voiceSourceFilter === 'browser') {
+      list = list.filter((v) => !v.localService);
+    }
+
     if (state.voiceSearch.trim()) {
       const q = state.voiceSearch.trim().toLowerCase();
       list = list.filter(
@@ -1405,15 +1391,34 @@
 
       const meta = document.createElement('p');
       meta.className = 'voice-card-meta';
-      const genderText =
-        voice.gender === 'unspecified'
-          ? 'Gender unspecified'
-          : voice.gender.charAt(0).toUpperCase() + voice.gender.slice(1);
-      const serviceText = voice.localService ? 'Local' : 'Network';
-      meta.textContent = `${voice.langDisplay} · ${voice.lang || 'n/a'} · ${genderText} · ${serviceText}`;
+      meta.textContent = `${voice.langDisplay} (${voice.lang || 'n/a'})`;
+
+      const badgesRow = document.createElement('div');
+      badgesRow.className = 'voice-badges-row';
+
+      const genderMap = {
+        male: { label: 'Male', icon: 'user' },
+        female: { label: 'Female', icon: 'user-check' },
+        neutral: { label: 'Neutral', icon: 'users' },
+        unknown: { label: 'Unknown', icon: 'help-circle' },
+      };
+      const gInfo = genderMap[voice.gender] || genderMap.unknown;
+      const genderBadge = document.createElement('span');
+      genderBadge.className = 'voice-badge';
+      genderBadge.innerHTML = `<i data-lucide="${gInfo.icon}" aria-hidden="true"></i><span>${gInfo.label}</span>`;
+
+      const sourceBadge = document.createElement('span');
+      sourceBadge.className = `voice-badge${voice.localService ? ' voice-badge-offline' : ''}`;
+      sourceBadge.innerHTML = voice.localService
+        ? '<i data-lucide="hard-drive" aria-hidden="true"></i><span>Local / Offline</span>'
+        : '<i data-lucide="globe" aria-hidden="true"></i><span>Browser Voice</span>';
+
+      badgesRow.appendChild(genderBadge);
+      badgesRow.appendChild(sourceBadge);
 
       info.appendChild(title);
       info.appendChild(meta);
+      info.appendChild(badgesRow);
 
       const favBtn = document.createElement('button');
       favBtn.type = 'button';
@@ -1497,16 +1502,22 @@
 
     el.voiceComparePanel.hidden = false;
     el.voiceCompareGrid.innerHTML = '';
-    items.forEach((v) => {
+    const slotLabels = ['Voice A', 'Voice B'];
+    items.forEach((v, idx) => {
       const card = document.createElement('div');
       card.className = 'voice-compare-card';
+
+      const slotTag = document.createElement('span');
+      slotTag.className = 'voice-badge';
+      slotTag.textContent = slotLabels[idx] || `Voice ${idx + 1}`;
 
       const name = document.createElement('strong');
       name.textContent = v.name;
 
       const meta = document.createElement('span');
       meta.className = 'field-hint';
-      meta.textContent = `${v.langDisplay} (${v.lang || 'n/a'}) · ${v.localService ? 'Local Offline' : 'Network/Cloud'} · ${v.gender}`;
+      const gLabel = v.gender === 'unknown' ? 'Unknown' : v.gender.charAt(0).toUpperCase() + v.gender.slice(1);
+      meta.textContent = `${v.langDisplay} (${v.lang || 'n/a'}) · ${gLabel} · ${v.localService ? 'Local / Offline' : 'Browser Voice'}`;
 
       const row = document.createElement('div');
       row.className = 'voice-card-actions';
@@ -1514,8 +1525,11 @@
       const prevBtn = document.createElement('button');
       prevBtn.type = 'button';
       prevBtn.className = 'btn btn-outline btn-xs';
-      prevBtn.textContent = 'Preview Sample';
-      prevBtn.addEventListener('click', () => previewVoice(v));
+      prevBtn.innerHTML = `<i data-lucide="volume-2" aria-hidden="true"></i><span>Preview ${slotLabels[idx] || 'Voice'}</span>`;
+      prevBtn.addEventListener('click', () => {
+        const sample = el.voiceCompareSampleInput ? el.voiceCompareSampleInput.value.trim() : '';
+        previewVoice(v, sample || undefined);
+      });
 
       const useBtn = document.createElement('button');
       useBtn.type = 'button';
@@ -1525,11 +1539,13 @@
 
       row.appendChild(prevBtn);
       row.appendChild(useBtn);
+      card.appendChild(slotTag);
       card.appendChild(name);
       card.appendChild(meta);
       card.appendChild(row);
       el.voiceCompareGrid.appendChild(card);
     });
+    refreshIcons();
   }
 
   function selectVoice(voiceURI) {
@@ -1579,7 +1595,7 @@
     );
   }
 
-  function previewVoice(voiceObj) {
+  function previewVoice(voiceObj, customText) {
     const voice = voiceObj || getSelectedVoice();
     if (!state.speechSupported) {
       showToast('Speech preview requires Web Speech API support.', 'error');
@@ -1590,16 +1606,11 @@
       return;
     }
 
-    const wasActiveEngine =
-      window.speechSynthesis.speaking ||
-      window.speechSynthesis.pending ||
-      window.speechSynthesis.paused;
-
     stopSpeechPlayback({ silent: true });
     recordRecentVoice(voice.voiceURI);
 
     try {
-      const utt = new SpeechSynthesisUtterance(getPreviewSentenceForLang(voice.lang));
+      const utt = new SpeechSynthesisUtterance(customText || getPreviewSentenceForLang(voice.lang));
       utt.voice = voice.raw;
       utt.lang = voice.lang || 'en-US';
       utt.rate = state.settings.rate;
@@ -1992,6 +2003,220 @@
     return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
   }
 
+  const OFFLINE_MODEL_DB = 'voicecraftx_offline_models_db';
+  const OFFLINE_MODEL_STORE = 'models';
+
+  function openOfflineModelDB() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') {
+        reject(new Error('IndexedDB unavailable'));
+        return;
+      }
+      const req = indexedDB.open(OFFLINE_MODEL_DB, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(OFFLINE_MODEL_STORE)) {
+          db.createObjectStore(OFFLINE_MODEL_STORE, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('Failed to open offline model DB'));
+    });
+  }
+
+  async function getCachedModelJson(id) {
+    try {
+      const db = await openOfflineModelDB();
+      const tx = db.transaction(OFFLINE_MODEL_STORE, 'readonly');
+      const rec = await new Promise((res, rej) => {
+        const r = tx.objectStore(OFFLINE_MODEL_STORE).get(id);
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => rej(r.error);
+      });
+      db.close();
+      return rec ? rec.data : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  async function putCachedModelJson(id, data) {
+    try {
+      const db = await openOfflineModelDB();
+      const tx = db.transaction(OFFLINE_MODEL_STORE, 'write' === 'readwrite' ? 'readwrite' : 'readwrite');
+      tx.objectStore(OFFLINE_MODEL_STORE).put({ id, data, savedAt: Date.now() });
+      await new Promise((res, rej) => {
+        tx.oncomplete = res;
+        tx.onerror = () => rej(tx.error);
+      });
+      db.close();
+      if (id !== '__config__') {
+        state.cachedOfflinePacks.add(id);
+        renderOfflineVoicePacks();
+      }
+    } catch (err) {
+      // Degrade gracefully if storage is restricted
+    }
+  }
+
+  async function loadCachedOfflinePackList() {
+    try {
+      const db = await openOfflineModelDB();
+      const tx = db.transaction(OFFLINE_MODEL_STORE, 'readonly');
+      const keys = await new Promise((res, rej) => {
+        const r = tx.objectStore(OFFLINE_MODEL_STORE).getAllKeys();
+        r.onsuccess = () => res(r.result || []);
+        r.onerror = () => rej(r.error);
+      });
+      db.close();
+      state.cachedOfflinePacks = new Set(keys.filter((k) => k !== '__config__'));
+    } catch (err) {
+      state.cachedOfflinePacks = new Set();
+    }
+    renderOfflineVoicePacks();
+  }
+
+  async function deleteOfflinePack(voiceId) {
+    try {
+      const db = await openOfflineModelDB();
+      const tx = db.transaction(OFFLINE_MODEL_STORE, 'readwrite');
+      tx.objectStore(OFFLINE_MODEL_STORE).delete(voiceId);
+      await new Promise((res, rej) => {
+        tx.oncomplete = res;
+        tx.onerror = () => rej(tx.error);
+      });
+      db.close();
+      state.cachedOfflinePacks.delete(voiceId);
+      renderOfflineVoicePacks();
+      showToast('Removed offline voice pack from local storage.', 'info');
+    } catch (err) {
+      showToast('Could not remove offline voice pack.', 'error');
+    }
+  }
+
+  async function clearAllOfflinePacks() {
+    try {
+      const db = await openOfflineModelDB();
+      const tx = db.transaction(OFFLINE_MODEL_STORE, 'readwrite');
+      tx.objectStore(OFFLINE_MODEL_STORE).clear();
+      await new Promise((res, rej) => {
+        tx.oncomplete = res;
+        tx.onerror = () => rej(tx.error);
+      });
+      db.close();
+      state.cachedOfflinePacks.clear();
+      renderOfflineVoicePacks();
+      showToast('Cleared all cached offline voice packs.', 'info');
+    } catch (err) {
+      showToast('Could not clear offline voice packs.', 'error');
+    }
+  }
+
+  function renderOfflineVoicePacks() {
+    if (!el.offlineVoicePacksGrid) return;
+    el.offlineVoicePacksGrid.innerHTML = '';
+
+    if (el.offlineStorageSummary) {
+      const count = state.cachedOfflinePacks.size;
+      const totalBytes = MESPEAK_VOICES.filter((v) => state.cachedOfflinePacks.has(v.id))
+        .reduce((sum, v) => sum + (v.sizeBytes || 0), 0);
+      el.offlineStorageSummary.textContent = `${count} of ${MESPEAK_VOICES.length} cached (${formatBytes(totalBytes)})`;
+    }
+
+    const fragment = document.createDocumentFragment();
+    MESPEAK_VOICES.forEach((pack) => {
+      const isCached = state.cachedOfflinePacks.has(pack.id);
+      const isSelectedForExport = el.exportVoiceSelect && el.exportVoiceSelect.value === pack.id;
+
+      const card = document.createElement('article');
+      card.className = `voice-card${isSelectedForExport ? ' is-selected' : ''}`;
+
+      const head = document.createElement('div');
+      head.className = 'voice-card-head';
+
+      const info = document.createElement('div');
+      const title = document.createElement('h4');
+      title.className = 'voice-card-name';
+      title.textContent = `${pack.label} (meSpeak)`;
+
+      const meta = document.createElement('p');
+      meta.className = 'voice-card-meta';
+      meta.textContent = `Model: meSpeak · ${formatBytes(pack.sizeBytes)} · License: ${pack.license}`;
+
+      const badges = document.createElement('div');
+      badges.className = 'voice-badges-row';
+
+      const statusBadge = document.createElement('span');
+      statusBadge.className = `voice-badge${isCached ? ' voice-badge-offline' : ''}`;
+      statusBadge.innerHTML = isCached
+        ? '<i data-lucide="check-circle-2" aria-hidden="true"></i><span>Cached Offline</span>'
+        : '<i data-lucide="cloud-download" aria-hidden="true"></i><span>Downloadable Pack</span>';
+
+      const presBadge = document.createElement('span');
+      presBadge.className = 'voice-badge';
+      presBadge.innerHTML = '<i data-lucide="sliders-horizontal" aria-hidden="true"></i><span>Supports Male/Female/Neutral Variants</span>';
+
+      badges.appendChild(statusBadge);
+      badges.appendChild(presBadge);
+      info.appendChild(title);
+      info.appendChild(meta);
+      info.appendChild(badges);
+      head.appendChild(info);
+
+      const actions = document.createElement('div');
+      actions.className = 'voice-card-actions';
+
+      const dlBtn = document.createElement('button');
+      dlBtn.type = 'button';
+      dlBtn.className = `btn btn-xs ${isCached ? 'btn-outline' : 'btn-secondary'}`;
+      dlBtn.innerHTML = isCached
+        ? '<i data-lucide="volume-2" aria-hidden="true"></i><span>Preview Offline</span>'
+        : '<i data-lucide="download" aria-hidden="true"></i><span>Download &amp; Cache</span>';
+      dlBtn.addEventListener('click', async () => {
+        dlBtn.disabled = true;
+        try {
+          await ensureMeSpeakReady(pack.id);
+          if (el.exportVoiceSelect) el.exportVoiceSelect.value = pack.id;
+          await previewExportVoice();
+        } catch (err) {
+          showToast(err.message || `Failed to load ${pack.label} offline pack.`, 'error');
+        } finally {
+          dlBtn.disabled = false;
+        }
+      });
+
+      const useBtn = document.createElement('button');
+      useBtn.type = 'button';
+      useBtn.className = `btn btn-xs ${isSelectedForExport ? 'btn-primary' : 'btn-outline'}`;
+      useBtn.textContent = isSelectedForExport ? 'Active Export Voice' : 'Use for Export';
+      useBtn.addEventListener('click', () => {
+        if (el.exportVoiceSelect) el.exportVoiceSelect.value = pack.id;
+        renderOfflineVoicePacks();
+        showToast(`Selected ${pack.label} for offline audio export.`, 'success');
+      });
+
+      actions.appendChild(dlBtn);
+      actions.appendChild(useBtn);
+
+      if (isCached) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-ghost btn-xs btn-danger-text';
+        delBtn.setAttribute('aria-label', `Delete ${pack.label} offline pack`);
+        delBtn.innerHTML = '<i data-lucide="trash-2" aria-hidden="true"></i><span>Delete</span>';
+        delBtn.addEventListener('click', () => deleteOfflinePack(pack.id));
+        actions.appendChild(delBtn);
+      }
+
+      card.appendChild(head);
+      card.appendChild(actions);
+      fragment.appendChild(card);
+    });
+
+    el.offlineVoicePacksGrid.appendChild(fragment);
+    refreshIcons();
+  }
+
   async function ensureMeSpeakReady(voiceId) {
     if (!state.exportState.meSpeak) {
       const mod = await import(`${MESPEAK_CDN_BASE}/+esm`);
@@ -2000,17 +2225,25 @@
 
     const ms = state.exportState.meSpeak;
     if (!state.exportState.configLoaded && !ms.isConfigLoaded()) {
-      const cfgResp = await fetch(`${MESPEAK_CDN_BASE}/src/mespeak_config.json`);
-      if (!cfgResp.ok) throw new Error('Could not load speech synthesizer configuration.');
-      const cfgJson = await cfgResp.json();
+      let cfgJson = await getCachedModelJson('__config__');
+      if (!cfgJson) {
+        const cfgResp = await fetch(`${MESPEAK_CDN_BASE}/src/mespeak_config.json`);
+        if (!cfgResp.ok) throw new Error('Could not load speech synthesizer configuration.');
+        cfgJson = await cfgResp.json();
+        await putCachedModelJson('__config__', cfgJson);
+      }
       ms.loadConfig(cfgJson);
       state.exportState.configLoaded = true;
     }
 
     if (!state.exportState.loadedVoices.has(voiceId)) {
-      const vResp = await fetch(`${MESPEAK_CDN_BASE}/voices/${voiceId}.json`);
-      if (!vResp.ok) throw new Error(`Could not load export voice "${voiceId}".`);
-      const vJson = await vResp.json();
+      let vJson = await getCachedModelJson(voiceId);
+      if (!vJson) {
+        const vResp = await fetch(`${MESPEAK_CDN_BASE}/voices/${voiceId}.json`);
+        if (!vResp.ok) throw new Error(`Could not load export voice "${voiceId}".`);
+        vJson = await vResp.json();
+        await putCachedModelJson(voiceId, vJson);
+      }
       ms.loadVoice(vJson);
       state.exportState.loadedVoices.add(voiceId);
     }
@@ -3421,7 +3654,7 @@
         <span class="a11y-modal-icon"><i data-lucide="accessibility" aria-hidden="true"></i></span>
         <div>
           <h2 id="a11yCenterTitle" class="modal-title">Accessibility Center</h2>
-          <p class="a11y-modal-subtitle">Customize visual, reading, and navigation preferences locally across VoiceCraftX.</p>
+          <p class="a11y-modal-subtitle">Customize your browsing experience.</p>
         </div>
       </div>
       <div class="a11y-header-actions">
@@ -3433,12 +3666,17 @@
     `;
     card.appendChild(header);
 
-    // Presets Section
+    const modalBody = document.createElement('div');
+    modalBody.className = 'a11y-modal-body';
+    modalBody.setAttribute('tabindex', '0');
+    modalBody.setAttribute('aria-label', 'Accessibility settings list');
+
+    // 1. Accessibility Presets Section
     const presetSec = document.createElement('section');
     presetSec.className = 'a11y-section';
     const presetTitle = document.createElement('h3');
     presetTitle.className = 'a11y-section-title';
-    presetTitle.textContent = 'Accessibility Presets';
+    presetTitle.innerHTML = '<i data-lucide="sliders" aria-hidden="true"></i><span>Accessibility Presets</span>';
     const presetGrid = document.createElement('div');
     presetGrid.className = 'a11y-presets-grid';
 
@@ -3466,7 +3704,7 @@
     });
     presetSec.appendChild(presetTitle);
     presetSec.appendChild(presetGrid);
-    card.appendChild(presetSec);
+    modalBody.appendChild(presetSec);
 
     function createSelectCard({ id, label, icon, hint, options, getVal, onChange }) {
       const box = document.createElement('div');
@@ -3539,10 +3777,10 @@
 
     const syncers = [];
 
-    // Visual Accessibility Section
+    // 2. Visual Accessibility Section
     const visSec = document.createElement('section');
     visSec.className = 'a11y-section';
-    visSec.innerHTML = '<h3 class="a11y-section-title">Visual Accessibility</h3>';
+    visSec.innerHTML = '<h3 class="a11y-section-title"><i data-lucide="eye" aria-hidden="true"></i><span>Visual Accessibility</span></h3>';
     const visGrid = document.createElement('div');
     visGrid.className = 'a11y-tools-grid';
 
@@ -3575,6 +3813,27 @@
         getVal: () => prefs.contrast,
         onChange: (v) => { prefs.contrast = v; },
       }),
+      createToggleCard({
+        id: 'a11yHideImagesBtn',
+        label: 'Hide Decorative Images',
+        icon: 'image-off',
+        hint: 'Hide decorative graphics while preserving essential icons.',
+        getVal: () => prefs.hideImages,
+        onToggle: (v) => { prefs.hideImages = v; },
+      }),
+    ];
+    visualControls.forEach((c) => { visGrid.appendChild(c.box); syncers.push(c.sync); });
+    visSec.appendChild(visGrid);
+    modalBody.appendChild(visSec);
+
+    // 3. Reading Assistance Section
+    const readSec = document.createElement('section');
+    readSec.className = 'a11y-section';
+    readSec.innerHTML = '<h3 class="a11y-section-title"><i data-lucide="book-open" aria-hidden="true"></i><span>Reading Assistance</span></h3>';
+    const readGrid = document.createElement('div');
+    readGrid.className = 'a11y-tools-grid';
+
+    const readingControls = [
       createToggleCard({
         id: 'a11yDyslexiaBtn',
         label: 'Dyslexia-Friendly Reading',
@@ -3611,86 +3870,12 @@
         onChange: (v) => { prefs.letterSpacing = v; },
       }),
       createToggleCard({
-        id: 'a11yFocusHighlightBtn',
-        label: 'Focus Highlight',
-        icon: 'focus',
-        hint: 'Show a high-visibility outline on the focused control.',
-        getVal: () => prefs.focusHighlight,
-        onToggle: (v) => { prefs.focusHighlight = v; },
-      }),
-      createToggleCard({
         id: 'a11yRulerBtn',
         label: 'Reading Ruler',
         icon: 'ruler',
         hint: 'Non-blocking horizontal guide that follows pointer and focus.',
         getVal: () => prefs.readingRuler,
         onToggle: (v) => { prefs.readingRuler = v; },
-      }),
-      createToggleCard({
-        id: 'a11yHideImagesBtn',
-        label: 'Hide Decorative Images',
-        icon: 'image-off',
-        hint: 'Hide decorative graphics while preserving essential icons.',
-        getVal: () => prefs.hideImages,
-        onToggle: (v) => { prefs.hideImages = v; },
-      }),
-      createToggleCard({
-        id: 'a11yDistractionsBtn',
-        label: 'Reduce Distractions',
-        icon: 'eye-off',
-        hint: 'Tone down decorative animations and waveform motion.',
-        getVal: () => prefs.reduceDistractions,
-        onToggle: (v) => { prefs.reduceDistractions = v; },
-      }),
-      createToggleCard({
-        id: 'a11yMotionBtn',
-        label: 'Reduced Motion',
-        icon: 'accessibility',
-        hint: 'Disable transitions and animations across the interface.',
-        getVal: () => prefs.reducedMotion,
-        onToggle: (v) => { prefs.reducedMotion = v; },
-      }),
-    ];
-    visualControls.forEach((c) => { visGrid.appendChild(c.box); syncers.push(c.sync); });
-    visSec.appendChild(visGrid);
-    card.appendChild(visSec);
-
-    // Navigation & Reading Accessibility Section
-    const navSec = document.createElement('section');
-    navSec.className = 'a11y-section';
-    navSec.innerHTML = '<h3 class="a11y-section-title">Navigation &amp; Reading Accessibility</h3>';
-    const navGrid = document.createElement('div');
-    navGrid.className = 'a11y-tools-grid';
-
-    const navControls = [
-      createToggleCard({
-        id: 'a11yHighlightLinksBtn',
-        label: 'Highlight Links',
-        icon: 'link',
-        hint: 'Add clear underlines and contrast tint to links.',
-        getVal: () => prefs.highlightLinks,
-        onToggle: (v) => { prefs.highlightLinks = v; },
-      }),
-      createToggleCard({
-        id: 'a11yHighlightBtnsBtn',
-        label: 'Highlight Buttons',
-        icon: 'mouse-pointer-click',
-        hint: 'Make interactive buttons easier to distinguish.',
-        getVal: () => prefs.highlightButtons,
-        onToggle: (v) => { prefs.highlightButtons = v; },
-      }),
-      createToggleCard({
-        id: 'a11yFocusModeBtn',
-        label: 'Focus Mode',
-        icon: 'scan-eye',
-        hint: 'Emphasize the active workspace and dim secondary chrome.',
-        getVal: () => prefs.focusMode,
-        onToggle: (v) => {
-          prefs.focusMode = v;
-          if (el.workbenchGrid && el.focusModeBtn) {
-            toggleFocusMode(v);
-          }
-        },
       }),
       createSelectCard({
         id: 'a11yAlignCtrl',
@@ -3716,6 +3901,35 @@
         getVal: () => prefs.readingWidth,
         onChange: (v) => { prefs.readingWidth = v; },
       }),
+    ];
+    readingControls.forEach((c) => { readGrid.appendChild(c.box); syncers.push(c.sync); });
+    readSec.appendChild(readGrid);
+    modalBody.appendChild(readSec);
+
+    // 4. Navigation Assistance Section
+    const navSec = document.createElement('section');
+    navSec.className = 'a11y-section';
+    navSec.innerHTML = '<h3 class="a11y-section-title"><i data-lucide="compass" aria-hidden="true"></i><span>Navigation Assistance</span></h3>';
+    const navGrid = document.createElement('div');
+    navGrid.className = 'a11y-tools-grid';
+
+    const navControls = [
+      createToggleCard({
+        id: 'a11yHighlightLinksBtn',
+        label: 'Highlight Links',
+        icon: 'link',
+        hint: 'Add clear underlines and contrast tint to links.',
+        getVal: () => prefs.highlightLinks,
+        onToggle: (v) => { prefs.highlightLinks = v; },
+      }),
+      createToggleCard({
+        id: 'a11yHighlightBtnsBtn',
+        label: 'Highlight Buttons',
+        icon: 'mouse-pointer-click',
+        hint: 'Make interactive buttons easier to distinguish.',
+        getVal: () => prefs.highlightButtons,
+        onToggle: (v) => { prefs.highlightButtons = v; },
+      }),
       createToggleCard({
         id: 'a11yLinkDescBtn',
         label: 'Link Descriptions',
@@ -3727,7 +3941,6 @@
     ];
     navControls.forEach((c) => { navGrid.appendChild(c.box); syncers.push(c.sync); });
 
-    // Skip to Main Content & Keyboard Help Cards
     const skipCard = document.createElement('div');
     skipCard.className = 'a11y-tool-card';
     skipCard.innerHTML = `
@@ -3749,7 +3962,6 @@
       <p class="a11y-tool-hint">Inspect supported shortcuts and keyboard navigation tips.</p>
     `;
     navGrid.appendChild(kbdCard);
-
     navSec.appendChild(navGrid);
 
     const kbdBox = document.createElement('div');
@@ -3765,8 +3977,72 @@
       <div><strong>Ctrl/Cmd + Shift + C:</strong> Clear editor (with confirm)</div>
     `;
     navSec.appendChild(kbdBox);
-    card.appendChild(navSec);
+    modalBody.appendChild(navSec);
 
+    // 5. Focus & Attention Section
+    const focusSec = document.createElement('section');
+    focusSec.className = 'a11y-section';
+    focusSec.innerHTML = '<h3 class="a11y-section-title"><i data-lucide="scan-eye" aria-hidden="true"></i><span>Focus &amp; Attention</span></h3>';
+    const focusGrid = document.createElement('div');
+    focusGrid.className = 'a11y-tools-grid';
+
+    const focusControls = [
+      createToggleCard({
+        id: 'a11yFocusHighlightBtn',
+        label: 'Focus Highlight',
+        icon: 'focus',
+        hint: 'Show a high-visibility outline on the focused control.',
+        getVal: () => prefs.focusHighlight,
+        onToggle: (v) => { prefs.focusHighlight = v; },
+      }),
+      createToggleCard({
+        id: 'a11yFocusModeBtn',
+        label: 'Focus Mode',
+        icon: 'scan-eye',
+        hint: 'Emphasize the active workspace and dim secondary chrome.',
+        getVal: () => prefs.focusMode,
+        onToggle: (v) => {
+          prefs.focusMode = v;
+          if (el.workbenchGrid && el.focusModeBtn) {
+            toggleFocusMode(v);
+          }
+        },
+      }),
+    ];
+    focusControls.forEach((c) => { focusGrid.appendChild(c.box); syncers.push(c.sync); });
+    focusSec.appendChild(focusGrid);
+    modalBody.appendChild(focusSec);
+
+    // 6. Motion & Animation Section
+    const motionSec = document.createElement('section');
+    motionSec.className = 'a11y-section';
+    motionSec.innerHTML = '<h3 class="a11y-section-title"><i data-lucide="activity" aria-hidden="true"></i><span>Motion &amp; Animation</span></h3>';
+    const motionGrid = document.createElement('div');
+    motionGrid.className = 'a11y-tools-grid';
+
+    const motionControls = [
+      createToggleCard({
+        id: 'a11yDistractionsBtn',
+        label: 'Reduce Distractions',
+        icon: 'eye-off',
+        hint: 'Tone down decorative animations and waveform motion.',
+        getVal: () => prefs.reduceDistractions,
+        onToggle: (v) => { prefs.reduceDistractions = v; },
+      }),
+      createToggleCard({
+        id: 'a11yMotionBtn',
+        label: 'Reduced Motion',
+        icon: 'accessibility',
+        hint: 'Disable transitions and animations across the interface.',
+        getVal: () => prefs.reducedMotion,
+        onToggle: (v) => { prefs.reducedMotion = v; },
+      }),
+    ];
+    motionControls.forEach((c) => { motionGrid.appendChild(c.box); syncers.push(c.sync); });
+    motionSec.appendChild(motionGrid);
+    modalBody.appendChild(motionSec);
+
+    card.appendChild(modalBody);
     modal.appendChild(card);
     document.body.appendChild(liveRegion);
     document.body.appendChild(ruler);
@@ -3930,27 +4206,79 @@
 
   function bindSharedEvents() {
     initA11yTools();
-    // Theme Toggle
-    if (el.themeToggleBtn) {
-      el.themeToggleBtn.addEventListener('click', cycleTheme);
+
+    // Three-Option Theme Selector Dropdown (Light / Dark / System)
+    if (el.themeToggleBtn && el.themeDropdownMenu) {
+      function setThemeMenuOpen(open) {
+        el.themeDropdownMenu.hidden = !open;
+        el.themeToggleBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      el.themeToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nextOpen = el.themeDropdownMenu.hidden;
+        setThemeMenuOpen(nextOpen);
+        if (nextOpen) {
+          const activeOpt =
+            el.themeDropdownMenu.querySelector('[aria-checked="true"]') ||
+            el.themeDropdownMenu.querySelector('[data-theme-option]');
+          if (activeOpt) activeOpt.focus();
+        }
+      });
+
+      const themeOptions = Array.from(el.themeDropdownMenu.querySelectorAll('[data-theme-option]'));
+      themeOptions.forEach((optBtn) => {
+        optBtn.addEventListener('click', () => {
+          const chosen = optBtn.getAttribute('data-theme-option') || 'system';
+          applyTheme(chosen);
+          setThemeMenuOpen(false);
+          el.themeToggleBtn.focus();
+          showToast(`Theme set to ${chosen.charAt(0).toUpperCase() + chosen.slice(1)}.`, 'info');
+        });
+      });
+
+      el.themeDropdownMenu.addEventListener('keydown', (e) => {
+        const idx = themeOptions.indexOf(document.activeElement);
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setThemeMenuOpen(false);
+          el.themeToggleBtn.focus();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          themeOptions[(idx + 1) % themeOptions.length].focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          themeOptions[(idx - 1 + themeOptions.length) % themeOptions.length].focus();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!el.themeDropdownMenu.hidden && el.themeMenuWrap && !el.themeMenuWrap.contains(e.target)) {
+          setThemeMenuOpen(false);
+        }
+      });
     }
+
     if (window.matchMedia) {
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
         if (state.theme === 'system') applyTheme('system');
       });
     }
 
-    // Mobile Menu
+    // Mobile Menu (with body scroll lock)
     if (el.mobileMenuBtn && el.mobileNavDrawer) {
+      function setMobileNavOpen(open) {
+        el.mobileNavDrawer.hidden = !open;
+        el.mobileMenuBtn.setAttribute('aria-expanded', String(open));
+        document.body.classList.toggle('modal-open', open);
+      }
+
       el.mobileMenuBtn.addEventListener('click', () => {
-        const isOpen = !el.mobileNavDrawer.hidden;
-        el.mobileNavDrawer.hidden = isOpen;
-        el.mobileMenuBtn.setAttribute('aria-expanded', String(!isOpen));
+        setMobileNavOpen(el.mobileNavDrawer.hidden);
       });
       el.mobileNavDrawer.querySelectorAll('a').forEach((link) => {
         link.addEventListener('click', () => {
-          el.mobileNavDrawer.hidden = true;
-          el.mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          setMobileNavOpen(false);
         });
       });
     }
@@ -3997,6 +4325,23 @@
         }
       }
       if (e.key !== 'Escape') return;
+      if (el.themeDropdownMenu && !el.themeDropdownMenu.hidden) {
+        el.themeDropdownMenu.hidden = true;
+        if (el.themeToggleBtn) {
+          el.themeToggleBtn.setAttribute('aria-expanded', 'false');
+          el.themeToggleBtn.focus();
+        }
+        return;
+      }
+      if (el.mobileNavDrawer && !el.mobileNavDrawer.hidden) {
+        el.mobileNavDrawer.hidden = true;
+        document.body.classList.remove('modal-open');
+        if (el.mobileMenuBtn) {
+          el.mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          el.mobileMenuBtn.focus();
+        }
+        return;
+      }
       if (el.a11yCenterModal && !el.a11yCenterModal.hidden) {
         closeA11yCenterModal();
         return;
@@ -4644,14 +4989,35 @@
       renderVoiceLibrary();
     });
 
+    if (el.librarySourceSelect) {
+      el.librarySourceSelect.addEventListener('change', (e) => {
+        state.voiceSourceFilter = e.target.value;
+        renderVoiceLibrary();
+      });
+    }
+
+    if (el.clearOfflinePacksBtn) {
+      el.clearOfflinePacksBtn.addEventListener('click', () => {
+        if (state.cachedOfflinePacks.size === 0) return;
+        openConfirmModal({
+          title: 'Clear Cached Offline Voice Packs?',
+          message: 'This removes downloaded meSpeak voice packs from local IndexedDB storage. You can re-download them anytime.',
+          confirmLabel: 'Clear Packs',
+          onConfirm: clearAllOfflinePacks,
+        });
+      });
+    }
+
     el.resetVoiceFiltersBtn.addEventListener('click', () => {
       state.voiceSearch = '';
       state.voiceLangFilter = 'all';
       state.voiceGenderFilter = 'all';
+      state.voiceSourceFilter = 'all';
       state.voiceTab = 'all';
       el.voiceSearchInput.value = '';
       el.libraryLangSelect.value = 'all';
       el.libraryGenderSelect.value = 'all';
+      if (el.librarySourceSelect) el.librarySourceSelect.value = 'all';
       document.querySelectorAll('[data-voice-tab]').forEach((b) => {
         const isAll = b.getAttribute('data-voice-tab') === 'all';
         b.classList.toggle('active', isAll);
@@ -4902,6 +5268,7 @@
     renderHistoryList();
     renderPresetsList();
     loadAudioLibrary();
+    loadCachedOfflinePackList();
     renderBatchTable();
     updateUndoRedoButtons();
     bindEvents();
@@ -5162,12 +5529,17 @@
 
     function scheduleAutoHide() {
       clearTimeout(inactivityTimer);
-      if (isExpanded || isHovered || !el.devProfileModal.hidden) return;
+      const a11yOpen = el.a11yCenterModal && !el.a11yCenterModal.hidden;
+      if (isExpanded || isHovered || !el.devProfileModal.hidden || a11yOpen) return;
       inactivityTimer = setTimeout(() => {
-        if (!isExpanded && !isHovered && el.devProfileModal.hidden) {
+        const stillOpen = el.a11yCenterModal && !el.a11yCenterModal.hidden;
+        if (!isExpanded && !isHovered && el.devProfileModal.hidden && !stillOpen) {
           el.devFloatingWidget.classList.remove('is-visible');
           if (el.backToTopBtn) {
             el.backToTopBtn.classList.remove('is-visible');
+          }
+          if (el.a11yFabBtn) {
+            el.a11yFabBtn.classList.remove('is-visible');
           }
         }
       }, 3200);
@@ -5175,6 +5547,9 @@
 
     function wakeFloatingControls() {
       el.devFloatingWidget.classList.add('is-visible');
+      if (el.a11yFabBtn) {
+        el.a11yFabBtn.classList.add('is-visible');
+      }
       updateBackToTopVisibility();
       scheduleAutoHide();
     }

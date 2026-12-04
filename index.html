@@ -207,25 +207,47 @@
           <button
             type="button"
             id="a11yToggleBtn"
-            class="btn btn-ghost btn-icon-label"
+            class="btn btn-ghost btn-icon-only"
             aria-label="Open Accessibility Center"
             aria-haspopup="dialog"
             aria-controls="a11yCenterModal"
             title="Accessibility Settings"
           >
             <i data-lucide="accessibility" aria-hidden="true"></i>
-            <span class="a11y-btn-label">A11y</span>
           </button>
-          <button
-            type="button"
-            id="themeToggleBtn"
-            class="btn btn-ghost btn-icon-label"
-            aria-label="Toggle color theme"
-            title="Switch theme (Light / Dark / System)"
-          >
-            <i data-lucide="sun-moon" aria-hidden="true"></i>
-            <span id="themeToggleLabel">System</span>
-          </button>
+          <div class="theme-menu-wrap" id="themeMenuWrap">
+            <button
+              type="button"
+              id="themeToggleBtn"
+              class="btn btn-ghost btn-icon-label"
+              aria-label="Theme selector"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="themeDropdownMenu"
+              title="Select color theme (Light, Dark, System)"
+            >
+              <i data-lucide="sun-moon" aria-hidden="true"></i>
+              <span id="themeToggleLabel">System</span>
+              <i data-lucide="chevron-down" class="theme-chevron" aria-hidden="true"></i>
+            </button>
+            <div id="themeDropdownMenu" class="theme-dropdown" role="menu" aria-label="Color theme options" hidden>
+              <button type="button" role="menuitemradio" class="theme-option-btn" data-theme-option="light" aria-checked="false">
+                <i data-lucide="sun" aria-hidden="true"></i>
+                <span>Light</span>
+                <i data-lucide="check" class="theme-check" aria-hidden="true"></i>
+              </button>
+              <button type="button" role="menuitemradio" class="theme-option-btn" data-theme-option="dark" aria-checked="false">
+                <i data-lucide="moon" aria-hidden="true"></i>
+                <span>Dark</span>
+                <i data-lucide="check" class="theme-check" aria-hidden="true"></i>
+              </button>
+              <button type="button" role="menuitemradio" class="theme-option-btn" data-theme-option="system" aria-checked="true">
+                <i data-lucide="monitor" aria-hidden="true"></i>
+                <span>System</span>
+                <i data-lucide="check" class="theme-check" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
           <button
             type="button"
             id="mobileMenuBtn"
@@ -1392,12 +1414,20 @@
                   <option value="all">All Languages</option>
                 </select>
 
-                <label for="libraryGenderSelect" class="sr-only">Filter by gender</label>
+                <label for="libraryGenderSelect" class="sr-only">Filter by voice presentation</label>
                 <select id="libraryGenderSelect" class="select-input">
-                  <option value="all">All Genders</option>
-                  <option value="female">Female (Detected)</option>
-                  <option value="male">Male (Detected)</option>
-                  <option value="unspecified">Unspecified</option>
+                  <option value="all">All Presentations</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="neutral">Neutral</option>
+                  <option value="unknown">Unknown</option>
+                </select>
+
+                <label for="librarySourceSelect" class="sr-only">Filter by voice availability</label>
+                <select id="librarySourceSelect" class="select-input">
+                  <option value="all">All Sources</option>
+                  <option value="offline">Offline / Local Voices</option>
+                  <option value="browser">Browser / Network Voices</option>
                 </select>
               </div>
             </div>
@@ -1405,15 +1435,28 @@
             <div class="library-summary-bar">
               <span id="voiceFilterSummary" class="tabular-nums">Loading voices...</span>
               <span class="library-note">
-                Gender is shown only when reliably indicated by voice metadata.
+                Presentation labels use verified voice metadata only; unverified browser voices show Unknown.
               </span>
             </div>
 
-            <!-- Voice Comparison Panel -->
+            <!-- Voice Comparison Panel (Voice A vs Voice B) -->
             <div id="voiceComparePanel" class="voice-compare-panel" hidden>
               <div class="panel-header">
-                <h3 class="panel-title">Side-by-Side Voice Comparison</h3>
+                <div>
+                  <h3 class="panel-title">Voice Comparison (Voice A vs Voice B)</h3>
+                  <p class="panel-desc">Audition two voices sequentially using the exact same sample text.</p>
+                </div>
                 <button type="button" id="clearVoiceCompareBtn" class="btn btn-ghost btn-xs">Clear Comparison</button>
+              </div>
+              <div class="form-field compare-sample-field">
+                <label for="voiceCompareSampleInput" class="field-label">Shared Comparison Sample Text</label>
+                <input
+                  type="text"
+                  id="voiceCompareSampleInput"
+                  class="text-input text-input-xs"
+                  value="Hello! This is a side-by-side voice comparison sample in VoiceCraftX."
+                  maxlength="240"
+                />
               </div>
               <div id="voiceCompareGrid" class="voice-compare-grid"></div>
             </div>
@@ -1433,6 +1476,25 @@
                 Clear Filters
               </button>
             </div>
+          </div>
+
+          <!-- Optional Offline TTS Voice Packs (meSpeak / eSpeak · GPL-3.0) -->
+          <div class="panel library-panel offline-packs-panel" id="offlineVoicePacksPanel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">Offline TTS Voice Packs (meSpeak · GPL-3.0)</h3>
+                <p class="panel-desc">
+                  Download lightweight voice models into local IndexedDB storage for genuine offline audio synthesis &amp; export—completely separate from browser-native <code>speechSynthesis</code> voices.
+                </p>
+              </div>
+              <div class="offline-packs-actions">
+                <span id="offlineStorageSummary" class="field-hint tabular-nums">0 packs cached</span>
+                <button type="button" id="clearOfflinePacksBtn" class="btn btn-ghost btn-xs btn-danger-text">
+                  Clear Cached Packs
+                </button>
+              </div>
+            </div>
+            <div id="offlineVoicePacksGrid" class="voice-grid"></div>
           </div>
         </div>
       </section>
@@ -2423,7 +2485,41 @@
           </dl>
         </section>
 
-        <!-- D. Social Media Links -->
+        <!-- D. Official Developer Portfolio -->
+        <section class="dev-profile-section" aria-labelledby="devPortfolioHeading">
+          <h3 id="devPortfolioHeading" class="dev-section-heading">Official Developer Portfolio</h3>
+          <a
+            href="https://haxim.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="dev-portfolio-card"
+            title="Visit Hazim Bashir's Developer Portfolio (https://haxim.vercel.app/)"
+            aria-label="HAZIM BASHIR FAQEER — Developer Portfolio: Visit My Portfolio"
+          >
+            <div class="dev-portfolio-info">
+              <span class="dev-portfolio-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="7" width="20" height="14" rx="2" />
+                  <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+                  <path d="M2 13h20" />
+                </svg>
+              </span>
+              <div>
+                <div class="dev-portfolio-name">HAZIM BASHIR FAQEER</div>
+                <div class="dev-portfolio-sub">Developer Portfolio</div>
+              </div>
+            </div>
+            <span class="btn btn-primary btn-xs dev-portfolio-cta">
+              <span>Visit My Portfolio</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </span>
+          </a>
+        </section>
+
+        <!-- E. Social Media Links -->
         <section class="dev-profile-section" aria-labelledby="devSocialHeading">
           <h3 id="devSocialHeading" class="dev-section-heading">Connect &amp; Social Profiles</h3>
           <div class="dev-social-grid">

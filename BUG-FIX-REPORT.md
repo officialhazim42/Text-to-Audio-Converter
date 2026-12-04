@@ -52,4 +52,14 @@
 - **Description:** Identical short sentences in Reading Mode highlighted together; `assets/og-image.png` duplicated `assets/voicecraftx-social-preview.png`.
 - **Root Cause:** Substring matching in `renderReadingMode()`; duplicate asset file.
 - **Fix Implemented:** Matched sentence items by `idx === state.playback.currentIndex` (`script.js`), removed `assets/og-image.png`, and updated `sw.js` (`voicecraftx-static-v6`).
-- **Verification:** Verified Reading Mode renders cleanly and `sw.js` passes `node --check sw.js`.
+## 9. P1 – Desktop Hamburger Menu Visibility (`style.css`)
+- **Description:** The mobile hamburger button (`#mobileMenuBtn`) appeared on desktop viewports (`1024px+`).
+- **Root Cause:** `.btn { display: inline-flex; }` appeared later in `style.css` than `.mobile-menu-btn { display: none; }`, overriding it.
+- **Fix Implemented:** Increased selector specificity to `.btn.mobile-menu-btn, .mobile-menu-btn { display: none; }` and `@media (max-width: 1023px)` for mobile display.
+- **Verification:** Headless Edge confirmed `mobDisplay: "none"` at `1024, 1280, 1440, 1920` px and `inline-flex` at `320–480` px.
+
+## 10. P1 – Voice Gender Name-Guessing Removed (`script.js`)
+- **Description:** `detectVoiceGender()` previously guessed gender from personal name lists.
+- **Root Cause:** Heuristic `FEMALE_NAME_HINTS` / `MALE_NAME_HINTS` arrays.
+- **Fix Implemented:** Removed name-hint arrays; `detectVoiceGender()` now reads explicit metadata only and defaults to `unknown` (`Unknown`).
+- **Verification:** Confirmed `hasUnknownOrVerifiedGender: true` in headless Edge.

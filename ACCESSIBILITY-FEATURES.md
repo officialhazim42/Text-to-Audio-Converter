@@ -1,51 +1,23 @@
 # VoiceCraftX — Accessibility Center Features & Reference
 
 **Website:** https://voicecraftx.surge.sh/  
-**Developer:** HAZIM BASHIR FAQEER (`@officialhazim42`)
+**Developer:** HAZIM BASHIR FAQEER (`@officialhazim42` · [Portfolio](https://haxim.vercel.app/))
 
 ---
 
-## 1. Entry Points & Layout
-- **Floating Accessibility Button (`#a11yFabBtn`):** Fixed at the bottom-right corner (`bottom: 82px` desktop, `bottom: 68px` mobile), positioned cleanly above Back to Top (`#backToTopBtn`) and opposite the bottom-left Developer Widget (`#devFloatingWidget`).
-- **Header Trigger (`#a11yToggleBtn`):** Opens the exact same unified `#a11yCenterModal` dialog (no duplicated controls).
-- **Cross-Page Availability:** Dynamically mounted by `script.js` on `index.html` and all 7 standalone pages in `pages/*.html`.
+## 1. Floating Button & Redesigned Modal
+- **Floating Accessibility Button (`#a11yFabBtn`):** Icon-only (`accessibility` Lucide icon, tooltip `"Accessibility Settings"`), positioned at bottom-right above `#backToTopBtn`, synced with `#devFloatingWidget` show/hide inactivity logic.
+- **Header Trigger (`#a11yToggleBtn`):** Icon-only button opening the same `#a11yCenterModal` dialog.
+- **Fixed Header + Independent Scrollable Body:** `.a11y-modal-header` (`Accessibility Center`, `Customize your browsing experience.`, `Reset All Settings`, `Close`) stays fixed while `.a11y-modal-body` scrolls independently.
 
-## 2. Implemented Tools & Lucide Icon Mapping
+## 2. Six Organized Categories
+1. **Accessibility Presets (`sliders`):** `Standard`, `Low Vision`, `Reading Friendly`, `High Contrast`, `Reduced Motion`, `Keyboard Navigation`.
+2. **Visual Accessibility (`eye`):** Text Size (`type`), Contrast Controls (`contrast`), Hide Decorative Images (`image-off`).
+3. **Reading Assistance (`book-open`):** Dyslexia-Friendly Reading (`book-open`), Line Spacing (`align-justify`), Letter Spacing (`between-horizontal-start`), Reading Ruler (`ruler`), Text Alignment (`align-left`), Reading Width (`maximize`).
+4. **Navigation Assistance (`compass`):** Highlight Links (`link`), Highlight Buttons (`mouse-pointer-click`), Link Descriptions (`info`), Skip to Main Content (`corner-down-right`), Keyboard Navigation (`keyboard`).
+5. **Focus & Attention (`scan-eye`):** Focus Highlight (`focus`), Focus Mode (`scan-eye`).
+6. **Motion & Animation (`activity`):** Reduce Distractions (`eye-off`), Reduced Motion (`accessibility`).
 
-### Visual Accessibility
-| Feature | Lucide Icon | Options / Behavior |
-| :--- | :--- | :--- |
-| Text Size | `type` | Decrease (`90%`), Default (`100%`), Increase (`112%`), Extra Large (`125%`) |
-| Contrast Controls | `contrast` | Default, High Contrast, Dark Contrast, Light Contrast |
-| Dyslexia-Friendly Reading | `book-open` | Readable sans-serif stack (`Verdana`/`Tahoma`/`DM Sans`) + wider word & paragraph spacing |
-| Line Spacing | `align-justify` | Compact (`1.35`), Normal (`1.6`), Relaxed (`1.85`), Extra Relaxed (`2.1`) |
-| Letter Spacing | `between-horizontal-start` | Default, Slightly Increased (`0.03em`), Increased (`0.065em`) |
-| Focus Highlight | `focus` | High-visibility focus ring & halo on active control |
-| Reading Ruler | `ruler` | Non-blocking (`pointer-events: none`) horizontal guide following pointer & focus |
-| Hide Decorative Images | `image-off` | Hides decorative graphics while preserving essential icons & controls |
-| Reduce Distractions | `eye-off` | Disables waveform & decorative animations |
-| Reduced Motion | `accessibility` | Respects OS `prefers-reduced-motion` + manual override |
-
-### Navigation & Reading Accessibility
-| Feature | Lucide Icon | Options / Behavior |
-| :--- | :--- | :--- |
-| Keyboard Navigation | `keyboard` | Expandable shortcut & navigation reference panel |
-| Highlight Links | `link` | Underlines & contrast-tints links |
-| Highlight Buttons | `mouse-pointer-click` | Outlines interactive buttons |
-| Focus Mode | `scan-eye` | Dims secondary chrome and syncs with converter Focus Mode |
-| Skip to Main Content | `corner-down-right` | Moves focus directly to `#mainContent` |
-| Text Alignment | `align-left` | Left Aligned or Justified |
-| Reading Width | `maximize` | Standard Width or Narrow Reading Column (`860px`) |
-| Link Descriptions | `info` | Displays accessible `title` descriptions inline |
-
-## 3. One-Click Accessibility Presets
-1. **Standard** (`rotate-ccw`)
-2. **Low Vision** (`scan-eye`)
-3. **Reading Friendly** (`book-open`)
-4. **High Contrast** (`contrast`)
-5. **Reduced Motion** (`accessibility`)
-6. **Keyboard Navigation** (`keyboard`)
-
-## 4. Persistence & Limitations
-- Stored locally in `localStorage` (`voicecraft_a11y_v1`) with schema validation; theme (`voicecraft_theme_v1`) remains independent.
-- **Limitation:** Dyslexia-Friendly Reading Mode uses local system fonts (`Verdana`, `Tahoma`, `DM Sans`) and spacing adjustments rather than bundling external font files, and does not claim to guarantee improved reading for every user.
+## 3. Persistence & Limitations
+- Stored locally in `localStorage` (`voicecraft_a11y_v1`); theme preference (`voicecraft_theme_v1`) remains independent.
+- Dyslexia-Friendly Reading uses local system fonts (`Verdana`, `Tahoma`, `DM Sans`) and spacing adjustments rather than external font downloads.

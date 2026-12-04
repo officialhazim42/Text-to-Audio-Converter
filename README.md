@@ -337,6 +337,7 @@ Ganderbal, Jammu & Kashmir, India
 ## Contact & Official Links
 
 - **Official Email**: [hazimbashir.dev@gmail.com](mailto:hazimbashir.dev@gmail.com)
+- **Developer Portfolio**: [https://haxim.vercel.app/](https://haxim.vercel.app/)
 - **GitHub**: [https://github.com/officialhazim42](https://github.com/officialhazim42)
 - **LinkedIn**: [https://www.linkedin.com/in/hazim-bashir-faqeer/](https://www.linkedin.com/in/hazim-bashir-faqeer/)
 - **YouTube**: [https://www.youtube.com/@officialhazim42](https://www.youtube.com/@officialhazim42)

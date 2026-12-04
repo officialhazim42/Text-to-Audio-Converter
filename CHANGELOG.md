@@ -1,20 +1,18 @@
 # Changelog — VoiceCraftX
 
-## [2.0.0] - 2026-12-03
+## [2.2.0] - 2026-12-04
 ### Added
-- **Client-Side Writing Assistant & Speech Prep:** Prepare for Natural Speech with clean-text preview, Insert Pause, Expand Abbreviations, and Preview Speech Chunks.
-- **Audio Library (IndexedDB):** Persistent local storage for generated WAV, MP3, and WebM exports with Play, Download, Delete, and Clear All.
-- **Offline Export Voice Preview:** Added `Preview Export Voice (meSpeak)` button to audition the offline synthesizer before exporting.
-- **8 Built-in Speech Presets:** Natural Reading, Professional Narration, Educational Reading, Storytelling, Fast Reading, Slow Reading, Presentation, Accessibility Reading.
-- **Document Library Search, Sort & Duplicate:** Filter scripts by text/title, sort by recent or A–Z, and duplicate active scripts.
-- **Batch Queue Edit & Reorder:** Edit existing batch entries and move entries Up/Down.
-- **Voice Library Comparison:** Side-by-side comparison of up to 2 voices with Local/Default badges.
-- **Reading Mode & Accessibility Tools:** Reading Mode Play/Pause/Stop, Font Size, Line Spacing, Dark Reader toggle, plus global A11y menu (Font Size, High Contrast, Reduced Motion) and `Ctrl+Shift+C` shortcut.
-- **Home Page Sections & SEO:** Updated Hero copy, added 5-step How It Works section, 12-question FAQ, `WebSite` & `FAQPage` JSON-LD, PWA update toast, and Surge.sh deployment & promotion docs (`PROMOTION-KIT.md`, `SEO-IMPLEMENTATION.md`, `FEATURES.md`, `CHANGELOG.md`).
+- **Developer Portfolio Integration:** Added **HAZIM BASHIR FAQEER · Developer Portfolio · Visit My Portfolio** (`https://haxim.vercel.app/`) inside the About Developer modal across `index.html` and all 7 `pages/*.html`.
+- **Three-Option Theme Selector Dropdown:** Replaced single-click cycler with `Light`, `Dark`, and `System` dropdown menu (`role="menu"`, `menuitemradio`, keyboard navigation, `localStorage` persistence).
+- **Offline TTS Voice Pack Manager (`meSpeak` · `GPL-3.0`):** Added IndexedDB caching (`voicecraftx_offline_models_db`), storage summary, `en/en-n` (English Northern), offline preview, export selection, and per-pack / clear-all deletion.
+- **Voice A vs Voice B Comparison:** Added sequential A/B comparison with shared editable sample text.
+- **Voice Source Filter:** Added `Offline / Local Voices` vs `Browser / Network Voices` filter alongside Presentation and Language filters.
 
 ### Fixed
-- Retained `SpeechSynthesisUtterance` reference to prevent premature browser GC and added paused-resume + `35ms` yield for reliable restarts.
-- Mapped per-item voice language in Batch Queue export and added `state.exportState.busy` guard.
-- Scoped global `Space` shortcut to the converter view or active playback so page scrolling works normally elsewhere.
-- Fixed Reading Mode duplicate sentence highlighting by matching chunk index.
-- Migrated all production URLs to `https://voicecraftx.surge.sh/`, removed unused Vite/React/legacy hosting files and duplicate `og-image.png`, and added `.surgeignore`.
+- **Desktop Hamburger Menu Bug:** Fixed `.btn` specificity overriding `.mobile-menu-btn { display: none; }` on desktop (`>= 1024px`).
+- **Voice Gender Guessing Removed:** Removed `FEMALE_NAME_HINTS` / `MALE_NAME_HINTS`; `detectVoiceGender()` now uses verified metadata only and displays `Unknown` when unverified.
+- **Accessibility Center Layout & Floating Sync:** Added fixed `.a11y-modal-header` with independent `.a11y-modal-body` scrolling, organized into 6 categories, removed `"A11y"` text label from header button, and synced `#a11yFabBtn` visibility with `#devFloatingWidget`.
+- **Mobile Nav Scroll Lock:** Added `modal-open` body lock and `Escape` close/focus restoration for `#mobileNavDrawer`.
+
+## [2.1.0] - 2026-12-03
+- Implemented Universal Accessibility (WCAG 2.2 AA `axe-core` 0 violations), Accessibility Center, and complete Surge.sh migration (`https://voicecraftx.surge.sh/`).

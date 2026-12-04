@@ -80,10 +80,18 @@
             <i data-lucide="download" aria-hidden="true"></i>
             <span>Install App</span>
           </button>
-          <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon-label" aria-label="Toggle color theme" title="Switch theme (Light / Dark / System)">
-            <i data-lucide="sun-moon" aria-hidden="true"></i>
-            <span id="themeToggleLabel">System</span>
-          </button>
+          <div class="theme-menu-wrap" id="themeMenuWrap">
+            <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-icon-label" aria-label="Theme selector" aria-haspopup="menu" aria-expanded="false" aria-controls="themeDropdownMenu" title="Select color theme (Light, Dark, System)">
+              <i data-lucide="sun-moon" aria-hidden="true"></i>
+              <span id="themeToggleLabel">System</span>
+              <i data-lucide="chevron-down" class="theme-chevron" aria-hidden="true"></i>
+            </button>
+            <div id="themeDropdownMenu" class="theme-dropdown" role="menu" aria-label="Color theme options" hidden>
+              <button type="button" role="menuitemradio" class="theme-option-btn" data-theme-option="light" aria-checked="false"><i data-lucide="sun" aria-hidden="true"></i><span>Light</span><i data-lucide="check" class="theme-check" aria-hidden="true"></i></button>
+              <button type="button" role="menuitemradio" class="theme-option-btn" data-theme-option="dark" aria-checked="false"><i data-lucide="moon" aria-hidden="true"></i><span>Dark</span><i data-lucide="check" class="theme-check" aria-hidden="true"></i></button>
+              <button type="button" role="menuitemradio" class="theme-option-btn" data-theme-option="system" aria-checked="true"><i data-lucide="monitor" aria-hidden="true"></i><span>System</span><i data-lucide="check" class="theme-check" aria-hidden="true"></i></button>
+            </div>
+          </div>
           <button type="button" id="mobileMenuBtn" class="btn btn-ghost mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileNavDrawer">
             <i data-lucide="menu" aria-hidden="true"></i>
           </button>
@@ -363,6 +371,16 @@
             <div class="dev-info-item"><dt>Location</dt><dd>Ganderbal, Jammu &amp; Kashmir, India</dd></div>
             <div class="dev-info-item dev-info-item-wide"><dt>Email</dt><dd><a href="mailto:hazimbashir.dev@gmail.com" class="dev-info-email">hazimbashir.dev@gmail.com</a></dd></div>
           </dl>
+        </section>
+        <section class="dev-profile-section" aria-labelledby="devPortfolioHeading">
+          <h3 id="devPortfolioHeading" class="dev-section-heading">Official Developer Portfolio</h3>
+          <a href="https://haxim.vercel.app/" target="_blank" rel="noopener noreferrer" class="dev-portfolio-card" title="Visit Hazim Bashir's Developer Portfolio (https://haxim.vercel.app/)" aria-label="HAZIM BASHIR FAQEER — Developer Portfolio: Visit My Portfolio">
+            <div class="dev-portfolio-info">
+              <span class="dev-portfolio-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /><path d="M2 13h20" /></svg></span>
+              <div><div class="dev-portfolio-name">HAZIM BASHIR FAQEER</div><div class="dev-portfolio-sub">Developer Portfolio</div></div>
+            </div>
+            <span class="btn btn-primary btn-xs dev-portfolio-cta"><span>Visit My Portfolio</span></span>
+          </a>
         </section>
         <section class="dev-profile-section" aria-labelledby="devSocialHeading">
           <h3 id="devSocialHeading" class="dev-section-heading">Connect &amp; Social Profiles</h3>
