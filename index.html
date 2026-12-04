@@ -1020,10 +1020,20 @@
                   <div class="transport-buttons">
                     <button
                       type="button"
-                      id="pauseResumeBtn"
-                      class="btn btn-secondary"
+                      id="playerPlayBtn"
+                      class="btn btn-primary"
                       disabled
-                      title="Pause or resume playback (Space)"
+                      title="Enter some text to start playback."
+                    >
+                      <i data-lucide="play" aria-hidden="true"></i>
+                      <span id="playerPlayLabel">Play</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="pauseResumeBtn"
+                      class="btn btn-primary"
+                      title="Pause playback (Space)"
+                      hidden
                     >
                       <i data-lucide="pause" aria-hidden="true"></i>
                       <span id="pauseResumeLabel">Pause</span>
@@ -1032,8 +1042,8 @@
                       type="button"
                       id="stopBtn"
                       class="btn btn-secondary"
-                      disabled
                       title="Stop playback (Escape)"
+                      hidden
                     >
                       <i data-lucide="square" aria-hidden="true"></i>
                       <span>Stop</span>
@@ -1041,12 +1051,14 @@
                     <button
                       type="button"
                       id="replayBtn"
-                      class="btn btn-ghost"
-                      title="Replay from beginning"
+                      class="btn btn-primary"
+                      title="Replay speech from beginning"
+                      hidden
                     >
                       <i data-lucide="rotate-ccw" aria-hidden="true"></i>
                       <span>Replay</span>
                     </button>
+                    <span id="playerEmptyHint" class="field-hint">Enter some text to start playback.</span>
                   </div>
 
                   <div class="player-inline-volume">

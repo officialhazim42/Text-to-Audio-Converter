@@ -1,5 +1,12 @@
 # Changelog — VoiceCraftX
 
+## [2.3.0] - 2026-12-04
+### Changed
+- **Dynamic State-Driven Speech Playback Controls:** Replaced always-visible/disabled Pause, Stop, and Replay controls with a centralized state machine in `setPlayerStatus(status, label)` (`idle`, `playing`, `paused`, `completed`, `stopped`, `error`).
+- **Transport UI (`index.html` & `script.js`):** Added `#playerPlayBtn` (`#playerPlayLabel`) and `#playerEmptyHint` ("Enter some text to start playback."); `#pauseResumeBtn`, `#stopBtn`, and `#replayBtn` now appear only in relevant active/completed states.
+- **Mid-Playback Editor & Shortcut Sync:** Clearing editor text during playback stops speech and resets to `idle`; `Space`, `Escape`, and Reading Mode controls use the `'playing'` state consistently.
+- **Service Worker:** Bumped `CACHE_NAME` to `'voicecraftx-static-v13'` in `sw.js`.
+
 ## [2.2.0] - 2026-12-04
 ### Added
 - **Developer Portfolio Integration:** Added **HAZIM BASHIR FAQEER · Developer Portfolio · Visit My Portfolio** (`https://haxim.vercel.app/`) inside the About Developer modal across `index.html` and all 7 `pages/*.html`.

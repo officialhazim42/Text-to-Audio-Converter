@@ -164,7 +164,7 @@
     undoTimer: null,
 
     playback: {
-      status: 'idle', // idle | speaking | paused | stopped | error
+      status: 'idle', // idle | playing | paused | completed | stopped | error
       sessionId: 0,
       chunks: [],
       currentIndex: -1,
@@ -230,7 +230,7 @@
       'playerStatusIndicator', 'playerStatusText', 'playerVoiceMeta', 'playerVisualizer',
       'liveTranscriptBox', 'transcriptPlaceholder', 'transcriptActive',
       'playerProgressTrack', 'playerProgressFill', 'progressChunkLabel', 'progressTimeLabel',
-      'playBtn', 'pauseResumeBtn', 'pauseResumeLabel', 'stopBtn', 'replayBtn',
+      'playerPlayBtn', 'playerPlayLabel', 'playerEmptyHint', 'playBtn', 'pauseResumeBtn', 'pauseResumeLabel', 'stopBtn', 'replayBtn',
       'muteToggleBtn', 'playerVolumeRange', 'playerVolumeValue',
       'resetSettingsBtn', 'ttsPresetSelect', 'quickLangSelect', 'quickVoiceSelect', 'previewVoiceBtn', 'selectedVoiceHint',
       'speedRange', 'speedValue', 'pitchRange', 'pitchValue', 'volumeRange', 'volumeValue',
@@ -480,6 +480,15 @@
 
     if (state.readingMode) {
       renderReadingMode();
+    }
+
+    const hasText = Boolean(text.trim());
+    if (!hasText && (state.playback.status === 'playing' || state.playback.status === 'paused')) {
+      stopSpeechPlayback({ silent: true, nextStatus: 'idle' });
+    } else if (state.playback.status !== 'playing' && state.playback.status !== 'paused') {
+      const nextStatus = !hasText ? 'idle' : state.playback.status;
+      const nextLabel = !hasText ? 'Ready' : (el.playerStatusText ? el.playerStatusText.textContent : 'Ready');
+      setPlayerStatus(nextStatus, nextLabel);
     }
   }
 
@@ -1080,7 +1089,7 @@
       btn.type = 'button';
       btn.className = 'reading-section-item';
       if (
-        state.playback.status === 'speaking' &&
+        state.playback.status === 'playing' &&
         state.playback.mode === 'editor' &&
         activeChunkText &&
         (state.readingGrouping === 'paragraph'
@@ -1643,32 +1652,90 @@
     el.playerStatusIndicator.setAttribute('data-state', status);
     el.playerStatusText.textContent = label;
 
-    const isSpeaking = status === 'speaking';
+    const hasText = Boolean(el.ttsTextInput && el.ttsTextInput.value.trim());
+    const isPlaying = status === 'playing';
     const isPaused = status === 'paused';
-    const isActive = isSpeaking || isPaused;
+    const isCompleted = status === 'completed';
+    const isStopped = status === 'stopped';
+    const isActive = isPlaying || isPaused;
 
-    el.playBtn.disabled = isSpeaking;
+    if (el.playerPlayBtn) {
+      el.playerPlayBtn.hidden = isActive || isCompleted;
+      el.playerPlayBtn.disabled = !hasText;
+      el.playerPlayBtn.title = hasText
+        ? 'Start speech playback (Ctrl+Enter)'
+        : 'Enter some text to start playback.';
+    }
+    if (el.playerPlayLabel) {
+      el.playerPlayLabel.textContent = isStopped && hasText ? 'Play Again' : 'Play';
+    }
+    if (el.playerEmptyHint) {
+      el.playerEmptyHint.hidden = hasText || isActive || isCompleted;
+    }
+
+    if (el.pauseResumeBtn) {
+      el.pauseResumeBtn.hidden = !isActive;
+      el.pauseResumeBtn.disabled = !isActive;
+      el.pauseResumeBtn.title = isPaused ? 'Resume paused speech (Space)' : 'Pause playback (Space)';
+      const iconEl = el.pauseResumeBtn.querySelector('svg, i');
+      if (iconEl) {
+        const nextIcon = isPaused ? 'play' : 'pause';
+        if (iconEl.getAttribute('data-lucide') !== nextIcon) {
+          const fresh = document.createElement('i');
+          fresh.setAttribute('data-lucide', nextIcon);
+          fresh.setAttribute('aria-hidden', 'true');
+          iconEl.replaceWith(fresh);
+          refreshIcons();
+        }
+      }
+    }
+    if (el.pauseResumeLabel) {
+      el.pauseResumeLabel.textContent = isPaused ? 'Resume' : 'Pause';
+    }
+
+    if (el.stopBtn) {
+      el.stopBtn.hidden = !isActive;
+      el.stopBtn.disabled = !isActive;
+    }
+
+    if (el.replayBtn) {
+      el.replayBtn.hidden = !isCompleted;
+      el.replayBtn.disabled = !hasText;
+    }
+
+    el.playBtn.disabled = !hasText || isPlaying;
+    el.playBtn.title = hasText
+      ? 'Convert editor text to speech (Ctrl+Enter)'
+      : 'Enter some text to start playback.';
     if (el.playBtnLabel) {
-      el.playBtnLabel.textContent = isSpeaking
-        ? 'SPEAKING...'
+      el.playBtnLabel.textContent = isPlaying
+        ? 'PLAYING...'
         : isPaused
           ? 'RESUME SPEECH'
-          : 'CONVERT TO SPEECH';
+          : isStopped && hasText
+            ? 'PLAY AGAIN'
+            : isCompleted && hasText
+              ? 'REPLAY SPEECH'
+              : 'CONVERT TO SPEECH';
     }
-    el.pauseResumeBtn.disabled = !isActive;
-    el.stopBtn.disabled = !isActive;
-    el.pauseResumeLabel.textContent = isPaused ? 'Resume' : 'Pause';
 
-    if (el.readingPlayBtn) el.readingPlayBtn.disabled = isSpeaking;
+    if (el.readingPlayBtn) {
+      el.readingPlayBtn.hidden = isActive;
+      el.readingPlayBtn.disabled = !hasText;
+    }
     if (el.readingPauseBtn) {
+      el.readingPauseBtn.hidden = !isActive;
       el.readingPauseBtn.disabled = !isActive;
       el.readingPauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
     }
-    if (el.readingStopBtn) el.readingStopBtn.disabled = !isActive;
+    if (el.readingStopBtn) {
+      el.readingStopBtn.hidden = !isActive;
+      el.readingStopBtn.disabled = !isActive;
+    }
 
-    el.playerVisualizer.classList.toggle('is-active', isSpeaking);
+    el.playerVisualizer.classList.toggle('is-active', isPlaying);
     if (el.heroWaveform) {
-      el.heroWaveform.classList.toggle('is-playing', isSpeaking);
+      el.heroWaveform.classList.toggle('is-playing', isPlaying);
     }
   }
 
@@ -1733,7 +1800,7 @@
 
     const elapsedMs =
       state.playback.accumulatedMs +
-      (state.playback.status === 'speaking' ? Date.now() - state.playback.startTimeMs : 0);
+      (state.playback.status === 'playing' ? Date.now() - state.playback.startTimeMs : 0);
     const fullText = state.playback.chunks.join(' ');
     const estTotalSec = analyzeText(fullText).estSeconds;
     el.progressTimeLabel.textContent = `${formatTime(elapsedMs / 1000)} / ${formatTime(estTotalSec)}`;
@@ -1785,7 +1852,7 @@
       addHistoryEntry(rawText, voice ? voice.name : 'Default Voice');
     }
 
-    setPlayerStatus('speaking', 'Speaking');
+    setPlayerStatus('playing', 'Playing');
     announceStatus('Speech playback started.');
     startPlaybackTimer();
     updatePlaybackProgressUI();
@@ -1798,8 +1865,10 @@
         }
         if (index >= chunks.length) {
           clearPlaybackTimer();
+          state.playback.currentUtterance = null;
           state.playback.accumulatedMs += Date.now() - state.playback.startTimeMs;
-          setPlayerStatus('idle', 'Completed');
+          setPlayerStatus('completed', 'Completed');
+          announceStatus('Speech playback completed.');
           el.playerProgressFill.style.width = '100%';
           el.progressChunkLabel.textContent = `Chunk ${chunks.length} of ${chunks.length}`;
           renderActiveTranscript('');
@@ -1877,7 +1946,7 @@
 
   function pauseOrResumePlayback() {
     if (!state.speechSupported) return;
-    if (state.playback.status === 'speaking') {
+    if (state.playback.status === 'playing') {
       try {
         window.speechSynthesis.pause();
         state.playback.accumulatedMs += Date.now() - state.playback.startTimeMs;
@@ -1891,7 +1960,7 @@
       try {
         window.speechSynthesis.resume();
         startPlaybackTimer();
-        setPlayerStatus('speaking', 'Speaking');
+        setPlayerStatus('playing', 'Playing');
         announceStatus('Speech playback resumed.');
       } catch (err) {
         showToast('Could not resume playback.', 'warning');
@@ -1899,7 +1968,7 @@
     }
   }
 
-  function stopSpeechPlayback({ silent = false } = {}) {
+  function stopSpeechPlayback({ silent = false, nextStatus } = {}) {
     state.playback.sessionId++;
     state.playback.currentUtterance = null;
     clearPlaybackTimer();
@@ -1917,7 +1986,8 @@
     state.playback.currentIndex = -1;
     state.playback.accumulatedMs = 0;
     renderActiveTranscript('');
-    setPlayerStatus('idle', silent ? 'Ready' : 'Stopped');
+    const targetStatus = nextStatus || (silent ? 'idle' : 'stopped');
+    setPlayerStatus(targetStatus, targetStatus === 'stopped' ? 'Stopped' : 'Ready');
     if (!silent) announceStatus('Speech playback stopped.');
     updatePlaybackProgressUI();
     if (state.readingMode) renderReadingMode();
@@ -4780,6 +4850,15 @@
     });
 
     // Audio Player Transport
+    if (el.playerPlayBtn) {
+      el.playerPlayBtn.addEventListener('click', () => {
+        if (state.playback.status === 'paused') {
+          pauseOrResumePlayback();
+        } else {
+          startSpeechPlayback();
+        }
+      });
+    }
     el.playBtn.addEventListener('click', () => {
       if (state.playback.status === 'paused') {
         pauseOrResumePlayback();
@@ -5139,7 +5218,7 @@
           closeFindReplaceBar();
           return;
         }
-        if (state.playback.status === 'speaking' || state.playback.status === 'paused') {
+        if (state.playback.status === 'playing' || state.playback.status === 'paused') {
           stopSpeechPlayback({ silent: false });
         }
         return;
@@ -5194,12 +5273,12 @@
         return;
       }
 
-      if (e.code === 'Space' && (inConverterView || state.playback.status === 'speaking' || state.playback.status === 'paused')) {
+      if (e.code === 'Space' && (inConverterView || state.playback.status === 'playing' || state.playback.status === 'paused')) {
         const tag = (document.activeElement && document.activeElement.tagName) || '';
         const interactiveTags = ['TEXTAREA', 'INPUT', 'SELECT', 'BUTTON', 'A'];
         if (!interactiveTags.includes(tag) && !document.activeElement?.isContentEditable) {
           e.preventDefault();
-          if (state.playback.status === 'speaking' || state.playback.status === 'paused') {
+          if (state.playback.status === 'playing' || state.playback.status === 'paused') {
             pauseOrResumePlayback();
           } else {
             startSpeechPlayback();

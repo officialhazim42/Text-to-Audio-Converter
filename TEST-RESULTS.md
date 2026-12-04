@@ -19,6 +19,7 @@
 | **Voice & Offline Packs** | Verified gender labels (no guessing) + IndexedDB offline pack cache | **PASS** | `hasUnknownOrVerifiedGender: true`, `offlinePackCached: "1 of 28 cached (112.3 KB)"` |
 | **Audio Exports** | WAV (`RIFF`), MP3 (`lamejs`), WebM (`MediaRecorder`) | **PASS** | Valid non-empty `blob:` files & headers verified |
 | **`axe-core` WCAG 2.2 AA** | All 7 routes, `pages/about.html`, Light/Dark themes, 200% zoom | **PASS** | `0` violations, `0` overflow at `640px` (`zoom200`) |
+| **Playback State Machine** | `test_playback.mjs` (11 transitions via DOM `speechSynthesis` spy) | **PASS** | `0` console/page errors; verified `idle` (empty & valid text), `playing`, `paused`/`resumed`, `completed` (`Replay`), `stopped` (`Play Again`), mid-play clear -> `idle`, `error` |
 
 ## 2. Manual Testing Still Required
 1. Interactive `window.speechSynthesis` playback and Voice A/B preview with real user clicks across Chrome, Edge, Firefox, and Safari.

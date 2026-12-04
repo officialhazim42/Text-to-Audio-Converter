@@ -1,5 +1,5 @@
 /* VoiceCraftX — Safe Static-Shell Service Worker */
-const CACHE_NAME = 'voicecraftx-static-v12';
+const CACHE_NAME = 'voicecraftx-static-v13';
 
 const CORE_ASSETS = [
   './',
